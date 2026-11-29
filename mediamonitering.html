@@ -504,6 +504,8 @@
     }
 
     async function runVerification() {
+
+      addReferenceUrl();
       const btn = document.getElementById("runBtn");
       const statusText = document.getElementById("statusText");
       const rawTimetable = document.getElementById("timetableInput").value.trim();
