@@ -194,8 +194,11 @@
     </section>
   </main>
 
+  <!-- ENGINE SCRIPTS -->
   <script type="module">
-    let webhookUrl = "";
+    import { N8N_mediamonitoring_WEBHOOK } from './config.js';
+
+    const webhookUrl = (N8N_mediamonitoring_WEBHOOK || "").trim();
     let currentReport = [];
     let selectedBroadcastVideoFile = null;
     let attachedReferenceFiles = [];
@@ -430,7 +433,7 @@
       }
     }
 
-async function transmitPayloadToN8n(payload) {
+    async function transmitPayloadToN8n(payload) {
       if (!webhookUrl) {
         throw new Error("N8N_mediamonitoring_WEBHOOK is not configured in ./config.js.");
       }
@@ -452,7 +455,7 @@ async function transmitPayloadToN8n(payload) {
         if (window.location.protocol === "file:") {
           throw new Error("Blocked by browser CORS because page is opened via file://. Serve it with a local HTTP server (e.g., npx serve or VS Code Live Server).");
         }
-        throw new Error(`Network/CORS failure reaching n8n (${networkErr.message}). Ensure ngrok is running, your workflow is Published (or 'Listen for test event' is active), and CORS is allowed.`);
+        throw new Error(`Network/CORS failure reaching n8n (${networkErr.message}). Ensure ngrok is running, your workflow is Published, and CORS is allowed.`);
       }
 
       const startData = await parseSafeJsonResponse(startResponse);
@@ -460,7 +463,7 @@ async function transmitPayloadToN8n(payload) {
       if (!startResponse.ok) {
         const msg = startData?.message || `n8n returned HTTP ${startResponse.status}`;
         if (msg.includes("not registered")) {
-          throw new Error("Webhook is not registered or not listening. Publish the workflow in n8n or click 'Listen for test event' first.");
+          throw new Error("Production webhook is not active. Publish the workflow in n8n and verify config.js uses /webhook/mediamonitoring.");
         }
         throw new Error(msg);
       }
@@ -707,20 +710,6 @@ async function transmitPayloadToN8n(payload) {
 
     setDefaultStartDateTime();
     updateBadge();
-
-    import("./config.js")
-      .then((cfg) => {
-        webhookUrl = String(
-          cfg.N8N_mediamonitoring_WEBHOOK ||
-          cfg.N8N_MEDIAMONITORING_WEBHOOK ||
-          ""
-        ).trim();
-        updateBadge();
-      })
-      .catch((err) => {
-        console.warn("config.js import warning:", err);
-        updateBadge();
-      });
   </script>
 </body>
 </html>
