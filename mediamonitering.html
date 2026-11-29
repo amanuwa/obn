@@ -430,15 +430,14 @@
       }
     }
 
-    async function transmitPayloadToN8n(payload) {
+async function transmitPayloadToN8n(payload) {
       if (!webhookUrl) {
         throw new Error("N8N_mediamonitoring_WEBHOOK is not configured in ./config.js.");
       }
 
       const headers = {
         "Content-Type": "application/json",
-        "Accept": "application/json",
-        "ngrok-skip-browser-warning": "true"
+        "Accept": "application/json"
       };
 
       let startResponse;
@@ -453,7 +452,7 @@
         if (window.location.protocol === "file:") {
           throw new Error("Blocked by browser CORS because page is opened via file://. Serve it with a local HTTP server (e.g., npx serve or VS Code Live Server).");
         }
-        throw new Error(`Network/CORS failure reaching n8n (${networkErr.message}). Ensure ngrok is running and n8n 'Listen for test event' is active.`);
+        throw new Error(`Network/CORS failure reaching n8n (${networkErr.message}). Ensure ngrok is running, your workflow is Published (or 'Listen for test event' is active), and CORS is allowed.`);
       }
 
       const startData = await parseSafeJsonResponse(startResponse);
@@ -461,7 +460,7 @@
       if (!startResponse.ok) {
         const msg = startData?.message || `n8n returned HTTP ${startResponse.status}`;
         if (msg.includes("not registered")) {
-          throw new Error("n8n Test Webhook is not listening. Click 'Listen for test event' in n8n first, then click Run.");
+          throw new Error("Webhook is not registered or not listening. Publish the workflow in n8n or click 'Listen for test event' first.");
         }
         throw new Error(msg);
       }
@@ -489,8 +488,7 @@
               method: "GET",
               mode: "cors",
               headers: {
-                "Accept": "application/json",
-                "ngrok-skip-browser-warning": "true"
+                "Accept": "application/json"
               }
             }
           );
