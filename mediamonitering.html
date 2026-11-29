@@ -335,7 +335,6 @@
       reader.readAsText(file);
     }
 
-    // Quote-aware CSV line splitter so commas inside quotes do not shift columns
     function splitCsvLine(line) {
       const cols = [];
       let current = "";
@@ -438,24 +437,21 @@
         throw new Error("N8N_mediamonitoring_WEBHOOK is not configured in ./config.js.");
       }
 
-      const headers = {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      };
-
       let startResponse;
       try {
         startResponse = await fetch(webhookUrl, {
           method: "POST",
           mode: "cors",
-          headers,
+          headers: {
+            "Content-Type": "text/plain;charset=UTF-8"
+          },
           body: JSON.stringify(payload)
         });
       } catch (networkErr) {
         if (window.location.protocol === "file:") {
-          throw new Error("Blocked by browser CORS because page is opened via file://. Serve it with a local HTTP server (e.g., npx serve or VS Code Live Server).");
+          throw new Error("Blocked by browser CORS because page is opened via file://. Serve it with a local HTTP server.");
         }
-        throw new Error(`Network/CORS failure reaching n8n (${networkErr.message}). Ensure ngrok is running, your workflow is Published, and CORS is allowed.`);
+        throw new Error(`Network/CORS failure reaching n8n (${networkErr.message}). Ensure ngrok is running and 'Listen for test event' is active in n8n.`);
       }
 
       const startData = await parseSafeJsonResponse(startResponse);
@@ -463,7 +459,7 @@
       if (!startResponse.ok) {
         const msg = startData?.message || `n8n returned HTTP ${startResponse.status}`;
         if (msg.includes("not registered")) {
-          throw new Error("Production webhook is not active. Publish the workflow in n8n and verify config.js uses /webhook/mediamonitoring.");
+          throw new Error("n8n Test Webhook is not listening. Click 'Listen for test event' in n8n first, then click Run.");
         }
         throw new Error(msg);
       }
@@ -489,10 +485,7 @@
             `${webhookUrl}?jobId=${encodeURIComponent(jobId)}`,
             {
               method: "GET",
-              mode: "cors",
-              headers: {
-                "Accept": "application/json"
-              }
+              mode: "cors"
             }
           );
 
