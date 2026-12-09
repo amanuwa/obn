@@ -99,6 +99,8 @@
                               <option value="Prepare" class="bg-slate-950 text-white">Preparation studio</option>
                            <option value="digitalstudio" class="bg-slate-950 text-white">Digital studio</option>
                           <option value="mediamonitering" class="bg-slate-950 text-white">mediamonitering</option>
+                                                      <option value="dashboard" class="bg-slate-950 text-white">dashboard</option>
+
 
 
                         </select>
@@ -534,7 +536,7 @@
     "sports": "sport.html",
           "digitalstudio": "digitalstudio.html",
       "mediamonitering":"mediamonitering.html",
-
+"dashboard"="dashboard.html,
     "business and finance": "business and finance.html"
 };
 
@@ -556,10 +558,14 @@ if (!targetPage) {
     else if (combined.includes("poltic") || combined.includes("governance")) {
                 targetPage = "World Politics and Governance.html";
                     } 
-        
+        //dashboard
     else if (combined.includes("sport")) {
                 targetPage = "sport.html";
                     } 
+         else if (combined.includes("dashboard")) {
+                targetPage = "dashboard.html";
+                    } 
+        
         
             else if (combined.includes("digitalstudio")) {
                 targetPage = "digitalstudio.html";
