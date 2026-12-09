@@ -1,1 +1,536 @@
 
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Capital City Media — Live Desk Command</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Clean custom scrollbars for inner panels */
+    .desk-scroll::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .desk-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.45);
+    }
+    .desk-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 9999px;
+    }
+    .desk-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+    @keyframes flashNew {
+      0% { box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.9); background-color: rgba(56, 189, 248, 0.14); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+    .new-item-flash {
+      animation: flashNew 2.4s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 antialiased selection:bg-sky-500/30">
+
+  <!-- TOP COMMAND HEADER + 4 NOTIFICATION BELLS + HOT NEWS SEARCH -->
+  <header class="sticky top-0 z-30 border-b border-zinc-800/90 bg-zinc-950/95 backdrop-blur">
+    <div class="mx-auto max-w-[1800px] px-4 py-3 space-y-3">
+
+      <!-- Brand, 24H Human-Gate Badge & Live Stream Status -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500/15 border border-sky-400/30 font-mono text-sm font-bold text-sky-300">
+            CCM
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-semibold tracking-wide text-white">
+              CAPITAL CITY MEDIA <span class="text-zinc-500 font-normal">// LIVE DESK COMMAND</span>
+            </h1>
+            <p class="text-xs text-zinc-400">24-Hour Approved Desk Wire &amp; Instant Hot News Preview</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            title="Items are saved to Supabase only after human confirmation of the 24-hour scraped batch"
+            class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300"
+          >
+            <span>24H APPROVAL GATE: ACTIVE</span>
+          </span>
+
+          <button
+            id="toggleStreamBtn"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 transition cursor-pointer"
+          >
+            <span id="streamDot" class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="streamStatusText">AUTO-STREAM: ON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Notification Bells Showing Last Approved/Scraped Time Per Topic -->
+      <div id="bellsBar" class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <!-- Populated & updated dynamically -->
+      </div>
+
+      <!-- Hot News Search Field + GO Button -->
+      <form id="hotNewsForm" class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <input
+            id="hotNewsInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Search hot news across all desks or enter breaking keyword (auto-scrolls to preview panel)..."
+            class="w-full rounded-lg border border-zinc-700/80 bg-zinc-900 px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
+          />
+          <button
+            id="clearHotNewsBtn"
+            type="button"
+            title="Clear search"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 rounded px-2 py-0.5 text-xs text-zinc-400 hover:bg-zinc-800 hover:text-white"
+          >
+            Clear
+          </button>
+        </div>
+        <button
+          type="submit"
+          class="rounded-lg bg-amber-500 px-5 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-400 active:scale-[0.99] transition cursor-pointer"
+        >
+          GO
+        </button>
+      </form>
+
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE: 2x2 DESK PANELS (>= 50vh EACH, INNER SCROLLABLE) + HOT NEWS PREVIEW PANEL -->
+  <main class="mx-auto max-w-[1800px] px-4 py-4 space-y-5">
+
+    <!-- 2x2 Desk Grid -->
+    <section id="deskGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Desk 1: Ethiopia Sovereign Core -->
+      <article id="panel-ethiopia" class="flex flex-col h-[52vh] min-h-[420px] rounded-xl border border-slate-700/70 bg-slate-950 shadow-lg overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-800/90 bg-slate-900/80">
+          <div class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 rounded-full bg-sky-400"></span>
+            <h2 class="text-sm font-semibold tracking-wide text-slate-100">1. ETHIOPIA SOVEREIGN CORE</h2>
+          </div>
+          <span id="count-ethiopia" class="rounded bg-slate-800 px-2 py-0.5 font-mono text-xs text-slate-300">0 items</span>
+        </div>
+        <div id="feed-ethiopia" class="desk-scroll flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+      </article>
+
+      <!-- Desk 2: Addis Ababa Municipal -->
+      <article id="panel-addis_ababa" class="flex flex-col h-[52vh] min-h-[420px] rounded-xl border border-emerald-800/60 bg-[#071a14] shadow-lg overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-2.5 border-b border-emerald-900/70 bg-emerald-950/60">
+          <div class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+            <h2 class="text-sm font-semibold tracking-wide text-emerald-100">2. ADDIS ABABA MUNICIPAL</h2>
+          </div>
+          <span id="count-addis_ababa" class="rounded bg-emerald-950 border border-emerald-800/60 px-2 py-0.5 font-mono text-xs text-emerald-300">0 items</span>
+        </div>
+        <div id="feed-addis_ababa" class="desk-scroll flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+      </article>
+
+      <!-- Desk 3: Dr. Abiy Ahmed Watch -->
+      <article id="panel-abiy_ahmed" class="flex flex-col h-[52vh] min-h-[420px] rounded-xl border border-amber-800/60 bg-[#1a1206] shadow-lg overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-2.5 border-b border-amber-900/70 bg-amber-950/55">
+          <div class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+            <h2 class="text-sm font-semibold tracking-wide text-amber-100">3. DR. ABIY AHMED WATCH</h2>
+          </div>
+          <span id="count-abiy_ahmed" class="rounded bg-amber-950 border border-amber-800/60 px-2 py-0.5 font-mono text-xs text-amber-300">0 items</span>
+        </div>
+        <div id="feed-abiy_ahmed" class="desk-scroll flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+      </article>
+
+      <!-- Desk 4: Red Sea & Bab el-Mandeb -->
+      <article id="panel-red_sea" class="flex flex-col h-[52vh] min-h-[420px] rounded-xl border border-indigo-800/60 bg-[#0b0f24] shadow-lg overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-2.5 border-b border-indigo-900/70 bg-indigo-950/60">
+          <div class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 rounded-full bg-indigo-400"></span>
+            <h2 class="text-sm font-semibold tracking-wide text-indigo-100">4. RED SEA &amp; BAB EL-MANDEB</h2>
+          </div>
+          <span id="count-red_sea" class="rounded bg-indigo-950 border border-indigo-800/60 px-2 py-0.5 font-mono text-xs text-indigo-300">0 items</span>
+        </div>
+        <div id="feed-red_sea" class="desk-scroll flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+      </article>
+    </section>
+
+    <!-- HOT NEWS PREVIEWING PANEL (BELOW THE 4 DESK PANELS) -->
+    <section
+      id="hotNewsPreviewPanel"
+      class="flex flex-col h-[50vh] min-h-[380px] rounded-xl border border-amber-500/40 bg-[#17111e] shadow-xl overflow-hidden scroll-mt-36"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-amber-500/25 bg-amber-950/30">
+        <div class="flex items-center gap-2.5">
+          <span class="rounded bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 font-mono text-xs font-semibold text-amber-300">
+            HOT NEWS PREVIEW
+          </span>
+          <span id="hotNewsQueryLabel" class="text-xs sm:text-sm text-zinc-300">
+            Showing latest approved items across all 4 desks — type above or click GO to filter/fetch
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="count-hot_news" class="rounded bg-zinc-900 px-2 py-0.5 font-mono text-xs text-zinc-300">0 matches</span>
+          <button
+            id="scrollTopBtn"
+            type="button"
+            class="rounded border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-xs text-zinc-300 hover:bg-zinc-800 cursor-pointer"
+          >
+            ↑ Top Desks
+          </button>
+        </div>
+      </div>
+      <div id="feed-hot_news" class="desk-scroll flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <script type="module">
+    // =========================================================================
+    // 1. IMPORT SUPABASE CLIENT & WEBHOOK NODES FROM config.js
+    // =========================================================================
+    import {
+      supabase,
+      N8N_GATEWAY_WEBHOOK,
+      N8N_mediamonitoring_WEBHOOK,
+      postautomation,
+      researchpage,
+      N8N_Preparepage_GATEWAY_WEBHOOK
+    } from "./config.js";
+
+    const SUPABASE_TABLE = "live_intelligence_feed";
+
+    // Pick whichever webhook node from config.js is configured for Hot News search
+    const HOT_NEWS_WEBHOOK_URL =
+      N8N_GATEWAY_WEBHOOK ||
+      N8N_mediamonitoring_WEBHOOK ||
+      researchpage ||
+      postautomation ||
+      N8N_Preparepage_GATEWAY_WEBHOOK ||
+      "";
+
+    const DESKS = [
+      { slug: "ethiopia",    shortLabel: "ETHIOPIA",    title: "Ethiopia Sovereign Core",   bellColor: "text-sky-400" },
+      { slug: "addis_ababa", shortLabel: "ADDIS ABABA", title: "Addis Ababa Municipal",     bellColor: "text-emerald-400" },
+      { slug: "abiy_ahmed",  shortLabel: "PM ABIY",     title: "Dr. Abiy Ahmed Watch",      bellColor: "text-amber-400" },
+      { slug: "red_sea",     shortLabel: "RED SEA",     title: "Red Sea & Bab el-Mandeb",   bellColor: "text-indigo-400" }
+    ];
+
+    const state = {
+      items: [], // Approved items saved in Supabase, deduplicated by source_url
+      lastApprovedOrScraped: {
+        ethiopia: null,
+        addis_ababa: null,
+        abiy_ahmed: null,
+        red_sea: null
+      },
+      autoStream: true,
+      searchQuery: "",
+      hasScrolledForCurrentSearch: false
+    };
+
+    // =========================================================================
+    // 2. TIME & FORMATTING HELPERS
+    // =========================================================================
+    function formatRelativeTime(isoString) {
+      if (!isoString) return "Awaiting 24h approval";
+      const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoString).getTime()) / 1000));
+      if (diffSec < 10) return "just now";
+      if (diffSec < 60) return `${diffSec}s ago`;
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      return new Date(isoString).toLocaleDateString();
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // 3. TOP 4 NOTIFICATION BELLS (LAST APPROVED/SCRAPED TIMESTAMP PER TOPIC)
+    // =========================================================================
+    function renderBells() {
+      const bar = document.getElementById("bellsBar");
+      bar.innerHTML = DESKS.map((desk) => {
+        const ts = state.lastApprovedOrScraped[desk.slug];
+        const exactTime = ts
+          ? new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+          : "No approved batch yet";
+        return `
+          <button
+            type="button"
+            data-jump-desk="${desk.slug}"
+            title="Last approved update: ${escapeHtml(exactTime)} — Click to jump to ${escapeHtml(desk.title)}"
+            class="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-left hover:border-zinc-600 transition cursor-pointer"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <svg class="h-4 w-4 shrink-0 ${desk.bellColor}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              <span class="truncate text-xs font-semibold text-zinc-200">${desk.shortLabel}</span>
+            </div>
+            <span id="bell-time-${desk.slug}" class="ml-2 shrink-0 font-mono text-[11px] text-zinc-400">
+              ${formatRelativeTime(ts)}
+            </span>
+          </button>
+        `;
+      }).join("");
+
+      bar.querySelectorAll("[data-jump-desk]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const slug = btn.getAttribute("data-jump-desk");
+          const panel = document.getElementById(`panel-${slug}`);
+          if (panel) panel.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+    }
+
+    function updateLastScrapedFromItems() {
+      for (const desk of DESKS) {
+        const latestForDesk = state.items.find((item) => item.topic_slug === desk.slug);
+        if (latestForDesk) {
+          const candidate = latestForDesk.scraped_at || latestForDesk.created_at;
+          if (!state.lastApprovedOrScraped[desk.slug] || new Date(candidate) > new Date(state.lastApprovedOrScraped[desk.slug])) {
+            state.lastApprovedOrScraped[desk.slug] = candidate;
+          }
+        }
+      }
+      renderBells();
+    }
+
+    // =========================================================================
+    // 4. RENDERING DESK PANELS & HOT NEWS PREVIEW PANEL
+    // =========================================================================
+    function storyCardHtml(item, highlight = false) {
+      const desk = DESKS.find((d) => d.slug === item.topic_slug);
+      const badgeLabel = desk ? desk.shortLabel : (item.topic_slug || "NEWS").toUpperCase();
+      const timeLabel = formatRelativeTime(item.created_at || item.scraped_at);
+      const urlSafe = item.source_url && item.source_url.startsWith("http") ? escapeHtml(item.source_url) : "";
+
+      return `
+        <div class="${highlight ? "new-item-flash" : ""} rounded-lg border border-white/10 bg-black/30 p-3 hover:border-white/25 transition">
+          <div class="flex items-center justify-between gap-2 text-[11px] text-zinc-400 mb-1">
+            <div class="flex items-center gap-2">
+              <span class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-zinc-200">${escapeHtml(badgeLabel)}</span>
+              <span class="font-medium text-zinc-300">${escapeHtml(item.source_name || "Approved Wire")}</span>
+            </div>
+            <span class="font-mono text-zinc-400">${escapeHtml(timeLabel)}</span>
+          </div>
+          <h3 class="text-sm font-medium leading-snug text-white">
+            ${urlSafe
+              ? `<a href="${urlSafe}" target="_blank" rel="noopener noreferrer" class="hover:underline">${escapeHtml(item.headline)}</a>`
+              : escapeHtml(item.headline)}
+          </h3>
+          ${item.summary ? `<p class="mt-1 text-xs leading-relaxed text-zinc-300/90 line-clamp-3">${escapeHtml(item.summary)}</p>` : ""}
+        </div>
+      `;
+    }
+
+    function renderAllDesks(flashUrl = null) {
+      for (const desk of DESKS) {
+        const list = state.items.filter((item) => item.topic_slug === desk.slug);
+        const container = document.getElementById(`feed-${desk.slug}`);
+        const counter = document.getElementById(`count-${desk.slug}`);
+        counter.textContent = `${list.length} item${list.length === 1 ? "" : "s"}`;
+
+        if (!list.length) {
+          container.innerHTML = `<div class="rounded-lg border border-dashed border-white/10 p-6 text-center text-xs text-zinc-400">No approved stories on ${escapeHtml(desk.title)} yet. Stories appear after 24h human confirmation.</div>`;
+        } else {
+          container.innerHTML = list.map((item) => storyCardHtml(item, item.source_url === flashUrl)).join("");
+        }
+      }
+      renderHotNewsPreview(flashUrl);
+    }
+
+    function renderHotNewsPreview(flashUrl = null) {
+      const q = state.searchQuery.trim().toLowerCase();
+      const container = document.getElementById("feed-hot_news");
+      const counter = document.getElementById("count-hot_news");
+      const label = document.getElementById("hotNewsQueryLabel");
+
+      const matches = q
+        ? state.items.filter((item) =>
+            [item.headline, item.summary, item.source_name, item.topic_slug]
+              .filter(Boolean)
+              .some((field) => field.toLowerCase().includes(q))
+          )
+        : state.items.slice(0, 25);
+
+      label.textContent = q
+        ? `Hot news results matching "${state.searchQuery.trim()}"`
+        : "Showing latest approved items across all 4 desks — type above or click GO to filter/fetch";
+
+      counter.textContent = `${matches.length} match${matches.length === 1 ? "" : "es"}`;
+
+      if (!matches.length) {
+        container.innerHTML = `<div class="rounded-lg border border-dashed border-amber-500/25 p-6 text-center text-xs text-zinc-400">No approved stories matched "${escapeHtml(state.searchQuery.trim())}". Press GO to query webhook.</div>`;
+      } else {
+        container.innerHTML = matches.map((item) => storyCardHtml(item, item.source_url === flashUrl)).join("");
+      }
+    }
+
+    // =========================================================================
+    // 5. UPSERT & SUPABASE REALTIME STREAMING (POST-APPROVAL INSERTS)
+    // =========================================================================
+    function upsertItems(incomingList, flashLatest = false) {
+      if (!Array.isArray(incomingList) || !incomingList.length) return;
+
+      const byUrl = new Map(state.items.map((item) => [item.source_url, item]));
+      let newestUrl = null;
+
+      for (const raw of incomingList) {
+        if (!raw || !raw.headline) continue;
+        const key = raw.source_url || `${raw.topic_slug}-${raw.headline}`;
+        const normalized = {
+          id: raw.id || crypto.randomUUID(),
+          topic_slug: raw.topic_slug || "ethiopia",
+          headline: raw.headline,
+          summary: raw.summary || "",
+          source_name: raw.source_name || "Approved Feed",
+          source_url: key,
+          language: raw.language || "en",
+          scraped_at: raw.scraped_at || raw.created_at || new Date().toISOString(),
+          created_at: raw.created_at || new Date().toISOString()
+        };
+        byUrl.set(key, normalized);
+        newestUrl = key;
+      }
+
+      state.items = Array.from(byUrl.values()).sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+
+      updateLastScrapedFromItems();
+      renderAllDesks(flashLatest ? newestUrl : null);
+    }
+
+    async function loadInitialFeed() {
+      const { data, error } = await supabase
+        .from(SUPABASE_TABLE)
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(200);
+
+      if (error) {
+        console.error("Failed to load Supabase feed:", error.message);
+        return;
+      }
+      upsertItems(data || []);
+    }
+
+    function subscribeRealtime() {
+      supabase
+        .channel("capital-city-live-feed")
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: SUPABASE_TABLE },
+          (payload) => {
+            if (!state.autoStream) return;
+            upsertItems([payload.new], true);
+          }
+        )
+        .subscribe();
+    }
+
+    // =========================================================================
+    // 6. HOT NEWS SEARCH + AUTO-SCROLL TO PREVIEW PANEL ON TYPE OR GO
+    // =========================================================================
+    function scrollToHotNewsPanel() {
+      const panel = document.getElementById("hotNewsPreviewPanel");
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function triggerHotNewsWebhook(query) {
+      if (!HOT_NEWS_WEBHOOK_URL || !query.trim()) return;
+      try {
+        const res = await fetch(HOT_NEWS_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: query.trim() })
+        });
+        if (!res.ok) return;
+        const payload = await res.json();
+        const rows = Array.isArray(payload) ? payload : (payload.items || payload.data || []);
+        if (rows.length) {
+          upsertItems(rows, true);
+        }
+      } catch (err) {
+        console.error("Hot news webhook error:", err);
+      }
+    }
+
+    const hotNewsInput = document.getElementById("hotNewsInput");
+    const hotNewsForm = document.getElementById("hotNewsForm");
+    const clearHotNewsBtn = document.getElementById("clearHotNewsBtn");
+    const scrollTopBtn = document.getElementById("scrollTopBtn");
+
+    let typingScrollTimer = null;
+
+    hotNewsInput.addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      clearHotNewsBtn.classList.toggle("hidden", !state.searchQuery.trim());
+      renderHotNewsPreview();
+
+      if (state.searchQuery.trim()) {
+        clearTimeout(typingScrollTimer);
+        typingScrollTimer = setTimeout(() => {
+          if (!state.hasScrolledForCurrentSearch) {
+            state.hasScrolledForCurrentSearch = true;
+            scrollToHotNewsPanel();
+          }
+        }, 250);
+      } else {
+        state.hasScrolledForCurrentSearch = false;
+      }
+    });
+
+    hotNewsForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      state.searchQuery = hotNewsInput.value;
+      clearHotNewsBtn.classList.toggle("hidden", !state.searchQuery.trim());
+      renderHotNewsPreview();
+      scrollToHotNewsPanel();
+      await triggerHotNewsWebhook(state.searchQuery);
+    });
+
+    clearHotNewsBtn.addEventListener("click", () => {
+      hotNewsInput.value = "";
+      state.searchQuery = "";
+      state.hasScrolledForCurrentSearch = false;
+      clearHotNewsBtn.classList.add("hidden");
+      renderHotNewsPreview();
+    });
+
+    scrollTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("toggleStreamBtn").addEventListener("click", () => {
+      state.autoStream = !state.autoStream;
+      const statusText = document.getElementById("streamStatusText");
+      const dot = document.getElementById("streamDot");
+      statusText.textContent = state.autoStream ? "AUTO-STREAM: ON" : "AUTO-STREAM: PAUSED";
+      dot.className = state.autoStream
+        ? "h-2 w-2 rounded-full bg-emerald-400 animate-pulse"
+        : "h-2 w-2 rounded-full bg-zinc-500";
+    });
+
+    // Refresh relative bell timestamps every 15 seconds
+    setInterval(renderBells, 15000);
+
+    // Boot
+    renderBells();
+    loadInitialFeed().then(subscribeRealtime);
+  </script>
+</body>
+</html>
