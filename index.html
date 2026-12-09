@@ -99,6 +99,8 @@
                                <option value="Production" class="bg-slate-950 text-white">Production team </option>
                               <option value="Digitalstudio" class="bg-slate-950 text-white">Digitalstudio </option>
                               <option value="mediamonitering" class="bg-slate-950 text-white">mediamonitering </option>
+           <option value="dashboard" class="bg-slate-950 text-white">dashboard </option>
+
 
                         </select>
                     </div>
@@ -521,12 +523,16 @@ let targetPage = "customepage.html"; // Default direction (All Journalists)
 
 // 2. Multi-Direction Routing Rules
 if (userSection.includes('editor')) {
-    // Direction 1: Editor personnel
+    // Direction 1: Editor personnel dashboard
     targetPage = "Editorpage.html";
 }
  else   if (userSection.includes('digitalstudio')) {
     // Direction 1: Editor personnel
     targetPage = "digitalstudio.html";
+}
+      else   if (userSection.includes('dashboard')) {
+    // Direction 1: Editor personnel
+    targetPage = "dashboard.html";
 }
 
 else if (userSection.includes('manag') || userSection.includes('manager')) {
