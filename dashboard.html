@@ -46,7 +46,7 @@
             <h1 class="text-sm sm:text-base font-semibold tracking-wide text-white">
               CAPITAL CITY MEDIA <span class="text-zinc-500 font-normal">// LIVE DESK COMMAND</span>
             </h1>
-            <p class="text-xs text-zinc-400">30-Minute Live Desk Wire &amp; Instant Hot News Preview</p>
+            <p class="text-xs text-zinc-400">30-Minute Live Desk Wire &amp; On-Demand Hot News Search</p>
           </div>
         </div>
 
@@ -158,7 +158,7 @@
       </article>
     </section>
 
-    <!-- HOT NEWS PREVIEWING PANEL (BELOW THE 4 DESK PANELS) -->
+    <!-- HOT NEWS PREVIEWING PANEL (EMPTY UNTIL SEARCHED) -->
     <section
       id="hotNewsPreviewPanel"
       class="flex flex-col h-[50vh] min-h-[380px] rounded-xl border border-amber-500/40 bg-[#17111e] shadow-xl overflow-hidden scroll-mt-36"
@@ -169,11 +169,11 @@
             HOT NEWS PREVIEW
           </span>
           <span id="hotNewsQueryLabel" class="text-xs sm:text-sm text-zinc-300">
-            Showing latest 30m items across all 4 desks — type above or click GO to filter/fetch
+            Enter a keyword in the search bar above or click GO to preview matching stories
           </span>
         </div>
         <div class="flex items-center gap-2">
-          <span id="count-hot_news" class="rounded bg-zinc-900 px-2 py-0.5 font-mono text-xs text-zinc-300">0 matches</span>
+          <span id="count-hot_news" class="rounded bg-zinc-900 px-2 py-0.5 font-mono text-xs text-zinc-300">Idle</span>
           <button
             id="scrollTopBtn"
             type="button"
@@ -201,7 +201,6 @@
       N8N_Preparepage_GATEWAY_WEBHOOK
     } from "./config.js";
 
-    // Pick whichever webhook node from config.js is configured for Hot News search
     const HOT_NEWS_WEBHOOK_URL =
       N8N_GATEWAY_WEBHOOK ||
       N8N_mediamonitoring_WEBHOOK ||
@@ -211,7 +210,7 @@
       "";
 
     // =========================================================================
-    // 2. DESK CONFIG — PULLS ONLY FROM *_temp_30m TABLES
+    // 2. DESK CONFIG — EACH DESK PULLS ONLY FROM ITS OWN *_temp_30m TABLE
     // =========================================================================
     const DESK_TABLES = [
       { slug: "ethiopia",    table: "ethiopia_temp_30m",    shortLabel: "ETHIOPIA",    title: "Ethiopia Sovereign Core", bellColor: "text-sky-400" },
@@ -223,7 +222,8 @@
     const DESKS = DESK_TABLES;
 
     const state = {
-      items: [], // Items pulled from *_temp_30m tables, deduplicated by source_url
+      items: [],          // Stories strictly belonging to the 4 *_temp_30m tables
+      webhookResults: [], // Extra stories returned only from Hot News GO webhook search
       lastApprovedOrScraped: {
         ethiopia: null,
         addis_ababa: null,
@@ -311,11 +311,11 @@
     }
 
     // =========================================================================
-    // 5. RENDERING DESK PANELS & HOT NEWS PREVIEW PANEL
+    // 5. RENDERING DESK PANELS & ON-DEMAND HOT NEWS PREVIEW PANEL
     // =========================================================================
     function storyCardHtml(item, highlight = false) {
       const desk = DESKS.find((d) => d.slug === item.topic_slug);
-      const badgeLabel = desk ? desk.shortLabel : (item.topic_slug || "NEWS").toUpperCase();
+      const badgeLabel = desk ? desk.shortLabel : (item.topic_slug || "HOT NEWS").toUpperCase();
       const sourceBadge = item.source ? ` • ${item.source}` : "";
       const timeLabel = formatRelativeTime(item.created_at || item.scraped_at);
       const urlSafe = item.source_url && item.source_url.startsWith("http") ? escapeHtml(item.source_url) : "";
@@ -362,6 +362,7 @@
           container.innerHTML = list.map((item) => storyCardHtml(item, item.source_url === flashUrl)).join("");
         }
       }
+      // Only refresh Hot News Preview if the user currently has an active search query
       renderHotNewsPreview(flashUrl);
     }
 
@@ -371,18 +372,27 @@
       const counter = document.getElementById("count-hot_news");
       const label = document.getElementById("hotNewsQueryLabel");
 
-      const matches = q
-        ? state.items.filter((item) =>
-            [item.headline, item.summary, item.source_name, item.source, item.topic_slug]
-              .filter(Boolean)
-              .some((field) => field.toLowerCase().includes(q))
-          )
-        : state.items.slice(0, 25);
+      // Stay completely empty until a search query is entered
+      if (!q) {
+        label.textContent = "Enter a keyword in the search bar above or click GO to preview matching stories";
+        counter.textContent = "Idle";
+        container.innerHTML = "";
+        return;
+      }
 
-      label.textContent = q
-        ? `Hot news results matching "${state.searchQuery.trim()}"`
-        : "Showing latest 30m items across all 4 desks — type above or click GO to filter/fetch";
+      // Combine desk items + webhook results for search matching, deduplicated by URL
+      const poolByUrl = new Map();
+      for (const item of [...state.webhookResults, ...state.items]) {
+        poolByUrl.set(item.source_url, item);
+      }
 
+      const matches = Array.from(poolByUrl.values()).filter((item) =>
+        [item.headline, item.summary, item.source_name, item.source, item.topic_slug]
+          .filter(Boolean)
+          .some((field) => field.toLowerCase().includes(q))
+      );
+
+      label.textContent = `Hot news results matching "${state.searchQuery.trim()}"`;
       counter.textContent = `${matches.length} match${matches.length === 1 ? "" : "es"}`;
 
       if (!matches.length) {
@@ -415,20 +425,23 @@
       };
     }
 
-    function upsertItems(incomingList, fallbackSlug = null, flashLatest = false) {
+    function upsertItems(incomingList, fallbackSlug, flashLatest = false) {
       if (!Array.isArray(incomingList) || !incomingList.length) return;
 
-      const byUrl = new Map(state.items.map((item) => [item.source_url, item]));
+      // Key by desk + URL so each desk strictly holds its own table rows
+      const byDeskAndUrl = new Map(
+        state.items.map((item) => [`${item.topic_slug}::${item.source_url}`, item])
+      );
       let newestUrl = null;
 
       for (const raw of incomingList) {
         const normalized = normalizeRow(raw, fallbackSlug);
         if (!normalized) continue;
-        byUrl.set(normalized.source_url, normalized);
+        byDeskAndUrl.set(`${normalized.topic_slug}::${normalized.source_url}`, normalized);
         newestUrl = normalized.source_url;
       }
 
-      state.items = Array.from(byUrl.values()).sort(
+      state.items = Array.from(byDeskAndUrl.values()).sort(
         (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
       );
 
@@ -437,7 +450,7 @@
     }
 
     async function pullTemp30mTables(flashOnNewRow = false) {
-      const prevUrls = new Set(state.items.map((i) => i.source_url));
+      const prevKeys = new Set(state.items.map((i) => `${i.topic_slug}::${i.source_url}`));
       let latestNewUrl = null;
 
       await Promise.all(
@@ -455,7 +468,7 @@
 
           for (const row of data || []) {
             const u = row.url || row.source_url;
-            if (u && !prevUrls.has(u)) {
+            if (u && !prevKeys.has(`${desk.slug}::${u}`)) {
               latestNewUrl = u;
             }
           }
@@ -480,7 +493,9 @@
             if (!state.autoStream) return;
             if (payload.eventType === "DELETE" && payload.old) {
               const oldUrl = payload.old.url || payload.old.source_url;
-              state.items = state.items.filter((i) => i.source_url !== oldUrl);
+              state.items = state.items.filter(
+                (i) => !(i.topic_slug === desk.slug && i.source_url === oldUrl)
+              );
               renderAllDesks();
               return;
             }
@@ -514,7 +529,11 @@
         const payload = await res.json();
         const rows = Array.isArray(payload) ? payload : (payload.items || payload.data || []);
         if (rows.length) {
-          upsertItems(rows, "ethiopia", true);
+          const normalized = rows
+            .map((r) => normalizeRow(r, r.topic_slug || "hot_news"))
+            .filter(Boolean);
+          state.webhookResults = normalized;
+          renderHotNewsPreview(normalized[0]?.source_url || null);
         }
       } catch (err) {
         console.error("Hot news webhook error:", err);
@@ -543,6 +562,7 @@
         }, 250);
       } else {
         state.hasScrolledForCurrentSearch = false;
+        state.webhookResults = [];
       }
     });
 
@@ -551,13 +571,16 @@
       state.searchQuery = hotNewsInput.value;
       clearHotNewsBtn.classList.toggle("hidden", !state.searchQuery.trim());
       renderHotNewsPreview();
-      scrollToHotNewsPanel();
-      await triggerHotNewsWebhook(state.searchQuery);
+      if (state.searchQuery.trim()) {
+        scrollToHotNewsPanel();
+        await triggerHotNewsWebhook(state.searchQuery);
+      }
     });
 
     clearHotNewsBtn.addEventListener("click", () => {
       hotNewsInput.value = "";
       state.searchQuery = "";
+      state.webhookResults = [];
       state.hasScrolledForCurrentSearch = false;
       clearHotNewsBtn.classList.add("hidden");
       renderHotNewsPreview();
@@ -589,6 +612,7 @@
 
     // Boot
     renderBells();
+    renderHotNewsPreview();
     pullTemp30mTables(false).then(subscribeTemp30mRealtime);
   </script>
 </body>
