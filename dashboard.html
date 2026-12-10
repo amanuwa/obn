@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -37,7 +36,7 @@
   <header class="sticky top-0 z-30 border-b border-zinc-800/90 bg-zinc-950/95 backdrop-blur">
     <div class="mx-auto max-w-[1800px] px-4 py-3 space-y-3">
 
-      <!-- Brand, 24H Human-Gate Badge & Live Stream Status -->
+      <!-- Brand, 30M Feed Badge & Live Stream Status -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500/15 border border-sky-400/30 font-mono text-sm font-bold text-sky-300">
@@ -47,16 +46,16 @@
             <h1 class="text-sm sm:text-base font-semibold tracking-wide text-white">
               CAPITAL CITY MEDIA <span class="text-zinc-500 font-normal">// LIVE DESK COMMAND</span>
             </h1>
-            <p class="text-xs text-zinc-400">24-Hour Approved Desk Wire &amp; Instant Hot News Preview</p>
+            <p class="text-xs text-zinc-400">30-Minute Live Desk Wire &amp; Instant Hot News Preview</p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <span
-            title="Items are saved to Supabase only after human confirmation of the 24-hour scraped batch"
-            class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300"
+            title="Pulling live updates from *_temp_30m Supabase tables"
+            class="inline-flex items-center gap-1.5 rounded-full border border-sky-500/35 bg-sky-500/10 px-3 py-1 text-xs font-medium text-sky-300"
           >
-            <span>24H APPROVAL GATE: ACTIVE</span>
+            <span>SOURCE: *_TEMP_30M LIVE</span>
           </span>
 
           <button
@@ -70,7 +69,7 @@
         </div>
       </div>
 
-      <!-- 4 Notification Bells Showing Last Approved/Scraped Time Per Topic -->
+      <!-- 4 Notification Bells Showing Last Updated Time Per Topic -->
       <div id="bellsBar" class="grid grid-cols-2 lg:grid-cols-4 gap-2">
         <!-- Populated & updated dynamically -->
       </div>
@@ -170,7 +169,7 @@
             HOT NEWS PREVIEW
           </span>
           <span id="hotNewsQueryLabel" class="text-xs sm:text-sm text-zinc-300">
-            Showing latest approved items across all 4 desks — type above or click GO to filter/fetch
+            Showing latest 30m items across all 4 desks — type above or click GO to filter/fetch
           </span>
         </div>
         <div class="flex items-center gap-2">
@@ -202,8 +201,6 @@
       N8N_Preparepage_GATEWAY_WEBHOOK
     } from "./config.js";
 
-    const SUPABASE_TABLE = "live_intelligence_feed";
-
     // Pick whichever webhook node from config.js is configured for Hot News search
     const HOT_NEWS_WEBHOOK_URL =
       N8N_GATEWAY_WEBHOOK ||
@@ -213,15 +210,20 @@
       N8N_Preparepage_GATEWAY_WEBHOOK ||
       "";
 
-    const DESKS = [
-      { slug: "ethiopia",    shortLabel: "ETHIOPIA",    title: "Ethiopia Sovereign Core",   bellColor: "text-sky-400" },
-      { slug: "addis_ababa", shortLabel: "ADDIS ABABA", title: "Addis Ababa Municipal",     bellColor: "text-emerald-400" },
-      { slug: "abiy_ahmed",  shortLabel: "PM ABIY",     title: "Dr. Abiy Ahmed Watch",      bellColor: "text-amber-400" },
-      { slug: "red_sea",     shortLabel: "RED SEA",     title: "Red Sea & Bab el-Mandeb",   bellColor: "text-indigo-400" }
+    // =========================================================================
+    // 2. DESK CONFIG — PULLS ONLY FROM *_temp_30m TABLES
+    // =========================================================================
+    const DESK_TABLES = [
+      { slug: "ethiopia",    table: "ethiopia_temp_30m",    shortLabel: "ETHIOPIA",    title: "Ethiopia Sovereign Core", bellColor: "text-sky-400" },
+      { slug: "addis_ababa", table: "addis_abeba_temp_30m", shortLabel: "ADDIS ABABA", title: "Addis Ababa Municipal",   bellColor: "text-emerald-400" },
+      { slug: "abiy_ahmed",  table: "dr_abiy_temp_30m",     shortLabel: "PM ABIY",     title: "Dr. Abiy Ahmed Watch",    bellColor: "text-amber-400" },
+      { slug: "red_sea",     table: "red_sea_temp_30m",     shortLabel: "RED SEA",     title: "Red Sea & Bab el-Mandeb", bellColor: "text-indigo-400" }
     ];
 
+    const DESKS = DESK_TABLES;
+
     const state = {
-      items: [], // Approved items saved in Supabase, deduplicated by source_url
+      items: [], // Items pulled from *_temp_30m tables, deduplicated by source_url
       lastApprovedOrScraped: {
         ethiopia: null,
         addis_ababa: null,
@@ -234,10 +236,10 @@
     };
 
     // =========================================================================
-    // 2. TIME & FORMATTING HELPERS
+    // 3. TIME & FORMATTING HELPERS
     // =========================================================================
     function formatRelativeTime(isoString) {
-      if (!isoString) return "Awaiting 24h approval";
+      if (!isoString) return "Waiting for 30m sync";
       const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoString).getTime()) / 1000));
       if (diffSec < 10) return "just now";
       if (diffSec < 60) return `${diffSec}s ago`;
@@ -257,7 +259,7 @@
     }
 
     // =========================================================================
-    // 3. TOP 4 NOTIFICATION BELLS (LAST APPROVED/SCRAPED TIMESTAMP PER TOPIC)
+    // 4. TOP 4 NOTIFICATION BELLS (LAST UPDATED TIMESTAMP PER TOPIC)
     // =========================================================================
     function renderBells() {
       const bar = document.getElementById("bellsBar");
@@ -265,12 +267,12 @@
         const ts = state.lastApprovedOrScraped[desk.slug];
         const exactTime = ts
           ? new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-          : "No approved batch yet";
+          : "No rows yet";
         return `
           <button
             type="button"
             data-jump-desk="${desk.slug}"
-            title="Last approved update: ${escapeHtml(exactTime)} — Click to jump to ${escapeHtml(desk.title)}"
+            title="Last update: ${escapeHtml(exactTime)} — Click to jump to ${escapeHtml(desk.title)}"
             class="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-left hover:border-zinc-600 transition cursor-pointer"
           >
             <div class="flex items-center gap-2 min-w-0">
@@ -309,29 +311,40 @@
     }
 
     // =========================================================================
-    // 4. RENDERING DESK PANELS & HOT NEWS PREVIEW PANEL
+    // 5. RENDERING DESK PANELS & HOT NEWS PREVIEW PANEL
     // =========================================================================
     function storyCardHtml(item, highlight = false) {
       const desk = DESKS.find((d) => d.slug === item.topic_slug);
       const badgeLabel = desk ? desk.shortLabel : (item.topic_slug || "NEWS").toUpperCase();
+      const sourceBadge = item.source ? ` • ${item.source}` : "";
       const timeLabel = formatRelativeTime(item.created_at || item.scraped_at);
       const urlSafe = item.source_url && item.source_url.startsWith("http") ? escapeHtml(item.source_url) : "";
+      const imgSafe = item.image_url && item.image_url.startsWith("http") ? escapeHtml(item.image_url) : "";
 
       return `
         <div class="${highlight ? "new-item-flash" : ""} rounded-lg border border-white/10 bg-black/30 p-3 hover:border-white/25 transition">
-          <div class="flex items-center justify-between gap-2 text-[11px] text-zinc-400 mb-1">
-            <div class="flex items-center gap-2">
-              <span class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-zinc-200">${escapeHtml(badgeLabel)}</span>
-              <span class="font-medium text-zinc-300">${escapeHtml(item.source_name || "Approved Wire")}</span>
+          <div class="flex items-center justify-between gap-2 text-[11px] text-zinc-400 mb-1.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="shrink-0 rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-zinc-200">${escapeHtml(badgeLabel)}</span>
+              <span class="truncate font-medium text-zinc-300">${escapeHtml(item.source_name || "30m Wire")}${escapeHtml(sourceBadge)}</span>
             </div>
-            <span class="font-mono text-zinc-400">${escapeHtml(timeLabel)}</span>
+            <span class="shrink-0 font-mono text-zinc-400">${escapeHtml(timeLabel)}</span>
           </div>
-          <h3 class="text-sm font-medium leading-snug text-white">
-            ${urlSafe
-              ? `<a href="${urlSafe}" target="_blank" rel="noopener noreferrer" class="hover:underline">${escapeHtml(item.headline)}</a>`
-              : escapeHtml(item.headline)}
-          </h3>
-          ${item.summary ? `<p class="mt-1 text-xs leading-relaxed text-zinc-300/90 line-clamp-3">${escapeHtml(item.summary)}</p>` : ""}
+          <div class="flex items-start gap-3">
+            <div class="min-w-0 flex-1">
+              <h3 class="text-sm font-medium leading-snug text-white">
+                ${urlSafe
+                  ? `<a href="${urlSafe}" target="_blank" rel="noopener noreferrer" class="hover:underline">${escapeHtml(item.headline)}</a>`
+                  : escapeHtml(item.headline)}
+              </h3>
+              ${item.summary && item.summary !== item.headline
+                ? `<p class="mt-1 text-xs leading-relaxed text-zinc-300/90 line-clamp-3">${escapeHtml(item.summary)}</p>`
+                : ""}
+            </div>
+            ${imgSafe
+              ? `<img src="${imgSafe}" alt="" loading="lazy" onerror="this.style.display='none'" class="h-14 w-20 shrink-0 rounded object-cover border border-white/10" />`
+              : ""}
+          </div>
         </div>
       `;
     }
@@ -344,7 +357,7 @@
         counter.textContent = `${list.length} item${list.length === 1 ? "" : "s"}`;
 
         if (!list.length) {
-          container.innerHTML = `<div class="rounded-lg border border-dashed border-white/10 p-6 text-center text-xs text-zinc-400">No approved stories on ${escapeHtml(desk.title)} yet. Stories appear after 24h human confirmation.</div>`;
+          container.innerHTML = `<div class="rounded-lg border border-dashed border-white/10 p-6 text-center text-xs text-zinc-400">No stories in ${escapeHtml(desk.table)} yet.</div>`;
         } else {
           container.innerHTML = list.map((item) => storyCardHtml(item, item.source_url === flashUrl)).join("");
         }
@@ -360,7 +373,7 @@
 
       const matches = q
         ? state.items.filter((item) =>
-            [item.headline, item.summary, item.source_name, item.topic_slug]
+            [item.headline, item.summary, item.source_name, item.source, item.topic_slug]
               .filter(Boolean)
               .some((field) => field.toLowerCase().includes(q))
           )
@@ -368,42 +381,51 @@
 
       label.textContent = q
         ? `Hot news results matching "${state.searchQuery.trim()}"`
-        : "Showing latest approved items across all 4 desks — type above or click GO to filter/fetch";
+        : "Showing latest 30m items across all 4 desks — type above or click GO to filter/fetch";
 
       counter.textContent = `${matches.length} match${matches.length === 1 ? "" : "es"}`;
 
       if (!matches.length) {
-        container.innerHTML = `<div class="rounded-lg border border-dashed border-amber-500/25 p-6 text-center text-xs text-zinc-400">No approved stories matched "${escapeHtml(state.searchQuery.trim())}". Press GO to query webhook.</div>`;
+        container.innerHTML = `<div class="rounded-lg border border-dashed border-amber-500/25 p-6 text-center text-xs text-zinc-400">No stories matched "${escapeHtml(state.searchQuery.trim())}". Press GO to query webhook.</div>`;
       } else {
         container.innerHTML = matches.map((item) => storyCardHtml(item, item.source_url === flashUrl)).join("");
       }
     }
 
     // =========================================================================
-    // 5. UPSERT & SUPABASE REALTIME STREAMING (POST-APPROVAL INSERTS)
+    // 6. CONTINUOUS PULL (POLLING + REALTIME INSERT/UPDATE) FROM *_temp_30m
     // =========================================================================
-    function upsertItems(incomingList, flashLatest = false) {
+    function normalizeRow(raw, fallbackSlug) {
+      if (!raw) return null;
+      const headline = raw.headline || raw.title || "";
+      const url = raw.source_url || raw.url || "";
+      if (!headline) return null;
+
+      return {
+        id: raw.id || crypto.randomUUID(),
+        topic_slug: fallbackSlug,
+        source: raw.source || "",
+        headline,
+        summary: raw.summary || "",
+        source_name: raw.source_name || raw.source || "30m Wire",
+        source_url: url || `${fallbackSlug}-${headline}`,
+        image_url: raw.image_url || null,
+        scraped_at: raw.updated_at || raw.created_at || new Date().toISOString(),
+        created_at: raw.created_at || new Date().toISOString()
+      };
+    }
+
+    function upsertItems(incomingList, fallbackSlug = null, flashLatest = false) {
       if (!Array.isArray(incomingList) || !incomingList.length) return;
 
       const byUrl = new Map(state.items.map((item) => [item.source_url, item]));
       let newestUrl = null;
 
       for (const raw of incomingList) {
-        if (!raw || !raw.headline) continue;
-        const key = raw.source_url || `${raw.topic_slug}-${raw.headline}`;
-        const normalized = {
-          id: raw.id || crypto.randomUUID(),
-          topic_slug: raw.topic_slug || "ethiopia",
-          headline: raw.headline,
-          summary: raw.summary || "",
-          source_name: raw.source_name || "Approved Feed",
-          source_url: key,
-          language: raw.language || "en",
-          scraped_at: raw.scraped_at || raw.created_at || new Date().toISOString(),
-          created_at: raw.created_at || new Date().toISOString()
-        };
-        byUrl.set(key, normalized);
-        newestUrl = key;
+        const normalized = normalizeRow(raw, fallbackSlug);
+        if (!normalized) continue;
+        byUrl.set(normalized.source_url, normalized);
+        newestUrl = normalized.source_url;
       }
 
       state.items = Array.from(byUrl.values()).sort(
@@ -414,36 +436,66 @@
       renderAllDesks(flashLatest ? newestUrl : null);
     }
 
-    async function loadInitialFeed() {
-      const { data, error } = await supabase
-        .from(SUPABASE_TABLE)
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(200);
+    async function pullTemp30mTables(flashOnNewRow = false) {
+      const prevUrls = new Set(state.items.map((i) => i.source_url));
+      let latestNewUrl = null;
 
-      if (error) {
-        console.error("Failed to load Supabase feed:", error.message);
-        return;
+      await Promise.all(
+        DESK_TABLES.map(async (desk) => {
+          const { data, error } = await supabase
+            .from(desk.table)
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(100);
+
+          if (error) {
+            console.error(`Failed to pull ${desk.table}:`, error.message);
+            return;
+          }
+
+          for (const row of data || []) {
+            const u = row.url || row.source_url;
+            if (u && !prevUrls.has(u)) {
+              latestNewUrl = u;
+            }
+          }
+
+          upsertItems(data || [], desk.slug, false);
+        })
+      );
+
+      if (flashOnNewRow && latestNewUrl) {
+        renderAllDesks(latestNewUrl);
       }
-      upsertItems(data || []);
     }
 
-    function subscribeRealtime() {
-      supabase
-        .channel("capital-city-live-feed")
-        .on(
+    function subscribeTemp30mRealtime() {
+      const channel = supabase.channel("temp-30m-desks-live");
+
+      for (const desk of DESK_TABLES) {
+        channel.on(
           "postgres_changes",
-          { event: "INSERT", schema: "public", table: SUPABASE_TABLE },
+          { event: "*", schema: "public", table: desk.table },
           (payload) => {
             if (!state.autoStream) return;
-            upsertItems([payload.new], true);
+            if (payload.eventType === "DELETE" && payload.old) {
+              const oldUrl = payload.old.url || payload.old.source_url;
+              state.items = state.items.filter((i) => i.source_url !== oldUrl);
+              renderAllDesks();
+              return;
+            }
+            if (payload.new) {
+              upsertItems([payload.new], desk.slug, true);
+            }
           }
-        )
-        .subscribe();
+        );
+      }
+
+      channel.subscribe();
     }
 
     // =========================================================================
-    // 6. HOT NEWS SEARCH + AUTO-SCROLL TO PREVIEW PANEL ON TYPE OR GO
+    // 7. HOT NEWS SEARCH + AUTO-SCROLL TO PREVIEW PANEL ON TYPE OR GO
     // =========================================================================
     function scrollToHotNewsPanel() {
       const panel = document.getElementById("hotNewsPreviewPanel");
@@ -462,7 +514,7 @@
         const payload = await res.json();
         const rows = Array.isArray(payload) ? payload : (payload.items || payload.data || []);
         if (rows.length) {
-          upsertItems(rows, true);
+          upsertItems(rows, "ethiopia", true);
         }
       } catch (err) {
         console.error("Hot news webhook error:", err);
@@ -528,9 +580,16 @@
     // Refresh relative bell timestamps every 15 seconds
     setInterval(renderBells, 15000);
 
+    // Continuously pull *_temp_30m every 20 seconds when AUTO-STREAM is ON
+    setInterval(() => {
+      if (state.autoStream) {
+        pullTemp30mTables(true);
+      }
+    }, 20000);
+
     // Boot
     renderBells();
-    loadInitialFeed().then(subscribeRealtime);
+    pullTemp30mTables(false).then(subscribeTemp30mRealtime);
   </script>
 </body>
 </html>
