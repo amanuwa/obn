@@ -235,22 +235,18 @@
     // =========================================================================
     // 1. IMPORT SUPABASE CLIENT & WEBHOOK NODES FROM config.js
     // =========================================================================
-    import {
-      supabase,
-      N8N_GATEWAY_WEBHOOK,
-      N8N_mediamonitoring_WEBHOOK,
-      postautomation,
-      researchpage,
-      N8N_Preparepage_GATEWAY_WEBHOOK
-    } from "./config.js";
+   import {
+    supabase,
+    HOT_NEWS_WEBHOOK_URL,
+    N8N_GATEWAY_WEBHOOK,
+    N8N_mediamonitoring_WEBHOOK,
+    postautomation,
+    researchpage,
+    N8N_Preparepage_GATEWAY_WEBHOOK
+  } from "./config.js";
 
-    const HOT_NEWS_WEBHOOK_URL =
-      N8N_GATEWAY_WEBHOOK ||
-      N8N_mediamonitoring_WEBHOOK ||
-      researchpage ||
-      postautomation ||
-      N8N_Preparepage_GATEWAY_WEBHOOK ||
-      "";
+  const ACTIVE_HOT_NEWS_WEBHOOK_URL = HOT_NEWS_WEBHOOK_URL;
+  
 
     // =========================================================================
     // 2. DESK CONFIG — TEMP (30M) & PERMANENT TABLES PER DESK
@@ -763,29 +759,38 @@
       const panel = document.getElementById("hotNewsPreviewPanel");
       panel.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+async function triggerHotNewsWebhook(query) {
+  const endpoint = ACTIVE_HOT_NEWS_WEBHOOK_URL;
+  if (!endpoint || !query.trim()) return;
 
-    async function triggerHotNewsWebhook(query) {
-      if (!HOT_NEWS_WEBHOOK_URL || !query.trim()) return;
-      try {
-        const res = await fetch(HOT_NEWS_WEBHOOK_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query: query.trim() })
-        });
-        if (!res.ok) return;
-        const payload = await res.json();
-        const rows = Array.isArray(payload) ? payload : (payload.items || payload.data || []);
-        if (rows.length) {
-          const normalized = rows
-            .map((r) => normalizeRow(r, r.topic_slug || "hot_news"))
-            .filter(Boolean);
-          state.webhookResults = normalized;
-          renderHotNewsPreview(normalized[0]?.source_url || null);
-        }
-      } catch (err) {
-        console.error("Hot news webhook error:", err);
-      }
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: query.trim() })
+    });
+
+    if (!res.ok) {
+      console.warn(`Hot news webhook returned HTTP ${res.status}`);
+      return;
     }
+
+    const contentType = res.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) return;
+
+    const payload = await res.json();
+    const rows = Array.isArray(payload) ? payload : (payload.items || payload.data || []);
+
+    const normalized = rows
+      .map((r) => normalizeRow(r, r.topic_slug || "hot_news"))
+      .filter(Boolean);
+
+    state.webhookResults = normalized;
+    renderHotNewsPreview(normalized[0]?.source_url || null);
+  } catch (err) {
+    console.error("Hot news webhook error:", err);
+  }
+}
 
     // Bind per-panel >12h archive buttons
     document.querySelectorAll("[data-archive-desk]").forEach((btn) => {
