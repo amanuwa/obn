@@ -94,8 +94,9 @@
           </button>
         </div>
         <button
+          id="hotNewsGoBtn"
           type="submit"
-          class="rounded-lg bg-amber-500 px-5 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-400 active:scale-[0.99] transition cursor-pointer"
+          class="rounded-lg bg-amber-500 px-5 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-400 active:scale-[0.99] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           GO
         </button>
@@ -201,7 +202,7 @@
       </article>
     </section>
 
-    <!-- HOT NEWS PREVIEWING PANEL (EMPTY UNTIL SEARCHED) -->
+    <!-- HOT NEWS PREVIEWING PANEL (SHOWS HOT_NEWS_TEMP UNTIL REMOVED) -->
     <section
       id="hotNewsPreviewPanel"
       class="flex flex-col h-[50vh] min-h-[380px] rounded-xl border border-amber-500/40 bg-[#17111e] shadow-xl overflow-hidden scroll-mt-36"
@@ -216,7 +217,15 @@
           </span>
         </div>
         <div class="flex items-center gap-2">
-          <span id="count-hot_news" class="rounded bg-zinc-900 px-2 py-0.5 font-mono text-xs text-zinc-300">Idle</span>
+          <span id="count-hot_news" class="rounded bg-zinc-900 px-2 py-0.5 font-mono text-xs text-zinc-300">0 items</span>
+          <button
+            id="removeHotNewsBtn"
+            type="button"
+            title="Remove scraped hot news from temp table and clear display"
+            class="rounded border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-xs font-medium text-rose-200 hover:bg-rose-500/25 transition cursor-pointer"
+          >
+            Remove
+          </button>
           <button
             id="scrollTopBtn"
             type="button"
@@ -235,18 +244,18 @@
     // =========================================================================
     // 1. IMPORT SUPABASE CLIENT & WEBHOOK NODES FROM config.js
     // =========================================================================
-   import {
-    supabase,
-    HOT_NEWS_WEBHOOK_URL,
-    N8N_GATEWAY_WEBHOOK,
-    N8N_mediamonitoring_WEBHOOK,
-    postautomation,
-    researchpage,
-    N8N_Preparepage_GATEWAY_WEBHOOK
-  } from "./config.js";
+    import {
+      supabase,
+      HOT_NEWS_WEBHOOK_URL,
+      N8N_GATEWAY_WEBHOOK,
+      N8N_mediamonitoring_WEBHOOK,
+      postautomation,
+      researchpage,
+      N8N_Preparepage_GATEWAY_WEBHOOK
+    } from "./config.js";
 
-  const ACTIVE_HOT_NEWS_WEBHOOK_URL = HOT_NEWS_WEBHOOK_URL;
-  
+    const ACTIVE_HOT_NEWS_WEBHOOK_URL = HOT_NEWS_WEBHOOK_URL;
+    const HOT_NEWS_TEMP_TABLE = "hot_news_temp";
 
     // =========================================================================
     // 2. DESK CONFIG — TEMP (30M) & PERMANENT TABLES PER DESK
@@ -292,9 +301,10 @@
 
     const state = {
       items: [],          // Stories strictly belonging to the 4 *_temp_30m tables
-      webhookResults: [], // Extra stories returned only from Hot News GO webhook search
+      webhookResults: [], // Scraped hot news stories from hot_news_temp
       initialLoadDone: false,
       archivingDesk: null,
+      isHotNewsSearching: false,
       newCountByDesk: {
         ethiopia: 0,
         addis_ababa: 0,
@@ -317,6 +327,8 @@
       searchQuery: "",
       hasScrolledForCurrentSearch: false
     };
+
+    let hotNewsLockTimer = null;
 
     // =========================================================================
     // 3. TIME, AGE & FORMATTING HELPERS
@@ -427,7 +439,7 @@
     // =========================================================================
     // 5. RENDERING DESK PANELS & ON-DEMAND HOT NEWS PREVIEW PANEL
     // =========================================================================
-    function storyCardHtml(item, highlight = false) {
+    function storyCardHtml(item, highlight = false, showRemoveSingle = false) {
       const desk = DESKS.find((d) => d.slug === item.topic_slug);
       const badgeLabel = desk ? desk.shortLabel : (item.topic_slug || "HOT NEWS").toUpperCase();
       const sourceBadge = item.source ? ` • ${item.source}` : "";
@@ -437,6 +449,9 @@
         : "";
       const urlSafe = item.source_url && item.source_url.startsWith("http") ? escapeHtml(item.source_url) : "";
       const imgSafe = item.image_url && item.image_url.startsWith("http") ? escapeHtml(item.image_url) : "";
+      const removeSingleBtn = showRemoveSingle && item.dbId !== undefined && item.dbId !== null
+        ? `<button type="button" data-remove-hot-id="${escapeHtml(String(item.dbId))}" title="Remove story" class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-rose-300 hover:bg-rose-500/25 cursor-pointer">✕</button>`
+        : "";
 
       return `
         <div class="${highlight ? "new-item-flash" : ""} rounded-lg border border-white/10 bg-black/30 p-3 hover:border-white/25 transition">
@@ -446,7 +461,10 @@
               <span class="truncate font-medium text-zinc-300">${escapeHtml(item.source_name || "30m Wire")}${escapeHtml(sourceBadge)}</span>
               ${olderTag}
             </div>
-            <span class="shrink-0 font-mono text-zinc-400">${escapeHtml(timeLabel)}</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-zinc-400">${escapeHtml(timeLabel)}</span>
+              ${removeSingleBtn}
+            </div>
           </div>
           <div class="flex items-start gap-3">
             <div class="min-w-0 flex-1">
@@ -490,44 +508,54 @@
         if (!list.length) {
           container.innerHTML = `<div class="rounded-lg border border-dashed border-white/10 p-6 text-center text-xs text-zinc-400">No active stories in ${escapeHtml(desk.table)}.</div>`;
         } else {
-          container.innerHTML = list.map((item) => storyCardHtml(item, item.source_url === flashUrl)).join("");
+          container.innerHTML = list.map((item) => storyCardHtml(item, item.source_url === flashUrl, false)).join("");
         }
       }
       renderHotNewsPreview(flashUrl);
     }
 
     function renderHotNewsPreview(flashUrl = null) {
-      const q = state.searchQuery.trim().toLowerCase();
+      const q = state.searchQuery.trim();
       const container = document.getElementById("feed-hot_news");
       const counter = document.getElementById("count-hot_news");
       const label = document.getElementById("hotNewsQueryLabel");
+      const removeBtn = document.getElementById("removeHotNewsBtn");
 
-      if (!q) {
-        label.textContent = "Enter a keyword in the search bar above or click GO to preview matching stories";
-        counter.textContent = "Idle";
-        container.innerHTML = "";
+      const tempRows = state.webhookResults;
+      if (removeBtn) {
+        removeBtn.disabled = tempRows.length === 0;
+        removeBtn.classList.toggle("opacity-40", tempRows.length === 0);
+        removeBtn.classList.toggle("cursor-not-allowed", tempRows.length === 0);
+      }
+
+      if (!tempRows.length) {
+        label.textContent = state.isHotNewsSearching
+          ? `Scraping hot news for "${q}" into ${HOT_NEWS_TEMP_TABLE}...`
+          : (q
+              ? `No stories in ${HOT_NEWS_TEMP_TABLE} for "${q}". Click Remove or run GO.`
+              : "No active hot news in temp table. Enter a keyword above and click GO.");
+        counter.textContent = state.isHotNewsSearching ? "Scraping..." : "0 items";
+        container.innerHTML = state.isHotNewsSearching
+          ? `<div class="rounded-lg border border-dashed border-amber-500/30 p-6 text-center text-xs text-amber-200">Scraping hot news for "${escapeHtml(q)}"...</div>`
+          : `<div class="rounded-lg border border-dashed border-amber-500/25 p-6 text-center text-xs text-zinc-400">Hot news display is empty until scraped data arrives in ${HOT_NEWS_TEMP_TABLE}.</div>`;
         return;
       }
 
-      const poolByUrl = new Map();
-      for (const item of [...state.webhookResults, ...state.items]) {
-        poolByUrl.set(item.source_url, item);
-      }
+      label.textContent = q
+        ? `Hot news in ${HOT_NEWS_TEMP_TABLE} (last query: "${q}") — stays until Remove is clicked`
+        : `Hot news in ${HOT_NEWS_TEMP_TABLE} — stays until Remove is clicked`;
+      counter.textContent = `${tempRows.length} item${tempRows.length === 1 ? "" : "s"}`;
 
-      const matches = Array.from(poolByUrl.values()).filter((item) =>
-        [item.headline, item.summary, item.source_name, item.source, item.topic_slug]
-          .filter(Boolean)
-          .some((field) => field.toLowerCase().includes(q))
-      );
+      container.innerHTML = tempRows
+        .map((item) => storyCardHtml(item, item.source_url === flashUrl, true))
+        .join("");
 
-      label.textContent = `Hot news results matching "${state.searchQuery.trim()}"`;
-      counter.textContent = `${matches.length} match${matches.length === 1 ? "" : "es"}`;
-
-      if (!matches.length) {
-        container.innerHTML = `<div class="rounded-lg border border-dashed border-amber-500/25 p-6 text-center text-xs text-zinc-400">No stories matched "${escapeHtml(state.searchQuery.trim())}". Press GO to query webhook.</div>`;
-      } else {
-        container.innerHTML = matches.map((item) => storyCardHtml(item, item.source_url === flashUrl)).join("");
-      }
+      container.querySelectorAll("[data-remove-hot-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const rowId = btn.getAttribute("data-remove-hot-id");
+          removeHotNewsFromTemp(rowId);
+        });
+      });
     }
 
     // =========================================================================
@@ -630,7 +658,7 @@
     }
 
     // =========================================================================
-    // 7. CONTINUOUS PULL (POLLING + REALTIME INSERT/UPDATE) FROM *_temp_30m
+    // 7. CONTINUOUS PULL (POLLING + REALTIME) FROM *_temp_30m & hot_news_temp
     // =========================================================================
     function normalizeRow(raw, fallbackSlug) {
       if (!raw) return null;
@@ -711,172 +739,235 @@
             .limit(100);
 
           if (error) {
-            console.error(`Failed to pull ${desk.table}:`, error.message);
+            console.error(`Error pulling ${desk.table}:`, error);
             return;
           }
-
-          upsertItems(data || [], desk.slug, flashOnNewRow);
+          if (Array.isArray(data) && data.length) {
+            upsertItems(data, desk.slug, flashOnNewRow);
+          }
         })
       );
-
-      state.initialLoadDone = true;
     }
 
-    function subscribeTemp30mRealtime() {
-      const channel = supabase.channel("temp-30m-desks-live");
+    function setHotNewsSearching(isSearching) {
+      state.isHotNewsSearching = isSearching;
+      const btn = document.getElementById("hotNewsGoBtn");
+      if (btn) {
+        btn.disabled = isSearching;
+        btn.textContent = isSearching ? "SCRAPING..." : "GO";
+      }
+      clearTimeout(hotNewsLockTimer);
+      if (isSearching) {
+        hotNewsLockTimer = setTimeout(() => {
+          setHotNewsSearching(false);
+          renderHotNewsPreview();
+        }, 90000);
+      }
+    }
+
+    async function loadHotNewsTemp(flashLatestUrl = null) {
+      const { data, error } = await supabase
+        .from(HOT_NEWS_TEMP_TABLE)
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error(`Error pulling ${HOT_NEWS_TEMP_TABLE}:`, error);
+        return;
+      }
+
+      state.webhookResults = (data || [])
+        .map((r) => normalizeRow(r, r.topic_slug || "hot_news"))
+        .filter(Boolean);
+
+      renderHotNewsPreview(flashLatestUrl);
+    }
+
+    async function removeHotNewsFromTemp(singleId = null) {
+      let query = supabase.from(HOT_NEWS_TEMP_TABLE).delete();
+      query = singleId !== null
+        ? query.eq("id", singleId)
+        : query.not("id", "is", null);
+
+      const { error } = await query;
+      if (error) {
+        console.error(`Failed removing from ${HOT_NEWS_TEMP_TABLE}:`, error);
+        showToast(`Failed removing hot news: ${error.message}`, true);
+        return;
+      }
+
+      if (singleId !== null) {
+        state.webhookResults = state.webhookResults.filter((r) => String(r.dbId) !== String(singleId));
+        renderHotNewsPreview();
+      } else {
+        state.webhookResults = [];
+        setHotNewsSearching(false);
+        renderHotNewsPreview();
+        showToast(`Removed hot news from ${HOT_NEWS_TEMP_TABLE}.`);
+      }
+    }
+
+    function subscribeRealtime() {
+      const channel = supabase.channel("ccm-live-desks");
 
       for (const desk of DESK_TABLES) {
         channel.on(
           "postgres_changes",
-          { event: "*", schema: "public", table: desk.table },
+          { event: "INSERT", schema: "public", table: desk.table },
           (payload) => {
             if (!state.autoStream) return;
-            if (payload.eventType === "DELETE" && payload.old) {
-              const oldUrl = payload.old.url || payload.old.source_url;
-              const oldId = payload.old.id;
-              state.items = state.items.filter(
-                (i) =>
-                  i.topic_slug !== desk.slug ||
-                  (oldId !== undefined ? i.dbId !== oldId : i.source_url !== oldUrl)
-              );
-              renderAllDesks();
-              return;
-            }
-            if (payload.new) {
-              upsertItems([payload.new], desk.slug, true);
-            }
+            upsertItems([payload.new], desk.slug, true);
           }
         );
       }
 
+      channel.on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: HOT_NEWS_TEMP_TABLE },
+        (payload) => {
+          if (payload.eventType === "INSERT") {
+            setHotNewsSearching(false);
+            const newestUrl = payload.new?.url || payload.new?.source_url || null;
+            loadHotNewsTemp(newestUrl);
+          } else {
+            loadHotNewsTemp();
+          }
+        }
+      );
+
       channel.subscribe();
     }
 
-    // =========================================================================
-    // 8. HOT NEWS SEARCH + AUTO-SCROLL TO PREVIEW PANEL ON TYPE OR GO
-    // =========================================================================
-    function scrollToHotNewsPanel() {
-      const panel = document.getElementById("hotNewsPreviewPanel");
-      panel.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-async function triggerHotNewsWebhook(query) {
-  const endpoint = ACTIVE_HOT_NEWS_WEBHOOK_URL;
-  if (!endpoint || !query.trim()) return;
+    async function triggerHotNewsWebhook(query) {
+      const btn = document.getElementById("hotNewsGoBtn");
+      const endpoint = ACTIVE_HOT_NEWS_WEBHOOK_URL;
+      if (!endpoint || !query.trim() || btn?.disabled) return;
 
-  try {
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: query.trim() })
-    });
-
-    if (!res.ok) {
-      console.warn(`Hot news webhook returned HTTP ${res.status}`);
-      return;
-    }
-
-    const contentType = res.headers.get("content-type") || "";
-    if (!contentType.includes("application/json")) return;
-
-    const payload = await res.json();
-    const rows = Array.isArray(payload) ? payload : (payload.items || payload.data || []);
-
-    const normalized = rows
-      .map((r) => normalizeRow(r, r.topic_slug || "hot_news"))
-      .filter(Boolean);
-
-    state.webhookResults = normalized;
-    renderHotNewsPreview(normalized[0]?.source_url || null);
-  } catch (err) {
-    console.error("Hot news webhook error:", err);
-  }
-}
-
-    // Bind per-panel >12h archive buttons
-    document.querySelectorAll("[data-archive-desk]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const slug = btn.getAttribute("data-archive-desk");
-        moveOlderThan12hToPermanent(slug);
-      });
-    });
-
-    const hotNewsInput = document.getElementById("hotNewsInput");
-    const hotNewsForm = document.getElementById("hotNewsForm");
-    const clearHotNewsBtn = document.getElementById("clearHotNewsBtn");
-    const scrollTopBtn = document.getElementById("scrollTopBtn");
-
-    let typingScrollTimer = null;
-
-    hotNewsInput.addEventListener("input", (e) => {
-      state.searchQuery = e.target.value;
-      clearHotNewsBtn.classList.toggle("hidden", !state.searchQuery.trim());
+      setHotNewsSearching(true);
       renderHotNewsPreview();
 
-      if (state.searchQuery.trim()) {
-        clearTimeout(typingScrollTimer);
-        typingScrollTimer = setTimeout(() => {
-          if (!state.hasScrolledForCurrentSearch) {
-            state.hasScrolledForCurrentSearch = true;
-            scrollToHotNewsPanel();
-          }
-        }, 250);
-      } else {
-        state.hasScrolledForCurrentSearch = false;
-        state.webhookResults = [];
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: query.trim() })
+        });
+        if (!res.ok) {
+          setHotNewsSearching(false);
+          renderHotNewsPreview();
+        }
+      } catch (err) {
+        console.error("Hot news webhook error:", err);
+        setHotNewsSearching(false);
+        renderHotNewsPreview();
       }
-    });
+    }
 
-    hotNewsForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      state.searchQuery = hotNewsInput.value;
-      clearHotNewsBtn.classList.toggle("hidden", !state.searchQuery.trim());
-      renderHotNewsPreview();
-      if (state.searchQuery.trim()) {
-        scrollToHotNewsPanel();
-        await triggerHotNewsWebhook(state.searchQuery);
-      }
-    });
-
-    clearHotNewsBtn.addEventListener("click", () => {
-      hotNewsInput.value = "";
-      state.searchQuery = "";
-      state.webhookResults = [];
-      state.hasScrolledForCurrentSearch = false;
-      clearHotNewsBtn.classList.add("hidden");
-      renderHotNewsPreview();
-    });
-
-    scrollTopBtn.addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-
-    document.getElementById("toggleStreamBtn").addEventListener("click", () => {
-      state.autoStream = !state.autoStream;
-      const statusText = document.getElementById("streamStatusText");
+    // =========================================================================
+    // 8. UI CONTROLS (AUTO-STREAM TOGGLE, HOT NEWS SEARCH, ARCHIVE BUTTONS)
+    // =========================================================================
+    function bindControls() {
+      const toggleBtn = document.getElementById("toggleStreamBtn");
       const dot = document.getElementById("streamDot");
-      statusText.textContent = state.autoStream ? "AUTO-STREAM: ON" : "AUTO-STREAM: PAUSED";
-      dot.className = state.autoStream
-        ? "h-2 w-2 rounded-full bg-emerald-400 animate-pulse"
-        : "h-2 w-2 rounded-full bg-zinc-500";
-    });
+      const statusText = document.getElementById("streamStatusText");
 
-    // Refresh relative bell timestamps and >12h button counters every 15 seconds
-    setInterval(() => {
+      toggleBtn.addEventListener("click", () => {
+        state.autoStream = !state.autoStream;
+        if (state.autoStream) {
+          dot.className = "h-2 w-2 rounded-full bg-emerald-400 animate-pulse";
+          statusText.textContent = "AUTO-STREAM: ON";
+          toggleBtn.className = "inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 transition cursor-pointer";
+          pullTemp30mTables(true);
+          loadHotNewsTemp();
+        } else {
+          dot.className = "h-2 w-2 rounded-full bg-zinc-500";
+          statusText.textContent = "AUTO-STREAM: PAUSED";
+          toggleBtn.className = "inline-flex items-center gap-2 rounded-full border border-zinc-600/50 bg-zinc-800/60 px-3 py-1 text-xs font-medium text-zinc-300 hover:bg-zinc-800 transition cursor-pointer";
+        }
+      });
+
+      const form = document.getElementById("hotNewsForm");
+      const input = document.getElementById("hotNewsInput");
+      const clearBtn = document.getElementById("clearHotNewsBtn");
+      const removeHotNewsBtn = document.getElementById("removeHotNewsBtn");
+      const previewPanel = document.getElementById("hotNewsPreviewPanel");
+      const scrollTopBtn = document.getElementById("scrollTopBtn");
+
+      function syncClearVisibility() {
+        clearBtn.classList.toggle("hidden", !input.value.trim());
+      }
+
+      input.addEventListener("input", () => {
+        state.searchQuery = input.value;
+        state.hasScrolledForCurrentSearch = false;
+        syncClearVisibility();
+        renderHotNewsPreview();
+      });
+
+      clearBtn.addEventListener("click", () => {
+        input.value = "";
+        state.searchQuery = "";
+        state.hasScrolledForCurrentSearch = false;
+        syncClearVisibility();
+        renderHotNewsPreview();
+        input.focus();
+      });
+
+      removeHotNewsBtn.addEventListener("click", () => {
+        removeHotNewsFromTemp(null);
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        state.searchQuery = input.value.trim();
+        syncClearVisibility();
+        renderHotNewsPreview();
+        if (state.searchQuery) {
+          triggerHotNewsWebhook(state.searchQuery);
+        }
+        if (previewPanel && !state.hasScrolledForCurrentSearch) {
+          state.hasScrolledForCurrentSearch = true;
+          previewPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+
+      scrollTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.querySelectorAll("[data-archive-desk]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const slug = btn.getAttribute("data-archive-desk");
+          moveOlderThan12hToPermanent(slug);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 9. INITIAL BOOT & CONTINUOUS 5-SECOND TEMP SYNC
+    // =========================================================================
+    async function boot() {
       renderBells();
       renderAllDesks();
-    }, 15000);
+      bindControls();
+      await pullTemp30mTables(false);
+      await loadHotNewsTemp();
+      state.initialLoadDone = true;
+      renderBells();
+      renderAllDesks();
+      subscribeRealtime();
 
-    // Continuously pull *_temp_30m every 20 seconds when AUTO-STREAM is ON
-    setInterval(() => {
-      if (state.autoStream) {
-        pullTemp30mTables(true);
-      }
-    }, 20000);
+      setInterval(() => {
+        if (state.autoStream) {
+          pullTemp30mTables(true);
+          loadHotNewsTemp();
+        }
+        renderBells();
+        renderAllDesks();
+      }, 5000);
+    }
 
-    // Boot
-    renderBells();
-    renderHotNewsPreview();
-    pullTemp30mTables(false).then(subscribeTemp30mRealtime);
+    boot();
   </script>
 </body>
 </html>
