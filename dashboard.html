@@ -1,46 +1,973 @@
--- 1. Create temporary table for on-demand Hot News scrapes
-CREATE TABLE IF NOT EXISTS public.hot_news_temp (
-  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
-  title text NOT NULL,
-  summary text,
-  source_name text,
-  source text DEFAULT 'Hot News',
-  url text,
-  image_url text,
-  topic_slug text DEFAULT 'hot_news',
-  search_query text,
-  created_at timestamptz DEFAULT now(),
-  updated_at timestamptz DEFAULT now()
-);
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Capital City Media — Live Desk Command</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Clean custom scrollbars for inner panels */
+    .desk-scroll::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .desk-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.45);
+    }
+    .desk-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 9999px;
+    }
+    .desk-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+    @keyframes flashNew {
+      0% { box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.9); background-color: rgba(56, 189, 248, 0.14); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+    .new-item-flash {
+      animation: flashNew 2.4s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 antialiased selection:bg-sky-500/30">
 
--- Index for fast ordering and single/bulk deletes
-CREATE INDEX IF NOT EXISTS idx_hot_news_temp_created_at
-  ON public.hot_news_temp (created_at DESC);
+  <!-- TOP COMMAND HEADER + 4 NOTIFICATION BELLS + HOT NEWS SEARCH -->
+  <header class="sticky top-0 z-30 border-b border-zinc-800/90 bg-zinc-950/95 backdrop-blur">
+    <div class="mx-auto max-w-[1800px] px-4 py-3 space-y-3">
 
--- 2. Enable RLS and allow read/insert/update/delete for dashboard & n8n
-ALTER TABLE public.hot_news_temp ENABLE ROW LEVEL SECURITY;
+      <!-- Brand, 30M Feed Badge & Live Stream Status -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500/15 border border-sky-400/30 font-mono text-sm font-bold text-sky-300">
+            CCM
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-semibold tracking-wide text-white">
+              CAPITAL CITY MEDIA <span class="text-zinc-500 font-normal">// LIVE DESK COMMAND</span>
+            </h1>
+            <p class="text-xs text-zinc-400">30-Minute Live Desk Wire &amp; On-Demand Hot News Search</p>
+          </div>
+        </div>
 
-DROP POLICY IF EXISTS "Allow full access on hot_news_temp" ON public.hot_news_temp;
-CREATE POLICY "Allow full access on hot_news_temp"
-  ON public.hot_news_temp
-  FOR ALL
-  TO anon, authenticated, service_role
-  USING (true)
-  WITH CHECK (true);
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            title="Pulling live updates from *_temp_30m Supabase tables"
+            class="inline-flex items-center gap-1.5 rounded-full border border-sky-500/35 bg-sky-500/10 px-3 py-1 text-xs font-medium text-sky-300"
+          >
+            <span>SOURCE: *_TEMP_30M LIVE</span>
+          </span>
 
-GRANT ALL ON TABLE public.hot_news_temp TO anon, authenticated, service_role;
+          <button
+            id="toggleStreamBtn"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 transition cursor-pointer"
+          >
+            <span id="streamDot" class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="streamStatusText">AUTO-STREAM: ON</span>
+          </button>
+        </div>
+      </div>
 
--- 3. Enable Realtime broadcasts for INSERT, UPDATE, and DELETE
-DO $$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1
-    FROM pg_publication_tables
-    WHERE pubname = 'supabase_realtime'
-      AND schemaname = 'public'
-      AND tablename = 'hot_news_temp'
-  ) THEN
-    ALTER PUBLICATION supabase_realtime ADD TABLE public.hot_news_temp;
-  END IF;
-END
-$$;
+      <!-- 4 Notification Bells Showing Latest Batch New Count & Displayed Time -->
+      <div id="bellsBar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        <!-- Populated & updated dynamically -->
+      </div>
+
+      <!-- Hot News Search Field + GO Button -->
+      <form id="hotNewsForm" class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <input
+            id="hotNewsInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Search hot news across all desks or enter breaking keyword (auto-scrolls to preview panel)..."
+            class="w-full rounded-lg border border-zinc-700/80 bg-zinc-900 px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
+          />
+          <button
+            id="clearHotNewsBtn"
+            type="button"
+            title="Clear search"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 rounded px-2 py-0.5 text-xs text-zinc-400 hover:bg-zinc-800 hover:text-white"
+          >
+            Clear
+          </button>
+        </div>
+        <button
+          id="hotNewsGoBtn"
+          type="submit"
+          class="rounded-lg bg-amber-500 px-5 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-400 active:scale-[0.99] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          GO
+        </button>
+      </form>
+
+      <!-- Status Toast for Archive Actions -->
+      <div id="archiveToast" class="hidden rounded-lg border border-sky-500/30 bg-sky-950/40 px-3 py-1.5 text-xs text-sky-200"></div>
+
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE: 2x2 DESK PANELS (>= 50vh EACH, INNER SCROLLABLE) + HOT NEWS PREVIEW PANEL -->
+  <main class="mx-auto max-w-[1800px] px-4 py-4 space-y-5">
+
+    <!-- 2x2 Desk Grid -->
+    <section id="deskGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Desk 1: Ethiopia Sovereign Core -->
+      <article id="panel-ethiopia" class="flex flex-col h-[52vh] min-h-[420px] rounded-xl border border-slate-700/70 bg-slate-950 shadow-lg overflow-hidden">
+        <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-800/90 bg-slate-900/80">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-sky-400"></span>
+            <h2 class="truncate text-sm font-semibold tracking-wide text-slate-100">1. ETHIOPIA SOVEREIGN CORE</h2>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-archive-desk="ethiopia"
+              title="Move items older than 12 hours to ethiopia_permanent and remove from this panel"
+              class="rounded border border-sky-500/35 bg-sky-500/10 px-2.5 py-1 text-[11px] font-medium text-sky-200 hover:bg-sky-500/25 disabled:opacity-40 transition cursor-pointer"
+            >
+              Move &gt;12h to Perm (<span id="older12h-ethiopia">0</span>)
+            </button>
+            <span id="count-ethiopia" class="rounded bg-slate-800 px-2 py-0.5 font-mono text-xs text-slate-300">0 items</span>
+          </div>
+        </div>
+        <div id="feed-ethiopia" class="desk-scroll flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+      </article>
+
+      <!-- Desk 2: Addis Ababa Municipal -->
+      <article id="panel-addis_ababa" class="flex flex-col h-[52vh] min-h-[420px] rounded-xl border border-emerald-800/60 bg-[#071a14] shadow-lg overflow-hidden">
+        <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-emerald-900/70 bg-emerald-950/60">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400"></span>
+            <h2 class="truncate text-sm font-semibold tracking-wide text-emerald-100">2. ADDIS ABABA MUNICIPAL</h2>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-archive-desk="addis_ababa"
+              title="Move items older than 12 hours to addis_abeba_permanent and remove from this panel"
+              class="rounded border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-40 transition cursor-pointer"
+            >
+              Move &gt;12h to Perm (<span id="older12h-addis_ababa">0</span>)
+            </button>
+            <span id="count-addis_ababa" class="rounded bg-emerald-950 border border-emerald-800/60 px-2 py-0.5 font-mono text-xs text-emerald-300">0 items</span>
+          </div>
+        </div>
+        <div id="feed-addis_ababa" class="desk-scroll flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+      </article>
+
+      <!-- Desk 3: Dr. Abiy Ahmed Watch -->
+      <article id="panel-abiy_ahmed" class="flex flex-col h-[52vh] min-h-[420px] rounded-xl border border-amber-800/60 bg-[#1a1206] shadow-lg overflow-hidden">
+        <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-amber-900/70 bg-amber-950/55">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400"></span>
+            <h2 class="truncate text-sm font-semibold tracking-wide text-amber-100">3. DR. ABIY AHMED WATCH</h2>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-archive-desk="abiy_ahmed"
+              title="Move items older than 12 hours to dr_abiy_permanent and remove from this panel"
+              class="rounded border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-200 hover:bg-amber-500/25 disabled:opacity-40 transition cursor-pointer"
+            >
+              Move &gt;12h to Perm (<span id="older12h-abiy_ahmed">0</span>)
+            </button>
+            <span id="count-abiy_ahmed" class="rounded bg-amber-950 border border-amber-800/60 px-2 py-0.5 font-mono text-xs text-amber-300">0 items</span>
+          </div>
+        </div>
+        <div id="feed-abiy_ahmed" class="desk-scroll flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+      </article>
+
+      <!-- Desk 4: Red Sea & Bab el-Mandeb -->
+      <article id="panel-red_sea" class="flex flex-col h-[52vh] min-h-[420px] rounded-xl border border-indigo-800/60 bg-[#0b0f24] shadow-lg overflow-hidden">
+        <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-indigo-900/70 bg-indigo-950/60">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-indigo-400"></span>
+            <h2 class="truncate text-sm font-semibold tracking-wide text-indigo-100">4. RED SEA &amp; BAB EL-MANDEB</h2>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-archive-desk="red_sea"
+              title="Move items older than 12 hours to red_sea_permanent and remove from this panel"
+              class="rounded border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-medium text-indigo-200 hover:bg-indigo-500/25 disabled:opacity-40 transition cursor-pointer"
+            >
+              Move &gt;12h to Perm (<span id="older12h-red_sea">0</span>)
+            </button>
+            <span id="count-red_sea" class="rounded bg-indigo-950 border border-indigo-800/60 px-2 py-0.5 font-mono text-xs text-indigo-300">0 items</span>
+          </div>
+        </div>
+        <div id="feed-red_sea" class="desk-scroll flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+      </article>
+    </section>
+
+    <!-- HOT NEWS PREVIEWING PANEL (SHOWS HOT_NEWS_TEMP UNTIL REMOVED) -->
+    <section
+      id="hotNewsPreviewPanel"
+      class="flex flex-col h-[50vh] min-h-[380px] rounded-xl border border-amber-500/40 bg-[#17111e] shadow-xl overflow-hidden scroll-mt-36"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-amber-500/25 bg-amber-950/30">
+        <div class="flex items-center gap-2.5">
+          <span class="rounded bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 font-mono text-xs font-semibold text-amber-300">
+            HOT NEWS PREVIEW
+          </span>
+          <span id="hotNewsQueryLabel" class="text-xs sm:text-sm text-zinc-300">
+            Enter a keyword in the search bar above or click GO to preview matching stories
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="count-hot_news" class="rounded bg-zinc-900 px-2 py-0.5 font-mono text-xs text-zinc-300">0 items</span>
+          <button
+            id="removeHotNewsBtn"
+            type="button"
+            title="Remove scraped hot news from temp table and clear display"
+            class="rounded border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-xs font-medium text-rose-200 hover:bg-rose-500/25 transition cursor-pointer"
+          >
+            Remove
+          </button>
+          <button
+            id="scrollTopBtn"
+            type="button"
+            class="rounded border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-xs text-zinc-300 hover:bg-zinc-800 cursor-pointer"
+          >
+            ↑ Top Desks
+          </button>
+        </div>
+      </div>
+      <div id="feed-hot_news" class="desk-scroll flex-1 overflow-y-auto p-3 space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <script type="module">
+    // =========================================================================
+    // 1. IMPORT SUPABASE CLIENT & WEBHOOK NODES FROM config.js
+    // =========================================================================
+    import {
+      supabase,
+      HOT_NEWS_WEBHOOK_URL,
+      N8N_GATEWAY_WEBHOOK,
+      N8N_mediamonitoring_WEBHOOK,
+      postautomation,
+      researchpage,
+      N8N_Preparepage_GATEWAY_WEBHOOK
+    } from "./config.js";
+
+    const ACTIVE_HOT_NEWS_WEBHOOK_URL = HOT_NEWS_WEBHOOK_URL;
+    const HOT_NEWS_TEMP_TABLE = "hot_news_temp";
+
+    // =========================================================================
+    // 2. DESK CONFIG — TEMP (30M) & PERMANENT TABLES PER DESK
+    // =========================================================================
+    const DESK_TABLES = [
+      {
+        slug: "ethiopia",
+        table: "ethiopia_temp_30m",
+        permTable: "ethiopia_permanent",
+        shortLabel: "ETHIOPIA",
+        title: "Ethiopia Sovereign Core",
+        bellColor: "text-sky-400"
+      },
+      {
+        slug: "addis_ababa",
+        table: "addis_abeba_temp_30m",
+        permTable: "addis_abeba_permanent",
+        shortLabel: "ADDIS ABABA",
+        title: "Addis Ababa Municipal",
+        bellColor: "text-emerald-400"
+      },
+      {
+        slug: "abiy_ahmed",
+        table: "dr_abiy_temp_30m",
+        permTable: "dr_abiy_permanent",
+        shortLabel: "PM ABIY",
+        title: "Dr. Abiy Ahmed Watch",
+        bellColor: "text-amber-400"
+      },
+      {
+        slug: "red_sea",
+        table: "red_sea_temp_30m",
+        permTable: "red_sea_permanent",
+        shortLabel: "RED SEA",
+        title: "Red Sea & Bab el-Mandeb",
+        bellColor: "text-indigo-400"
+      }
+    ];
+
+    const DESKS = DESK_TABLES;
+    const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
+    const BATCH_GROUP_WINDOW_MS = 5000;
+
+    const state = {
+      items: [],          // Stories strictly belonging to the 4 *_temp_30m tables
+      webhookResults: [], // Scraped hot news stories from hot_news_temp
+      initialLoadDone: false,
+      archivingDesk: null,
+      isHotNewsSearching: false,
+      newCountByDesk: {
+        ethiopia: 0,
+        addis_ababa: 0,
+        abiy_ahmed: 0,
+        red_sea: 0
+      },
+      displayedAtByDesk: {
+        ethiopia: null,
+        addis_ababa: null,
+        abiy_ahmed: null,
+        red_sea: null
+      },
+      lastWaveMsByDesk: {
+        ethiopia: 0,
+        addis_ababa: 0,
+        abiy_ahmed: 0,
+        red_sea: 0
+      },
+      autoStream: true,
+      searchQuery: "",
+      hasScrolledForCurrentSearch: false
+    };
+
+    let hotNewsLockTimer = null;
+
+    // =========================================================================
+    // 3. TIME, AGE & FORMATTING HELPERS
+    // =========================================================================
+    function getItemTimestamp(item) {
+      return item.created_at || item.scraped_at || null;
+    }
+
+    function isOlderThan12Hours(item) {
+      const ts = getItemTimestamp(item);
+      if (!ts) return false;
+      const parsed = new Date(ts).getTime();
+      if (Number.isNaN(parsed)) return false;
+      return (Date.now() - parsed) >= TWELVE_HOURS_MS;
+    }
+
+    function formatClockTime(isoString) {
+      if (!isoString) return "--:--:--";
+      return new Date(isoString).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+
+    function formatRelativeTime(isoString) {
+      if (!isoString) return "Waiting for sync";
+      const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoString).getTime()) / 1000));
+      if (diffSec < 10) return "just now";
+      if (diffSec < 60) return `${diffSec}s ago`;
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      return new Date(isoString).toLocaleDateString();
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById("archiveToast");
+      toast.textContent = message;
+      toast.className = isError
+        ? "rounded-lg border border-rose-500/40 bg-rose-950/50 px-3 py-1.5 text-xs text-rose-200"
+        : "rounded-lg border border-sky-500/35 bg-sky-950/45 px-3 py-1.5 text-xs text-sky-200";
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 5000);
+    }
+
+    // =========================================================================
+    // 4. TOP 4 NOTIFICATION BELLS (LATEST BATCH COUNT + DISPLAYED TIME)
+    // =========================================================================
+    function renderBells() {
+      const bar = document.getElementById("bellsBar");
+      bar.innerHTML = DESKS.map((desk) => {
+        const ts = state.displayedAtByDesk[desk.slug];
+        const batchCount = state.newCountByDesk[desk.slug] || 0;
+        const hasNew = batchCount > 0;
+        const clockStr = formatClockTime(ts);
+        const relStr = formatRelativeTime(ts);
+
+        return `
+          <button
+            type="button"
+            data-jump-desk="${desk.slug}"
+            title="${hasNew ? `${batchCount} new item(s) in latest batch at ${clockStr}` : `Displayed at ${clockStr}`} — Click to view ${escapeHtml(desk.title)}"
+            class="flex items-center justify-between rounded-lg border ${hasNew ? "border-rose-500/60 bg-rose-950/20" : "border-zinc-800 bg-zinc-900/80"} px-3 py-2 text-left hover:border-zinc-600 transition cursor-pointer"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="relative shrink-0">
+                <svg class="h-4 w-4 ${desk.bellColor}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+                ${hasNew ? `<span class="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-rose-500 animate-ping"></span>` : ""}
+              </div>
+              <span class="truncate text-xs font-semibold text-zinc-200">${desk.shortLabel}</span>
+              <span class="shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold ${hasNew ? "bg-rose-500 text-white" : "bg-zinc-800 text-zinc-400"}">
+                ${hasNew ? `+${batchCount} NEW` : "0 new"}
+              </span>
+            </div>
+            <div class="ml-2 shrink-0 text-right font-mono leading-tight">
+              <div class="text-[11px] font-semibold text-zinc-200">${clockStr}</div>
+              <div class="text-[10px] text-zinc-400">${relStr}</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      bar.querySelectorAll("[data-jump-desk]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const slug = btn.getAttribute("data-jump-desk");
+          state.newCountByDesk[slug] = 0;
+          renderBells();
+          const panel = document.getElementById(`panel-${slug}`);
+          if (panel) panel.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+    }
+
+    // =========================================================================
+    // 5. RENDERING DESK PANELS & ON-DEMAND HOT NEWS PREVIEW PANEL
+    // =========================================================================
+    function storyCardHtml(item, highlight = false, showRemoveSingle = false) {
+      const desk = DESKS.find((d) => d.slug === item.topic_slug);
+      const badgeLabel = desk ? desk.shortLabel : (item.topic_slug || "HOT NEWS").toUpperCase();
+      const sourceBadge = item.source ? ` • ${item.source}` : "";
+      const timeLabel = formatRelativeTime(item.created_at || item.scraped_at);
+      const olderTag = isOlderThan12Hours(item)
+        ? `<span class="rounded bg-amber-500/20 border border-amber-400/35 px-1.5 py-0.2 font-mono text-[10px] text-amber-300">&gt;12h</span>`
+        : "";
+      const urlSafe = item.source_url && item.source_url.startsWith("http") ? escapeHtml(item.source_url) : "";
+      const imgSafe = item.image_url && item.image_url.startsWith("http") ? escapeHtml(item.image_url) : "";
+      const removeSingleBtn = showRemoveSingle && item.dbId !== undefined && item.dbId !== null
+        ? `<button type="button" data-remove-hot-id="${escapeHtml(String(item.dbId))}" title="Remove story" class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-rose-300 hover:bg-rose-500/25 cursor-pointer">✕</button>`
+        : "";
+
+      return `
+        <div class="${highlight ? "new-item-flash" : ""} rounded-lg border border-white/10 bg-black/30 p-3 hover:border-white/25 transition">
+          <div class="flex items-center justify-between gap-2 text-[11px] text-zinc-400 mb-1.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="shrink-0 rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-zinc-200">${escapeHtml(badgeLabel)}</span>
+              <span class="truncate font-medium text-zinc-300">${escapeHtml(item.source_name || "30m Wire")}${escapeHtml(sourceBadge)}</span>
+              ${olderTag}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-zinc-400">${escapeHtml(timeLabel)}</span>
+              ${removeSingleBtn}
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="min-w-0 flex-1">
+              <h3 class="text-sm font-medium leading-snug text-white">
+                ${urlSafe
+                  ? `<a href="${urlSafe}" target="_blank" rel="noopener noreferrer" class="hover:underline">${escapeHtml(item.headline)}</a>`
+                  : escapeHtml(item.headline)}
+              </h3>
+              ${item.summary && item.summary !== item.headline
+                ? `<p class="mt-1 text-xs leading-relaxed text-zinc-300/90 line-clamp-3">${escapeHtml(item.summary)}</p>`
+                : ""}
+            </div>
+            ${imgSafe
+              ? `<img src="${imgSafe}" alt="" loading="lazy" onerror="this.style.display='none'" class="h-14 w-20 shrink-0 rounded object-cover border border-white/10" />`
+              : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAllDesks(flashUrl = null) {
+      for (const desk of DESKS) {
+        const list = state.items.filter((item) => item.topic_slug === desk.slug);
+        const olderCount = list.filter(isOlderThan12Hours).length;
+
+        const container = document.getElementById(`feed-${desk.slug}`);
+        const counter = document.getElementById(`count-${desk.slug}`);
+        const olderBadge = document.getElementById(`older12h-${desk.slug}`);
+        const archiveBtn = document.querySelector(`[data-archive-desk="${desk.slug}"]`);
+
+        counter.textContent = `${list.length} item${list.length === 1 ? "" : "s"}`;
+        if (olderBadge) olderBadge.textContent = String(olderCount);
+        if (archiveBtn) {
+          const isBusy = state.archivingDesk === desk.slug;
+          archiveBtn.disabled = isBusy || olderCount === 0;
+          archiveBtn.textContent = isBusy
+            ? "Moving..."
+            : `Move >12h to Perm (${olderCount})`;
+        }
+
+        if (!list.length) {
+          container.innerHTML = `<div class="rounded-lg border border-dashed border-white/10 p-6 text-center text-xs text-zinc-400">No active stories in ${escapeHtml(desk.table)}.</div>`;
+        } else {
+          container.innerHTML = list.map((item) => storyCardHtml(item, item.source_url === flashUrl, false)).join("");
+        }
+      }
+      renderHotNewsPreview(flashUrl);
+    }
+
+    function renderHotNewsPreview(flashUrl = null) {
+      const q = state.searchQuery.trim();
+      const container = document.getElementById("feed-hot_news");
+      const counter = document.getElementById("count-hot_news");
+      const label = document.getElementById("hotNewsQueryLabel");
+      const removeBtn = document.getElementById("removeHotNewsBtn");
+
+      const tempRows = state.webhookResults;
+      if (removeBtn) {
+        removeBtn.disabled = tempRows.length === 0;
+        removeBtn.classList.toggle("opacity-40", tempRows.length === 0);
+        removeBtn.classList.toggle("cursor-not-allowed", tempRows.length === 0);
+      }
+
+      if (!tempRows.length) {
+        label.textContent = state.isHotNewsSearching
+          ? `Scraping hot news for "${q}" into ${HOT_NEWS_TEMP_TABLE}...`
+          : (q
+              ? `No stories in ${HOT_NEWS_TEMP_TABLE} for "${q}". Click Remove or run GO.`
+              : "No active hot news in temp table. Enter a keyword above and click GO.");
+        counter.textContent = state.isHotNewsSearching ? "Scraping..." : "0 items";
+        container.innerHTML = state.isHotNewsSearching
+          ? `<div class="rounded-lg border border-dashed border-amber-500/30 p-6 text-center text-xs text-amber-200">Scraping hot news for "${escapeHtml(q)}"...</div>`
+          : `<div class="rounded-lg border border-dashed border-amber-500/25 p-6 text-center text-xs text-zinc-400">Hot news display is empty until scraped data arrives in ${HOT_NEWS_TEMP_TABLE}.</div>`;
+        return;
+      }
+
+      label.textContent = q
+        ? `Hot news in ${HOT_NEWS_TEMP_TABLE} (last query: "${q}") — stays until Remove is clicked`
+        : `Hot news in ${HOT_NEWS_TEMP_TABLE} — stays until Remove is clicked`;
+      counter.textContent = `${tempRows.length} item${tempRows.length === 1 ? "" : "s"}`;
+
+      container.innerHTML = tempRows
+        .map((item) => storyCardHtml(item, item.source_url === flashUrl, true))
+        .join("");
+
+      container.querySelectorAll("[data-remove-hot-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const rowId = btn.getAttribute("data-remove-hot-id");
+          removeHotNewsFromTemp(rowId);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. ARCHIVE >12H ITEMS FROM *_temp_30m TO *_permanent & REMOVE FROM PANEL
+    // =========================================================================
+    function buildPermanentPayload(item) {
+      const raw = item._raw || {};
+      const payload = {
+        title: item.headline,
+        url: item.source_url,
+        source_name: item.source_name,
+        image_url: item.image_url,
+        summary: item.summary
+      };
+      if (item.source) payload.source = item.source;
+      if (raw.created_at) payload.created_at = raw.created_at;
+      if (raw.scraped_at) payload.scraped_at = raw.scraped_at;
+      return payload;
+    }
+
+    async function moveOlderThan12hToPermanent(deskSlug) {
+      const desk = DESK_TABLES.find((d) => d.slug === deskSlug);
+      if (!desk || state.archivingDesk) return;
+
+      const olderItems = state.items.filter(
+        (item) => item.topic_slug === desk.slug && isOlderThan12Hours(item)
+      );
+
+      if (!olderItems.length) {
+        showToast(`No items older than 12 hours on ${desk.title}.`);
+        return;
+      }
+
+      state.archivingDesk = desk.slug;
+      renderAllDesks();
+
+      let movedCount = 0;
+      const movedUrls = new Set();
+      const movedIds = [];
+
+      try {
+        for (const item of olderItems) {
+          const payload = buildPermanentPayload(item);
+
+          // Insert into permanent table (ignore duplicates if already archived)
+          const { error: permError } = await supabase
+            .from(desk.permTable)
+            .upsert(payload, { onConflict: "url", ignoreDuplicates: true });
+
+          // Fallback insert without onConflict if permanent table has no unique constraint on url
+          if (permError) {
+            const { error: fallbackError } = await supabase
+              .from(desk.permTable)
+              .insert(payload);
+            if (fallbackError && !String(fallbackError.message || "").toLowerCase().includes("duplicate")) {
+              throw new Error(`${desk.permTable} insert failed: ${fallbackError.message}`);
+            }
+          }
+
+          // Delete from *_temp_30m so it is removed from live temp table and won't re-appear
+          if (item.dbId !== undefined && item.dbId !== null) {
+            const { error: delError } = await supabase
+              .from(desk.table)
+              .delete()
+              .eq("id", item.dbId);
+            if (delError) {
+              throw new Error(`${desk.table} delete failed: ${delError.message}`);
+            }
+            movedIds.push(item.dbId);
+          } else if (item.source_url) {
+            const { error: delUrlError } = await supabase
+              .from(desk.table)
+              .delete()
+              .eq("url", item.source_url);
+            if (delUrlError) {
+              throw new Error(`${desk.table} delete by url failed: ${delUrlError.message}`);
+            }
+          }
+
+          movedCount += 1;
+          movedUrls.add(item.source_url);
+        }
+
+        // Remove moved items immediately from UI state so they don't list again on the panel
+        state.items = state.items.filter((item) => {
+          if (item.topic_slug !== desk.slug) return true;
+          if (item.dbId !== undefined && movedIds.includes(item.dbId)) return false;
+          if (movedUrls.has(item.source_url)) return false;
+          return true;
+        });
+
+        showToast(`Moved ${movedCount} item(s) older than 12h from ${desk.title} to ${desk.permTable}.`);
+      } catch (err) {
+        console.error("Archive >12h error:", err);
+        showToast(err.message || `Failed moving >12h items for ${desk.title}.`, true);
+      } finally {
+        state.archivingDesk = null;
+        renderAllDesks();
+      }
+    }
+
+    // =========================================================================
+    // 7. CONTINUOUS PULL (POLLING + REALTIME) FROM *_temp_30m & hot_news_temp
+    // =========================================================================
+    function normalizeRow(raw, fallbackSlug) {
+      if (!raw) return null;
+      const headline = raw.headline || raw.title || "";
+      const url = raw.source_url || raw.url || "";
+      if (!headline) return null;
+
+      return {
+        id: raw.id || crypto.randomUUID(),
+        dbId: raw.id,
+        topic_slug: fallbackSlug,
+        source: raw.source || "",
+        headline,
+        summary: raw.summary || "",
+        source_name: raw.source_name || raw.source || "30m Wire",
+        source_url: url || `${fallbackSlug}-${headline}`,
+        image_url: raw.image_url || null,
+        scraped_at: raw.updated_at || raw.created_at || new Date().toISOString(),
+        created_at: raw.created_at || new Date().toISOString(),
+        _raw: raw
+      };
+    }
+
+    function upsertItems(incomingList, fallbackSlug, flashLatest = false) {
+      if (!Array.isArray(incomingList) || !incomingList.length) return;
+
+      const byDeskAndUrl = new Map(
+        state.items.map((item) => [`${item.topic_slug}::${item.source_url}`, item])
+      );
+
+      let newestUrl = null;
+      let addedCountInThisWave = 0;
+
+      for (const raw of incomingList) {
+        const normalized = normalizeRow(raw, fallbackSlug);
+        if (!normalized) continue;
+        const compositeKey = `${normalized.topic_slug}::${normalized.source_url}`;
+        const isBrandNew = !byDeskAndUrl.has(compositeKey);
+
+        byDeskAndUrl.set(compositeKey, normalized);
+        if (isBrandNew) {
+          addedCountInThisWave += 1;
+          newestUrl = normalized.source_url;
+        }
+      }
+
+      state.items = Array.from(byDeskAndUrl.values()).sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+
+      if (fallbackSlug && state.displayedAtByDesk.hasOwnProperty(fallbackSlug)) {
+        const nowMs = Date.now();
+        const nowIso = new Date(nowMs).toISOString();
+
+        if (!state.initialLoadDone && incomingList.length > 0) {
+          state.displayedAtByDesk[fallbackSlug] = nowIso;
+        } else if (state.initialLoadDone && addedCountInThisWave > 0) {
+          const isSameArrivalWave = (nowMs - (state.lastWaveMsByDesk[fallbackSlug] || 0)) <= BATCH_GROUP_WINDOW_MS;
+          state.newCountByDesk[fallbackSlug] = isSameArrivalWave
+            ? (state.newCountByDesk[fallbackSlug] || 0) + addedCountInThisWave
+            : addedCountInThisWave;
+          state.lastWaveMsByDesk[fallbackSlug] = nowMs;
+          state.displayedAtByDesk[fallbackSlug] = nowIso;
+        }
+      }
+
+      renderBells();
+      renderAllDesks(flashLatest && addedCountInThisWave > 0 ? newestUrl : null);
+    }
+
+    async function pullTemp30mTables(flashOnNewRow = false) {
+      await Promise.all(
+        DESK_TABLES.map(async (desk) => {
+          const { data, error } = await supabase
+            .from(desk.table)
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(100);
+
+          if (error) {
+            console.error(`Error pulling ${desk.table}:`, error);
+            return;
+          }
+          if (Array.isArray(data) && data.length) {
+            upsertItems(data, desk.slug, flashOnNewRow);
+          }
+        })
+      );
+    }
+
+    function setHotNewsSearching(isSearching) {
+      state.isHotNewsSearching = isSearching;
+      const btn = document.getElementById("hotNewsGoBtn");
+      if (btn) {
+        btn.disabled = isSearching;
+        btn.textContent = isSearching ? "SCRAPING..." : "GO";
+      }
+      clearTimeout(hotNewsLockTimer);
+      if (isSearching) {
+        hotNewsLockTimer = setTimeout(() => {
+          setHotNewsSearching(false);
+          renderHotNewsPreview();
+        }, 90000);
+      }
+    }
+
+    async function loadHotNewsTemp(flashLatestUrl = null) {
+      const { data, error } = await supabase
+        .from(HOT_NEWS_TEMP_TABLE)
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error(`Error pulling ${HOT_NEWS_TEMP_TABLE}:`, error);
+        return;
+      }
+
+      state.webhookResults = (data || [])
+        .map((r) => normalizeRow(r, r.topic_slug || "hot_news"))
+        .filter(Boolean);
+
+      renderHotNewsPreview(flashLatestUrl);
+    }
+
+    async function removeHotNewsFromTemp(singleId = null) {
+      let query = supabase.from(HOT_NEWS_TEMP_TABLE).delete();
+      query = singleId !== null
+        ? query.eq("id", singleId)
+        : query.not("id", "is", null);
+
+      const { error } = await query;
+      if (error) {
+        console.error(`Failed removing from ${HOT_NEWS_TEMP_TABLE}:`, error);
+        showToast(`Failed removing hot news: ${error.message}`, true);
+        return;
+      }
+
+      if (singleId !== null) {
+        state.webhookResults = state.webhookResults.filter((r) => String(r.dbId) !== String(singleId));
+        renderHotNewsPreview();
+      } else {
+        state.webhookResults = [];
+        setHotNewsSearching(false);
+        renderHotNewsPreview();
+        showToast(`Removed hot news from ${HOT_NEWS_TEMP_TABLE}.`);
+      }
+    }
+
+    function subscribeRealtime() {
+      const channel = supabase.channel("ccm-live-desks");
+
+      for (const desk of DESK_TABLES) {
+        channel.on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: desk.table },
+          (payload) => {
+            if (!state.autoStream) return;
+            upsertItems([payload.new], desk.slug, true);
+          }
+        );
+      }
+
+      channel.on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: HOT_NEWS_TEMP_TABLE },
+        (payload) => {
+          if (payload.eventType === "INSERT") {
+            setHotNewsSearching(false);
+            const newestUrl = payload.new?.url || payload.new?.source_url || null;
+            loadHotNewsTemp(newestUrl);
+          } else {
+            loadHotNewsTemp();
+          }
+        }
+      );
+
+      channel.subscribe();
+    }
+
+    async function triggerHotNewsWebhook(query) {
+      const btn = document.getElementById("hotNewsGoBtn");
+      const endpoint = ACTIVE_HOT_NEWS_WEBHOOK_URL;
+      if (!endpoint || !query.trim() || btn?.disabled) return;
+
+      setHotNewsSearching(true);
+      renderHotNewsPreview();
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: query.trim() })
+        });
+        if (!res.ok) {
+          setHotNewsSearching(false);
+          renderHotNewsPreview();
+        }
+      } catch (err) {
+        console.error("Hot news webhook error:", err);
+        setHotNewsSearching(false);
+        renderHotNewsPreview();
+      }
+    }
+
+    // =========================================================================
+    // 8. UI CONTROLS (AUTO-STREAM TOGGLE, HOT NEWS SEARCH, ARCHIVE BUTTONS)
+    // =========================================================================
+    function bindControls() {
+      const toggleBtn = document.getElementById("toggleStreamBtn");
+      const dot = document.getElementById("streamDot");
+      const statusText = document.getElementById("streamStatusText");
+
+      toggleBtn.addEventListener("click", () => {
+        state.autoStream = !state.autoStream;
+        if (state.autoStream) {
+          dot.className = "h-2 w-2 rounded-full bg-emerald-400 animate-pulse";
+          statusText.textContent = "AUTO-STREAM: ON";
+          toggleBtn.className = "inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 transition cursor-pointer";
+          pullTemp30mTables(true);
+          loadHotNewsTemp();
+        } else {
+          dot.className = "h-2 w-2 rounded-full bg-zinc-500";
+          statusText.textContent = "AUTO-STREAM: PAUSED";
+          toggleBtn.className = "inline-flex items-center gap-2 rounded-full border border-zinc-600/50 bg-zinc-800/60 px-3 py-1 text-xs font-medium text-zinc-300 hover:bg-zinc-800 transition cursor-pointer";
+        }
+      });
+
+      const form = document.getElementById("hotNewsForm");
+      const input = document.getElementById("hotNewsInput");
+      const clearBtn = document.getElementById("clearHotNewsBtn");
+      const removeHotNewsBtn = document.getElementById("removeHotNewsBtn");
+      const previewPanel = document.getElementById("hotNewsPreviewPanel");
+      const scrollTopBtn = document.getElementById("scrollTopBtn");
+
+      function syncClearVisibility() {
+        clearBtn.classList.toggle("hidden", !input.value.trim());
+      }
+
+      input.addEventListener("input", () => {
+        state.searchQuery = input.value;
+        state.hasScrolledForCurrentSearch = false;
+        syncClearVisibility();
+        renderHotNewsPreview();
+      });
+
+      clearBtn.addEventListener("click", () => {
+        input.value = "";
+        state.searchQuery = "";
+        state.hasScrolledForCurrentSearch = false;
+        syncClearVisibility();
+        renderHotNewsPreview();
+        input.focus();
+      });
+
+      removeHotNewsBtn.addEventListener("click", () => {
+        removeHotNewsFromTemp(null);
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        state.searchQuery = input.value.trim();
+        syncClearVisibility();
+        renderHotNewsPreview();
+        if (state.searchQuery) {
+          triggerHotNewsWebhook(state.searchQuery);
+        }
+        if (previewPanel && !state.hasScrolledForCurrentSearch) {
+          state.hasScrolledForCurrentSearch = true;
+          previewPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+
+      scrollTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.querySelectorAll("[data-archive-desk]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const slug = btn.getAttribute("data-archive-desk");
+          moveOlderThan12hToPermanent(slug);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 9. INITIAL BOOT & CONTINUOUS 5-SECOND TEMP SYNC
+    // =========================================================================
+    async function boot() {
+      renderBells();
+      renderAllDesks();
+      bindControls();
+      await pullTemp30mTables(false);
+      await loadHotNewsTemp();
+      state.initialLoadDone = true;
+      renderBells();
+      renderAllDesks();
+      subscribeRealtime();
+
+      setInterval(() => {
+        if (state.autoStream) {
+          pullTemp30mTables(true);
+          loadHotNewsTemp();
+        }
+        renderBells();
+        renderAllDesks();
+      }, 5000);
+    }
+
+    boot();
+  </script>
+</body>
+</html>
