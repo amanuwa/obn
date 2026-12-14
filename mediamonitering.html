@@ -6,7 +6,7 @@
   <title>Broadcast AI — Schedule & Ad Compliance Monitor</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col">
+<body class="bg-slate-950 text-slate-100 min-h-screen overflow-y-auto font-sans flex flex-col">
 
   <!-- Top Navigation (Full Width) -->
   <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-20 w-full">
@@ -192,14 +192,50 @@
       </div>
 
     </section>
+
+    <!-- Bottom Panel: Previously Analyzed Ad Lookup (Avoid Re-Analysis) -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+        <div>
+          <h3 class="text-sm font-semibold">Previously Analyzed Ads (Skip Re-Analysis)</h3>
+          <p class="text-xs text-slate-400">
+            Type an Ad name or company to check if it is already stored in Supabase and view its saved verification result.
+          </p>
+        </div>
+        <span id="prevAdLookupBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 self-start md:self-auto">
+          Ready to check Supabase
+        </span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input id="prevAdSearchInput" type="text" placeholder="Write Ad name or company (e.g., mobile_superapp or Commercial Bank of Ethiopia)..."
+          class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500" />
+        <button id="checkPrevAdBtn" type="button"
+          class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition shrink-0">
+          Check Stored Result
+        </button>
+        <button id="clearPrevAdBtn" type="button"
+          class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium transition shrink-0">
+          Clear
+        </button>
+      </div>
+
+      <div id="prevAdLookupResults" class="space-y-3 text-xs text-slate-400">
+        <p class="text-slate-500">Enter an Ad name above and press Enter or click "Check Stored Result" to see if it was already analyzed.</p>
+      </div>
+    </section>
   </main>
 
   <!-- ENGINE SCRIPTS -->
   <script type="module">
-    import { N8N_mediamonitoring_WEBHOOK } from './config.js';
+    import { N8N_mediamonitoring_WEBHOOK, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
     const webhookUrl = (N8N_mediamonitoring_WEBHOOK || "").trim();
+    const supabaseUrl = (SUPABASE_URL || "").trim().replace(/\/+$/, "");
+    const supabaseAnonKey = (SUPABASE_ANON_KEY || "").trim();
+
     let currentReport = [];
+    let matchedPreviousAds = [];
     let selectedBroadcastVideoFile = null;
     let attachedReferenceFiles = [];
     let attachedReferenceUrls = [];
@@ -503,6 +539,204 @@
       throw new Error("Verification task timed out after 10 minutes of polling.");
     }
 
+    function mapSupabaseRow(row) {
+      const driftNum = row.drift_seconds ?? row.drift;
+      const formattedDrift =
+        typeof driftNum === "number"
+          ? `${driftNum > 0 ? "+" : ""}${driftNum}s`
+          : (driftNum || "—");
+
+      const confNum = row.match_confidence ?? row.confidence;
+      const formattedConfidence =
+        typeof confNum === "number"
+          ? `${confNum}%`
+          : (confNum || "95%");
+
+      return {
+        ...row,
+        broadcast_date: row.broadcast_date || "",
+        start_time: row.scheduled_start ?? row.start_time ?? "",
+        end_time: row.scheduled_end ?? row.end_time ?? "",
+        ad_company: row.ad_company || "",
+        title: row.title || "Untitled Item",
+        type: row.type || "Ad",
+        actual_start: row.actual_detected_time ?? row.actual_start ?? "—",
+        drift: formattedDrift,
+        status: row.status || "Unknown",
+        confidence: formattedConfidence,
+        transcript_cue: row.transcript_snippet ?? row.transcript_cue ?? "No transcript logged.",
+        ocr_text: row.on_screen_text_ocr ?? row.ocr_text ?? "No visual text logged.",
+        notes: row.notes || ""
+      };
+    }
+
+    async function fetchResultsFromSupabase(broadcastDate = "") {
+      if (!supabaseUrl || !supabaseAnonKey) {
+        throw new Error("SUPABASE_URL or SUPABASE_ANON_KEY missing in ./config.js.");
+      }
+
+      let endpoint = `${supabaseUrl}/rest/v1/ad_verifications?select=*&order=created_at.desc&limit=100`;
+      if (broadcastDate) {
+        endpoint += `&broadcast_date=eq.${encodeURIComponent(broadcastDate)}`;
+      }
+
+      const response = await fetch(endpoint, {
+        headers: {
+          apikey: supabaseAnonKey,
+          Authorization: `Bearer ${supabaseAnonKey}`
+        }
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`Supabase fetch failed (HTTP ${response.status}): ${errText}`);
+      }
+
+      const rows = await response.json();
+      return Array.isArray(rows) ? rows.map(mapSupabaseRow) : [];
+    }
+
+    async function findPreviouslyAnalyzedAd(adQuery) {
+      if (!supabaseUrl || !supabaseAnonKey) {
+        throw new Error("SUPABASE_URL or SUPABASE_ANON_KEY missing in ./config.js.");
+      }
+
+      const cleanQuery = String(adQuery || "").trim();
+      if (!cleanQuery) return [];
+
+      const pattern = `*${cleanQuery}*`;
+      const endpoint =
+        `${supabaseUrl}/rest/v1/ad_verifications?select=*` +
+        `&or=(title.ilike.${encodeURIComponent(pattern)},ad_company.ilike.${encodeURIComponent(pattern)})` +
+        `&order=created_at.desc&limit=20`;
+
+      const response = await fetch(endpoint, {
+        headers: {
+          apikey: supabaseAnonKey,
+          Authorization: `Bearer ${supabaseAnonKey}`
+        }
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`Supabase lookup failed (HTTP ${response.status}): ${errText}`);
+      }
+
+      const rows = await response.json();
+      return Array.isArray(rows) ? rows.map(mapSupabaseRow) : [];
+    }
+
+    function renderPreviousAdLookup(query, matches) {
+      const badge = document.getElementById("prevAdLookupBadge");
+      const container = document.getElementById("prevAdLookupResults");
+      if (!badge || !container) return;
+
+      matchedPreviousAds = matches;
+
+      if (!query) {
+        badge.className = "text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700";
+        badge.textContent = "Ready to check Supabase";
+        container.innerHTML = '<p class="text-slate-500">Enter an Ad name above and press Enter or click "Check Stored Result" to see if it was already analyzed.</p>';
+        return;
+      }
+
+      if (!matches.length) {
+        badge.className = "text-[11px] px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30";
+        badge.textContent = "Not Analyzed Yet";
+        container.innerHTML = `
+          <div class="p-3.5 rounded-lg bg-slate-950 border border-amber-500/30 text-amber-200">
+            No previous analysis found for "<span class="font-semibold">${query}</span>" in <code class="text-emerald-400">ad_verifications</code>. You can run AI verification for this Ad.
+          </div>
+        `;
+        return;
+      }
+
+      badge.className = "text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30";
+      badge.textContent = `Already Analyzed (${matches.length} match${matches.length === 1 ? "" : "es"}) — Skip Re-Analysis`;
+
+      container.innerHTML = `
+        <div class="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs">
+          Found existing result in Supabase for "<span class="font-semibold">${query}</span>". No need to re-analyze—click any card below to inspect full AI evidence.
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          ${matches.map((row, idx) => `
+            <div data-prev-ad-idx="${idx}" class="p-3.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-emerald-500/50 cursor-pointer transition space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-slate-100 truncate">${row.title || "Untitled Ad"}${row.ad_company ? ` (${row.ad_company})` : ""}</span>
+                <span class="text-[11px] font-mono text-emerald-400 shrink-0">${row.status || "Unknown"}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 font-mono">
+                Date: ${row.broadcast_date || "—"} | Detected: ${row.actual_start || "—"} | Drift: ${row.drift || "—"}
+              </div>
+              <div class="text-[11px] text-slate-300 line-clamp-2">${row.notes || row.transcript_cue || "Stored verification record"}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      container.querySelectorAll("[data-prev-ad-idx]").forEach(card => {
+        card.addEventListener("click", () => {
+          const selected = matchedPreviousAds[Number(card.dataset.prevAdIdx)];
+          if (selected) {
+            showEvidence(selected);
+            document.getElementById("evidencePanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        });
+      });
+    }
+
+    async function handleCheckPreviousAd() {
+      const input = document.getElementById("prevAdSearchInput");
+      const badge = document.getElementById("prevAdLookupBadge");
+      const container = document.getElementById("prevAdLookupResults");
+      const query = input?.value.trim() || "";
+
+      if (!query) {
+        renderPreviousAdLookup("", []);
+        return;
+      }
+
+      if (badge) {
+        badge.className = "text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700";
+        badge.textContent = "Checking Supabase...";
+      }
+      if (container) {
+        container.innerHTML = `<p class="text-slate-400">Searching <code class="text-emerald-400">ad_verifications</code> for "${query}"...</p>`;
+      }
+
+      try {
+        const matches = await findPreviouslyAnalyzedAd(query);
+        renderPreviousAdLookup(query, matches);
+      } catch (err) {
+        if (badge) {
+          badge.className = "text-[11px] px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/30";
+          badge.textContent = "Lookup Error";
+        }
+        if (container) {
+          container.innerHTML = `<p class="text-rose-400">Error checking Supabase: ${err.message}</p>`;
+        }
+      }
+    }
+
+    async function loadResultsFromSupabase(broadcastDate = "", label = "") {
+      const statusText = document.getElementById("statusText");
+      const rows = await fetchResultsFromSupabase(broadcastDate);
+      currentReport = rows;
+
+      if (label) {
+        document.getElementById("activeBroadcastDateBadge").textContent = `Broadcast Start: ${label}`;
+      } else if (rows.length > 0 && rows[0].broadcast_date) {
+        document.getElementById("activeBroadcastDateBadge").textContent = `Latest Broadcast Date: ${rows[0].broadcast_date}`;
+      }
+
+      renderResults(currentReport);
+      if (statusText) {
+        statusText.textContent = label
+          ? `Verification complete for ${label} (${currentReport.length} records in Supabase).`
+          : `Loaded ${currentReport.length} verification record(s) from Supabase.`;
+      }
+    }
+
     async function runVerification() {
 
       addReferenceUrl();
@@ -562,11 +796,9 @@
 
       try {
         const results = await transmitPayloadToN8n(payload);
-        statusText.textContent = `Verification complete for ${formattedStart} (${results.length} items returned).`;
-
-        currentReport = Array.isArray(results) ? results : [];
-        document.getElementById("activeBroadcastDateBadge").textContent = `Broadcast Start: ${formattedStart}`;
-        renderResults(currentReport);
+        statusText.textContent = `Verification finished for ${formattedStart}; loading results from Supabase...`;
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        await loadResultsFromSupabase("", formattedStart);
       } catch (err) {
         console.error("Verification error:", err);
         statusText.textContent = "Error: " + err.message;
@@ -578,8 +810,8 @@
 
     function normalizeStatusBucket(status) {
       const s = String(status || "").trim().toLowerCase();
-      if (s === "matched" || s === "on time" || s === "on-time" || s === "verified") return "matched";
-      if (s === "delayed" || s === "drift" || s === "late" || s === "shifted") return "delayed";
+      if (s === "matched" || s === "on time" || s === "on-time" || s === "matched on-time" || s === "verified") return "matched";
+      if (s === "delayed" || s === "drift" || s === "delayed / time drift" || s === "late" || s === "shifted") return "delayed";
       return "missing";
     }
 
@@ -589,7 +821,8 @@
 
       let matched = 0, delayed = 0, missing = 0;
 
-      rows.forEach((row) => {
+      rows.forEach((rawRow) => {
+        const row = mapSupabaseRow(rawRow);
         const bucket = normalizeStatusBucket(row.status);
         if (bucket === "matched") matched++;
         else if (bucket === "delayed") delayed++;
@@ -624,10 +857,11 @@
       document.getElementById("kpiDelayed").textContent = delayed;
       document.getElementById("kpiMissing").textContent = missing;
 
-      if (rows.length > 0) showEvidence(rows[0]);
+      if (rows.length > 0) showEvidence(mapSupabaseRow(rows[0]));
     }
 
-    function showEvidence(row) {
+    function showEvidence(rawRow) {
+      const row = mapSupabaseRow(rawRow);
       const panel = document.getElementById("evidencePanel");
       panel.innerHTML = `
         <div class="p-3.5 rounded-lg bg-slate-950 border border-slate-800 space-y-2">
@@ -660,6 +894,11 @@
           <p class="font-semibold text-slate-300">Visual / Lower-Third OCR:</p>
           <p class="p-3 rounded bg-slate-950 border border-slate-800 text-slate-300">${row.ocr_text || "No visual text logged."}</p>
         </div>
+        ${row.notes ? `
+        <div class="space-y-1">
+          <p class="font-semibold text-slate-300">Verification Notes:</p>
+          <p class="p-3 rounded bg-slate-950 border border-slate-800 text-slate-300">${row.notes}</p>
+        </div>` : ""}
       `;
     }
 
@@ -669,8 +908,9 @@
         return;
       }
       const header = "Broadcast Date,Planned Start,Planned End,Title,Type,Actual Start,Drift,Status\n";
-      const rows = currentReport.map(r =>
-        [
+      const rows = currentReport.map(raw => {
+        const r = mapSupabaseRow(raw);
+        return [
           csvEscape(r.broadcast_date),
           csvEscape(r.start_time),
           csvEscape(r.end_time),
@@ -679,8 +919,8 @@
           csvEscape(r.actual_start),
           csvEscape(r.drift),
           csvEscape(r.status)
-        ].join(",")
-      ).join("\n");
+        ].join(",");
+      }).join("\n");
       const blob = new Blob([header + rows], { type: "text/csv" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -702,9 +942,24 @@
     document.getElementById("csvUpload")?.addEventListener("change", handleCSVUpload);
     document.getElementById("runBtn")?.addEventListener("click", runVerification);
     document.getElementById("exportCsvBtn")?.addEventListener("click", exportCSV);
+    document.getElementById("checkPrevAdBtn")?.addEventListener("click", handleCheckPreviousAd);
+    document.getElementById("prevAdSearchInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleCheckPreviousAd();
+      }
+    });
+    document.getElementById("clearPrevAdBtn")?.addEventListener("click", () => {
+      const input = document.getElementById("prevAdSearchInput");
+      if (input) input.value = "";
+      renderPreviousAdLookup("", []);
+    });
 
     setDefaultStartDateTime();
     updateBadge();
+    loadResultsFromSupabase().catch(err => {
+      console.warn("Initial Supabase load:", err.message);
+    });
   </script>
 </body>
 </html>
