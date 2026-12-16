@@ -99,7 +99,9 @@
                                <option value="Production" class="bg-slate-950 text-white">Production team </option>
                               <option value="Digitalstudio" class="bg-slate-950 text-white">Digitalstudio </option>
                               <option value="mediamonitering" class="bg-slate-950 text-white">mediamonitering </option>
-           <option value="dashboard" class="bg-slate-950 text-white">dashboard </option>
+           <option value="dashboard" class="bg-slate-950 text-white">dashboard </option> 
+                             <option value="dashboard" class="bg-slate-950 text-white">database</option>
+                           
 
 
                         </select>
@@ -531,8 +533,12 @@ if (userSection.includes('editor')) {
     targetPage = "digitalstudio.html";
 }
       else   if (userSection.includes('dashboard')) {
-    // Direction 1: Editor personnel
+    // Direction 1: Editor personnel database.html
     targetPage = "dashboard.html";
+}
+           else   if (userSection.includes(' database')) {
+    // Direction 1: Editor personnel database.html
+    targetPage = " database.html";
 }
 
 else if (userSection.includes('manag') || userSection.includes('manager')) {
