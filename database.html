@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NewsCut — 24h Broadcast n8n Transcription &amp; Footage Pool Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #0b1329;
+      --bg-surface: #111a36;
+      --bg-surface-2: #182447;
+      --bg-input: #080e1f;
+      --border-subtle: #1e294b;
+      --border-strong: #2b3b6b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #2563eb;
+      --accent-blue-hover: #3b82f6;
+      --accent-amber: #f59e0b;
+      --accent-amber-bg: rgba(245, 158, 11, 0.16);
+      --accent-emerald: #10b981;
+      --accent-red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .font-ethiopic {
+      font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(11, 19, 41, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #273663;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #364a85;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Top Header (52px) */
+    .top-header {
+      height: 52px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 18px;
+      background-color: var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .pool-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 600;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .pool-pill.at-max {
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+      background-color: rgba(245, 158, 11, 0.08);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      background-color: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      white-space: nowrap;
+    }
+
+    .status-pill.busy {
+      background-color: rgba(37, 99, 235, 0.16);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    .status-pill.error {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      padding: 6px 12px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-blue-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface-2);
+      color: #e2e8f0;
+      border-color: var(--border-subtle);
+      padding: 6px 10px;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: #213263;
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: #cbd5e1;
+      padding: 6px 8px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--bg-surface-2);
+      color: #ffffff;
+    }
+
+    .btn-success {
+      background-color: #16a34a;
+      color: #ffffff;
+      padding: 6px 12px;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background-color: #15803d;
+    }
+
+    /* Banner */
+    .notice-banner {
+      padding: 7px 14px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .notice-banner.info {
+      background-color: rgba(37, 99, 235, 0.14);
+      color: #bfdbfe;
+    }
+
+    .notice-banner.warn {
+      background-color: rgba(245, 158, 11, 0.15);
+      color: #fde68a;
+    }
+
+    .notice-banner.error {
+      background-color: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      gap: 10px;
+      padding: 10px;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* Left Panel (360px) */
+    .left-panel {
+      width: 360px;
+      flex-shrink: 0;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .top-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .footage-select-wrap {
+      position: relative;
+      flex: 1.15;
+      min-width: 0;
+    }
+
+    .footage-select {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .footage-select:focus {
+      border-color: var(--accent-blue-hover);
+    }
+
+    .search-box-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-input {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 6px 56px 6px 26px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-amber);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 12px;
+    }
+
+    .search-nav {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 10px;
+    }
+
+    .search-count {
+      background-color: var(--accent-amber-bg);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-weight: 700;
+    }
+
+    .nav-arrow-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 1px 3px;
+      border-radius: 4px;
+      font-size: 10px;
+    }
+
+    .nav-arrow-btn:hover {
+      background-color: var(--bg-surface-2);
+      color: #fff;
+    }
+
+    /* Active Source Meta Strip */
+    .source-meta-card {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .source-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .source-title-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .color-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .source-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .source-meta-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-secondary);
+      gap: 6px;
+    }
+
+    .badge-chip {
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 600;
+      background-color: var(--bg-surface-2);
+      color: #cbd5e1;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .badge-chip.ready {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+      background-color: rgba(16, 185, 129, 0.1);
+    }
+
+    .badge-chip.running {
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.4);
+      background-color: rgba(37, 99, 235, 0.14);
+    }
+
+    .remove-source-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 11px;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .remove-source-btn:hover {
+      background-color: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+
+    /* Virtualized Transcript Viewport */
+    .transcript-viewport {
+      flex: 1;
+      overflow-y: auto;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px;
+      position: relative;
+      min-height: 0;
+      user-select: text;
+    }
+
+    .virtual-spacer {
+      position: relative;
+      width: 100%;
+    }
+
+    .virtual-items {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+    }
+
+    .paragraph-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .paragraph-card:hover {
+      background-color: rgba(24, 36, 71, 0.55);
+    }
+
+    .paragraph-card.active-para {
+      background-color: rgba(37, 99, 235, 0.18);
+      border-color: rgba(59, 130, 246, 0.55);
+    }
+
+    .ts-chip {
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 10px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .paragraph-card:hover .ts-chip {
+      color: #93c5fd;
+    }
+
+    .paragraph-body {
+      flex: 1;
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: #e2e8f0;
+    }
+
+    .word-token {
+      display: inline-block;
+      margin-right: 4px;
+      padding: 0 3px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.1s ease, color 0.1s ease;
+    }
+
+    .word-token:hover {
+      color: #60a5fa;
+      background-color: rgba(37, 99, 235, 0.14);
+    }
+
+    .word-token.spoken {
+      background-color: #2563eb;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .word-token.hit {
+      background-color: #fbbf24;
+      color: #1e1b08;
+      font-weight: 700;
+    }
+
+    .word-token.current-hit {
+      outline: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px #f59e0b;
+    }
+
+    .empty-state {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      color: var(--text-muted);
+      gap: 6px;
+      user-select: none;
+    }
+
+    /* Bottom Transcribe Footer */
+    .left-footer {
+      flex-shrink: 0;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--bg-surface-2);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #38bdf8);
+      transition: width 0.25s ease;
+    }
+
+    /* Right Workspace */
+    .right-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .previews-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .preview-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .preview-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .stage-box {
+      position: relative;
+      flex: 1;
+      min-height: 150px;
+      background-color: #040711;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .simulated-frame {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 35%, rgba(37, 99, 235, 0.22), rgba(4, 7, 17, 0.96) 72%);
+      gap: 8px;
+    }
+
+    .scrubber-bar {
+      position: relative;
+      height: 10px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .scrubber-range {
+      position: absolute;
+      height: 100%;
+      background-color: rgba(59, 130, 246, 0.25);
+      border-top: 2px solid #60a5fa;
+      border-bottom: 2px solid #f97316;
+      pointer-events: none;
+    }
+
+    .scrubber-fill {
+      position: relative;
+      height: 100%;
+      background-color: var(--accent-blue);
+      border-radius: 9999px;
+      pointer-events: none;
+    }
+
+    .scrubber-dot {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background-color: #ffffff;
+      border: 2px solid var(--accent-blue);
+      pointer-events: none;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .transport-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .transport-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    /* Timeline Dock */
+    .timeline-card {
+      height: 190px;
+      flex-shrink: 0;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .timeline-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .timeline-tracks {
+      flex: 1;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px;
+      overflow-x: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .clip-block {
+      height: 58px;
+      min-width: 130px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background-color: rgba(37, 99, 235, 0.22);
+      border: 1px solid rgba(96, 165, 250, 0.55);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .clip-block.selected {
+      background-color: rgba(37, 99, 235, 0.38);
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .field-input:focus, .field-select:focus {
+      border-color: var(--accent-blue-hover);
+    }
+
+    .field-hint {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    @media (max-width: 980px) {
+      html, body {
+        overflow: auto;
+      }
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+      .workspace {
+        flex-direction: column;
+        overflow: visible;
+      }
+      .left-panel {
+        width: 100%;
+        height: 460px;
+      }
+      .previews-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-left">
+        <div class="brand-logo">
+          <span class="brand-badge">N</span>
+          <span>NewsCut</span>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <span id="poolCounterPill" class="pool-pill font-mono" title="Footage pool capacity: 1 to 10 videos (up to 24h each)">
+          Pool: 0 / 10 (Max 24h/video)
+        </span>
+
+        <span id="globalStatusPill" class="status-pill">
+          ● Idle
+        </span>
+      </div>
+
+      <div class="header-right">
+        <button id="loadDemoPoolBtn" class="btn btn-secondary" title="Load sample 24-hour (86,400s) broadcast sources into the pool for testing">
+          + Sample 24h Pool
+        </button>
+        <button id="openSettingsBtn" class="btn btn-secondary" title="Configure n8n Webhook URL and Transcription settings">
+          ⚙ n8n Settings
+        </button>
+        <button id="exportSequenceBtn" class="btn btn-success" disabled title="Export sequence summary/JSON">
+          ↓ Export Sequence
+        </button>
+      </div>
+    </header>
+
+    <!-- Notice / Alert Banner -->
+    <div id="noticeBanner" class="notice-banner info" style="display: none;">
+      <span id="noticeText"></span>
+      <button id="dismissNoticeBtn" class="btn-ghost" style="font-size: 11px;">✕</button>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Panel: Footage Pool (1–10 videos up to 24h), Search, Virtualized Transcript, Transcribe Button -->
+      <section class="left-panel">
+        <!-- Row 1: Footage Selector + Add Video (+) + Search -->
+        <div class="top-controls-row">
+          <div class="footage-select-wrap">
+            <select id="footageSelect" class="footage-select" title="Select active footage from pool (max 10)">
+              <option value="">No footages (0/10)</option>
+            </select>
+          </div>
+
+          <button id="addFootageBtn" class="btn btn-secondary" style="padding: 6px 9px;" title="Add local MP4 video to pool (Max 10 videos)">
+            +
+          </button>
+          <input id="fileInput" type="file" accept="video/mp4,video/x-m4v,.mp4,.m4v" style="display: none;" />
+
+          <div class="search-box-wrap">
+            <span class="search-icon">🔍</span>
+            <input
+              id="searchInput"
+              type="text"
+              class="search-input font-ethiopic"
+              placeholder="Search Amharic / EN..."
+              autocomplete="off"
+            />
+            <div id="searchNav" class="search-nav font-mono" style="display: none;">
+              <span id="searchCountBadge" class="search-count">0/0</span>
+              <button id="prevMatchBtn" class="nav-arrow-btn" title="Previous match">▲</button>
+              <button id="nextMatchBtn" class="nav-arrow-btn" title="Next match">▼</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Footage Info Card -->
+        <div id="sourceMetaCard" class="source-meta-card" style="display: none;">
+          <div class="source-meta-top">
+            <div class="source-title-group">
+              <span id="sourceColorDot" class="color-dot"></span>
+              <span id="sourceNameLabel" class="source-name"></span>
+            </div>
+            <button id="removeSourceBtn" class="remove-source-btn" title="Remove active footage from pool">Remove</button>
+          </div>
+          <div class="source-meta-sub font-mono">
+            <span id="sourceDurLabel">Dur: 00:00:00</span>
+            <span id="sourceWordsLabel">0 words</span>
+            <span id="sourceStatusChip" class="badge-chip">Untranscribed</span>
+          </div>
+        </div>
+
+        <!-- Virtualized Transcript List Container -->
+        <div id="transcriptViewport" class="transcript-viewport" aria-label="Virtualized Transcript">
+          <div id="transcriptEmptyState" class="empty-state">
+            <div style="font-size: 24px; opacity: 0.5;">📄</div>
+            <div style="font-size: 12px; font-weight: 600; color: #94a3b8;">
+              Add a video (1–10 max, up to 24h) &amp; click Transcribe
+            </div>
+            <div class="field-hint">
+              Or click <strong>+ Sample 24h Pool</strong> in the header to test a full 86,400s (24h) broadcast timeline &amp; n8n webhook payload.
+            </div>
+          </div>
+
+          <div id="virtualSpacer" class="virtual-spacer" style="display: none;">
+            <div id="virtualItems" class="virtual-items"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Transcribe Trigger (Locks & disables while n8n request is in flight) -->
+        <div class="left-footer">
+          <div id="progressBox" class="progress-box" style="display: none;">
+            <div class="progress-top">
+              <span id="progressLabel">Sending job to n8n webhook...</span>
+              <span id="progressPct" class="font-mono">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <button id="transcribeBtn" class="btn btn-primary" style="width: 100%; padding: 8px 12px;" disabled>
+            <span>✦ Transcribe via n8n</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Column: Original Preview + Edit Preview + Timeline -->
+      <div class="right-column">
+        <div class="previews-grid">
+          <!-- Original Video Preview -->
+          <section class="preview-card">
+            <div class="preview-header">
+              <span class="preview-title">Original Video Preview</span>
+              <span id="origTimeReadout" class="font-mono badge-chip">00:00:00 / 00:00:00</span>
+            </div>
+
+            <div class="stage-box">
+              <video id="origVideoEl" playsinline controlslist="nodownload" style="display: none;"></video>
+              <div id="origSimFrame" class="simulated-frame">
+                <div id="origSimSourceName" class="font-mono" style="font-size: 11px; color: #93c5fd; font-weight: 700;">
+                  NO FOOTAGE SELECTED
+                </div>
+                <div id="origSimTimecode" class="font-mono" style="font-size: 22px; font-weight: 800; color: #ffffff;">
+                  00:00:00.00
+                </div>
+                <div id="origSimCaption" class="font-ethiopic" style="font-size: 14px; color: #fde68a; max-width: 85%;">
+                  Select or add up to 10 videos (up to 24h each)
+                </div>
+              </div>
+            </div>
+
+            <div id="origScrubber" class="scrubber-bar" title="Click or drag to scrub (0s to 86,400s)">
+              <div id="origScrubberRange" class="scrubber-range" style="left: 0%; width: 0%;"></div>
+              <div id="origScrubberFill" class="scrubber-fill" style="width: 0%;"></div>
+              <div id="origScrubberDot" class="scrubber-dot" style="left: 0%;"></div>
+            </div>
+
+            <div class="transport-row">
+              <div class="transport-group">
+                <button id="origPlayBtn" class="btn btn-primary" style="padding: 5px 10px;">▶ Play</button>
+                <button id="markInBtn" class="btn btn-secondary" style="padding: 5px 8px;" title="Set IN point (I)">IN</button>
+                <button id="markOutBtn" class="btn btn-secondary" style="padding: 5px 8px;" title="Set OUT point (O)">OUT</button>
+                <span id="inOutReadout" class="font-mono field-hint">IN: 00:00:00 • OUT: 00:00:10</span>
+              </div>
+              <button id="addClipBtn" class="btn btn-primary" style="padding: 5px 10px;" disabled>
+                + Add to timeline
+              </button>
+            </div>
+          </section>
+
+          <!-- Edit Video Preview -->
+          <section class="preview-card">
+            <div class="preview-header">
+              <span class="preview-title">Edit Sequence Preview</span>
+              <span id="editSeqReadout" class="font-mono badge-chip">0 clips • 00:00:00</span>
+            </div>
+
+            <div class="stage-box">
+              <div class="simulated-frame">
+                <div id="editClipBadge" class="font-mono" style="font-size: 11px; color: #6ee7b7; font-weight: 700;">
+                  SEQUENCE IDLE
+                </div>
+                <div id="editSeqTimecode" class="font-mono" style="font-size: 22px; font-weight: 800; color: #ffffff;">
+                  00:00:00.00
+                </div>
+                <div id="editActiveClipLabel" style="font-size: 12px; color: #cbd5e1;">
+                  Add clips from Original Preview to assemble your cut
+                </div>
+              </div>
+            </div>
+
+            <div id="editScrubber" class="scrubber-bar" title="Scrub edit sequence">
+              <div id="editScrubberFill" class="scrubber-fill" style="width: 0%;"></div>
+              <div id="editScrubberDot" class="scrubber-dot" style="left: 0%;"></div>
+            </div>
+
+            <div class="transport-row">
+              <div class="transport-group">
+                <button id="editPlayBtn" class="btn btn-primary" style="padding: 5px 10px;" disabled>▶ Play Cut</button>
+                <span class="field-hint">Space: Play/Pause • I/O: Mark • ←/→: Step</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Bottom Timeline -->
+        <section class="timeline-card">
+          <div class="timeline-head">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="preview-title">Timeline Sequence</span>
+              <span id="timelineDurationChip" class="font-mono badge-chip">Total: 00:00:00</span>
+            </div>
+            <button id="deleteSelectedClipBtn" class="btn btn-secondary" style="padding: 4px 9px; font-size: 11px;" disabled>
+              🗑 Remove Clip
+            </button>
+          </div>
+
+          <div id="timelineTracks" class="timeline-tracks">
+            <div id="timelineEmptyHint" class="field-hint" style="width: 100%; text-align: center;">
+              No clips on timeline yet. Set IN / OUT on Original Preview and click <strong>+ Add to timeline</strong>.
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- n8n Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="settingsTitle" style="font-size: 15px; font-weight: 800; color: #fff;">NewsCut n8n Transcription Settings</h2>
+          <p class="field-hint">Webhook endpoint, request mode, and 24-hour footage pool rules (1–10 videos max)</p>
+        </div>
+        <button id="closeSettingsBtn" class="btn btn-ghost">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label for="n8nWebhookInput" class="field-label">n8n Transcription Webhook URL</label>
+        <input
+          id="n8nWebhookInput"
+          type="url"
+          class="field-input font-mono"
+          placeholder="https://your-n8n-instance/webhook/newscut-transcribe"
+        />
+        <span class="field-hint">
+          When <strong>Transcribe</strong> is clicked, NewsCut sends a JSON payload with <code>sourceId</code>, <code>fileName</code>, <code>durationSec</code> (up to <code>86400</code>), <code>language</code>, and <code>poolCount</code>. If left blank or unreachable in offline/demo mode, you can also run a simulated 24h transcript response.
+        </span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="field-group">
+          <label for="langSelect" class="field-label">Transcription Language</label>
+          <select id="langSelect" class="field-select">
+            <option value="am-ET">Amharic (am-ET)</option>
+            <option value="om-ET">Afaan Oromoo (om-ET)</option>
+            <option value="en-US">English (en-US)</option>
+            <option value="auto">Auto-Detect</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="maxVideosInput" class="field-label">Max Footage Pool (1–10)</label>
+          <input id="maxVideosInput" type="number" min="1" max="10" value="10" class="field-input font-mono" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Expected n8n Response JSON Format</label>
+        <pre class="font-mono" style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px; font-size: 10.5px; color: #93c5fd; overflow-x: auto; line-height: 1.45;">{
+  "sourceId": "vid_24h_1",
+  "language": "am-ET",
+  "paragraphs": [
+    {
+      "id": "p_1",
+      "startTime": 12.5,
+      "endTime": 26.0,
+      "rawText": "የዛሬው ዋና ዋና ዜናዎች...",
+      "words": [
+        { "id": "w_1", "text": "የዛሬው", "start": 12.5, "end": 13.4 }
+      ]
+    }
+  ]
+}</pre>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border-subtle);">
+        <button id="cancelSettingsBtn" class="btn btn-secondary">Cancel</button>
+        <button id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const MAX_FOOTAGE_POOL = 10;
+      const MAX_VIDEO_DURATION_SEC = 86400; // 24 hours
+      const SOURCE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#06b6d4', '#f97316', '#84cc16', '#e11d48', '#14b8a6'];
+
+      // Persisted settings key
+      const STORAGE_KEY = 'newscut_n8n_prototype_v1';
+
+      const state = {
+        webhookUrl: '',
+        language: 'am-ET',
+        maxPool: MAX_FOOTAGE_POOL,
+        sources: [], // { id, name, duration, color, objectUrl, status, transcript: { paragraphs, words } }
+        activeSourceId: null,
+        // Original player state
+        currentTime: 0,
+        duration: 0,
+        isPlaying: false,
+        inPoint: 0,
+        outPoint: 10,
+        // Search & transcript state
+        searchQuery: '',
+        searchMatches: [], // array of word ids
+        currentMatchIndex: -1,
+        activeSpokenWordId: null,
+        activeParagraphId: null,
+        // Transcription lock state
+        isTranscribing: false,
+        progressPct: 0,
+        progressLabel: '',
+        // Edit timeline & preview state
+        clips: [], // { id, sourceId, sourceName, label, srcIn, srcOut, timelineStart, duration }
+        selectedClipId: null,
+        sequenceTime: 0,
+        isPlayingSequence: false,
+      };
+
+      // DOM References
+      const els = {
+        poolCounterPill: document.getElementById('poolCounterPill'),
+        globalStatusPill: document.getElementById('globalStatusPill'),
+        loadDemoPoolBtn: document.getElementById('loadDemoPoolBtn'),
+        openSettingsBtn: document.getElementById('openSettingsBtn'),
+        exportSequenceBtn: document.getElementById('exportSequenceBtn'),
+        noticeBanner: document.getElementById('noticeBanner'),
+        noticeText: document.getElementById('noticeText'),
+        dismissNoticeBtn: document.getElementById('dismissNoticeBtn'),
+
+        footageSelect: document.getElementById('footageSelect'),
+        addFootageBtn: document.getElementById('addFootageBtn'),
+        fileInput: document.getElementById('fileInput'),
+        searchInput: document.getElementById('searchInput'),
+        searchNav: document.getElementById('searchNav'),
+        searchCountBadge: document.getElementById('searchCountBadge'),
+        prevMatchBtn: document.getElementById('prevMatchBtn'),
+        nextMatchBtn: document.getElementById('nextMatchBtn'),
+
+        sourceMetaCard: document.getElementById('sourceMetaCard'),
+        sourceColorDot: document.getElementById('sourceColorDot'),
+        sourceNameLabel: document.getElementById('sourceNameLabel'),
+        removeSourceBtn: document.getElementById('removeSourceBtn'),
+        sourceDurLabel: document.getElementById('sourceDurLabel'),
+        sourceWordsLabel: document.getElementById('sourceWordsLabel'),
+        sourceStatusChip: document.getElementById('sourceStatusChip'),
+
+        transcriptViewport: document.getElementById('transcriptViewport'),
+        transcriptEmptyState: document.getElementById('transcriptEmptyState'),
+        virtualSpacer: document.getElementById('virtualSpacer'),
+        virtualItems: document.getElementById('virtualItems'),
+
+        progressBox: document.getElementById('progressBox'),
+        progressLabel: document.getElementById('progressLabel'),
+        progressPct: document.getElementById('progressPct'),
+        progressFill: document.getElementById('progressFill'),
+        transcribeBtn: document.getElementById('transcribeBtn'),
+
+        origTimeReadout: document.getElementById('origTimeReadout'),
+        origVideoEl: document.getElementById('origVideoEl'),
+        origSimFrame: document.getElementById('origSimFrame'),
+        origSimSourceName: document.getElementById('origSimSourceName'),
+        origSimTimecode: document.getElementById('origSimTimecode'),
+        origSimCaption: document.getElementById('origSimCaption'),
+        origScrubber: document.getElementById('origScrubber'),
+        origScrubberRange: document.getElementById('origScrubberRange'),
+        origScrubberFill: document.getElementById('origScrubberFill'),
+        origScrubberDot: document.getElementById('origScrubberDot'),
+        origPlayBtn: document.getElementById('origPlayBtn'),
+        markInBtn: document.getElementById('markInBtn'),
+        markOutBtn: document.getElementById('markOutBtn'),
+        inOutReadout: document.getElementById('inOutReadout'),
+        addClipBtn: document.getElementById('addClipBtn'),
+
+        editSeqReadout: document.getElementById('editSeqReadout'),
+        editClipBadge: document.getElementById('editClipBadge'),
+        editSeqTimecode: document.getElementById('editSeqTimecode'),
+        editActiveClipLabel: document.getElementById('editActiveClipLabel'),
+        editScrubber: document.getElementById('editScrubber'),
+        editScrubberFill: document.getElementById('editScrubberFill'),
+        editScrubberDot: document.getElementById('editScrubberDot'),
+        editPlayBtn: document.getElementById('editPlayBtn'),
+
+        timelineDurationChip: document.getElementById('timelineDurationChip'),
+        deleteSelectedClipBtn: document.getElementById('deleteSelectedClipBtn'),
+        timelineTracks: document.getElementById('timelineTracks'),
+        timelineEmptyHint: document.getElementById('timelineEmptyHint'),
+
+        settingsModal: document.getElementById('settingsModal'),
+        closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+        cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
+        saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+        n8nWebhookInput: document.getElementById('n8nWebhookInput'),
+        langSelect: document.getElementById('langSelect'),
+        maxVideosInput: document.getElementById('maxVideosInput'),
+      };
+
+      // Load saved webhook settings
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (typeof saved.webhookUrl === 'string') state.webhookUrl = saved.webhookUrl;
+        if (typeof saved.language === 'string') state.language = saved.language;
+        if (typeof saved.maxPool === 'number') {
+          state.maxPool = Math.max(1, Math.min(MAX_FOOTAGE_POOL, saved.maxPool));
+        }
+      } catch (_) {}
+
+      // Helpers
+      function showNotice(message, type = 'info') {
+        els.noticeBanner.className = `notice-banner ${type}`;
+        els.noticeText.textContent = message;
+        els.noticeBanner.style.display = 'flex';
+      }
+
+      function hideNotice() {
+        els.noticeBanner.style.display = 'none';
+      }
+
+      function formatHMS(sec, withMs = false) {
+        const safe = Math.max(0, Number.isFinite(sec) ? sec : 0);
+        const totalSec = Math.floor(safe);
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        const base = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        if (!withMs) return base;
+        const cs = Math.floor((safe - totalSec) * 100);
+        return `${base}.${String(cs).padStart(2, '0')}`;
+      }
+
+      // Ge'ez / Amharic homophone normalization for search
+      const GEEZ_MAP = {
+        'ሐ': 'ሀ', 'ኀ': 'ሀ', 'ሑ': 'ሁ', 'ኁ': 'ሁ', 'ሒ': 'ሂ', 'ኂ': 'ሂ',
+        'ሓ': 'ሃ', 'ኃ': 'ሃ', 'ሔ': 'ሄ', 'ኄ': 'ሄ', 'ሕ': 'ህ', 'ኅ': 'ህ',
+        'ሖ': 'ሆ', 'ኆ': 'ሆ',
+        'ሠ': 'ሰ', 'ሡ': 'ሱ', 'ሢ': 'ሲ', 'ሣ': 'ሳ', 'ሤ': 'ሴ', 'ሥ': 'ስ', 'ሦ': 'ሶ',
+        'ዐ': 'አ', 'ዑ': 'ኡ', 'ዒ': '伊', 'ዓ': 'አ', 'ኧ': 'አ', 'ዕ': 'እ', 'ዖ': 'ኦ',
+        'ፀ': 'ጸ', 'ፁ': 'ጹ', 'ፂ': 'ጺ', 'ፃ': 'ጻ', 'ፄ': ' trustees', 'ፅ': 'ጽ', 'ፆ': 'ጾ',
+      };
+      // Clean exact mappings
+      const CLEAN_GEEZ_MAP = {
+        'ሐ': 'ሀ', 'ኀ': 'ሀ', 'ሑ': 'ሁ', 'ኁ': 'ሁ', 'ሒ': 'ሂ', 'ኂ': 'ሂ',
+        'ሓ': 'ሃ', 'ኃ': 'ሃ', 'ሔ': 'ሄ', 'ኄ': 'ሄ', 'ሕ': 'ህ', 'ኅ': 'ህ',
+        'ሖ': 'ሆ', 'ኆ': 'ሆ',
+        'ሠ': 'ሰ', 'ሡ': 'ሱ', 'ሢ': 'ሲ', 'ሣ': 'ሳ', 'ሤ': 'ሴ', 'ሥ': 'ስ', 'ሦ': 'ሶ',
+        'ዐ': 'አ', 'ዑ': 'ኡ', 'ዒ': 'ኢ', 'ዓ': 'አ', 'ኧ': 'አ', 'ዕ': 'እ', 'ዖ': 'ኦ',
+        'ፀ': 'ጸ', 'ፁ': 'ጹ', 'ፂ': 'ጺ', 'ፃ': 'ጻ', 'ፄ': 'ጼ', 'ፅ': 'ጽ', 'ፆ': 'ጾ',
+      };
+
+      function normalizeSearchText(str) {
+        return String(str || '')
+          .split('')
+          .map((ch) => CLEAN_GEEZ_MAP[ch] || ch)
+          .join('')
+          .toLowerCase();
+      }
+
+      function getActiveSource() {
+        return state.sources.find((s) => s.id === state.activeSourceId) || null;
+      }
+
+      function getSequenceDuration() {
+        if (!state.clips.length) return 0;
+        return state.clips.reduce((maxEnd, c) => Math.max(maxEnd, c.timelineStart + c.duration), 0);
+      }
+
+      // Pool Management (Min 1 active video to transcribe, max 10 videos in pool, max 24h = 86,400s each)
+      function addSourceToPool({ name, duration, objectUrl = null, sampleTranscript = null }) {
+        if (state.sources.length >= state.maxPool) {
+          showNotice(`Footage pool limit reached (${state.maxPool} videos max). Remove one video before adding another.`, 'warn');
+          return null;
+        }
+        const clampedDuration = Math.min(MAX_VIDEO_DURATION_SEC, Math.max(1, Number(duration) || 3600));
+        const id = `vid_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const color = SOURCE_COLORS[state.sources.length % SOURCE_COLORS.length];
+        const source = {
+          id,
+          name,
+          duration: clampedDuration,
+          color,
+          objectUrl,
+          status: sampleTranscript ? 'completed' : 'idle',
+          transcript: sampleTranscript || { paragraphs: [], words: [] },
+        };
+        state.sources.push(source);
+        selectSource(id);
+        return source;
+      }
+
+      function selectSource(sourceId) {
+        if (state.isTranscribing) {
+          showNotice('Transcription is currently running in n8n. Wait until it finishes before switching footage.', 'warn');
+          return;
+        }
+        state.activeSourceId = sourceId;
+        const src = getActiveSource();
+        state.isPlaying = false;
+        state.currentTime = 0;
+        state.duration = src ? src.duration : 0;
+        state.inPoint = 0;
+        state.outPoint = src ? Math.min(src.duration, 15) : 10;
+        state.activeSpokenWordId = null;
+        state.activeParagraphId = null;
+
+        if (src && src.objectUrl) {
+          els.origVideoEl.src = src.objectUrl;
+          els.origVideoEl.style.display = 'block';
+          els.origSimFrame.style.display = 'none';
+        } else {
+          els.origVideoEl.pause();
+          els.origVideoEl.removeAttribute('src');
+          els.origVideoEl.style.display = 'none';
+          els.origSimFrame.style.display = 'flex';
+        }
+
+        recomputeSearch();
+        renderAll();
+      }
+
+      function removeActiveSource() {
+        if (state.isTranscribing) {
+          showNotice('Cannot remove footage while n8n transcription is in progress.', 'warn');
+          return;
+        }
+        const idx = state.sources.findIndex((s) => s.id === state.activeSourceId);
+        if (idx === -1) return;
+        const removed = state.sources[idx];
+        if (removed.objectUrl) {
+          try { URL.revokeObjectURL(removed.objectUrl); } catch (_) {}
+        }
+        state.sources.splice(idx, 1);
+        const nextSrc = state.sources[idx] || state.sources[idx - 1] || null;
+        selectSource(nextSrc ? nextSrc.id : null);
+      }
+
+      // Generate realistic 24-hour (86,400s) mock transcript segments spanning across the full 24h broadcast
+      function buildSample24HourTranscript(sourceId) {
+        const templates = [
+          {
+            sec: 15,
+            am: 'እንደምን አደራችሁ ክቡራትና ክቡራን የ24 ሰዓት የዜና ሽፋናችን ተጀምሯል',
+            en: 'Good morning viewers our 24 hour broadcast news coverage has started',
+          },
+          {
+            sec: 1840,
+            am: 'የአዲስ አበባ የትራንስፖርት እና የኮሪደር ልማት ሪፖርት ከጠዋት ቆይታ',
+            en: 'Addis Ababa transport and corridor development report from morning segment',
+          },
+          {
+            sec: 14400,
+            am: 'የኢኮኖሚ እና የንግድ ገበያ ዝርዝር ዘገባ በአራተኛው ሰዓት ስርጭት',
+            en: 'Economic and trade market detailed report in fourth hour broadcast',
+          },
+          {
+            sec: 43200,
+            am: 'የእኩለ ቀን ዋና ዋና ዜናዎች እና የክልል መረጃዎች ጥንቅር',
+            en: 'Midday top news headlines and regional updates compilation',
+          },
+          {
+            sec: 64800,
+            am: 'የስፖርት እና የባህል መሰናዶ ከምሽት የቀጥታ ስርጭት',
+            en: 'Sports and culture segment from evening live broadcast',
+          },
+          {
+            sec: 85800,
+            am: 'የ24 ሰዓት የዜና ማጠቃለያ እና የነገ ፕሮግራም ቅድመ እይታ',
+            en: 'Twenty four hour news wrap up and tomorrow schedule preview',
+          },
+        ];
+
+        const paragraphs = [];
+        const allWords = [];
+
+        templates.forEach((tpl, pIdx) => {
+          const text = state.language === 'en-US' ? tpl.en : tpl.am;
+          const tokens = text.split(/\s+/).filter(Boolean);
+          const pId = `p_${sourceId}_${pIdx}`;
+          const pStart = tpl.sec;
+          const pWords = [];
+          let cursor = pStart;
+
+          tokens.forEach((tok, wIdx) => {
+            const wId = `w_${sourceId}_${pIdx}_${wIdx}`;
+            const dur = 0.55;
+            const wordObj = {
+              id: wId,
+              text: tok,
+              start: Number(cursor.toFixed(2)),
+              end: Number((cursor + dur).toFixed(2)),
+            };
+            pWords.push(wordObj);
+            allWords.push(wordObj);
+            cursor += dur + 0.12;
+          });
+
+          paragraphs.push({
+            id: pId,
+            startTime: pStart,
+            endTime: Number(cursor.toFixed(2)),
+            rawText: text,
+            words: pWords,
+          });
+        });
+
+        return { paragraphs, words: allWords };
+      }
+
+      function loadSample24HourPool() {
+        if (state.isTranscribing) {
+          showNotice('Wait for the current n8n transcription job to complete.', 'warn');
+          return;
+        }
+        // Clear existing object URLs
+        state.sources.forEach((s) => {
+          if (s.objectUrl) {
+            try { URL.revokeObjectURL(s.objectUrl); } catch (_) {}
+          }
+        });
+        state.sources = [];
+        state.clips = [];
+        state.selectedClipId = null;
+        state.sequenceTime = 0;
+
+        const sampleCount = Math.min(3, state.maxPool);
+        for (let i = 1; i <= sampleCount; i++) {
+          const srcId = `sample_24h_${i}`;
+          addSourceToPool({
+            name: `Broadcast_24H_Feed_0${i}.mp4`,
+            duration: MAX_VIDEO_DURATION_SEC, // 86,400s = 24h
+            objectUrl: null,
+            sampleTranscript: buildSample24HourTranscript(srcId),
+          });
+        }
+        selectSource(state.sources[0].id);
+        showNotice(`Loaded ${sampleCount} sample 24-hour (86,400s) feeds into the pool (max ${state.maxPool}). Click any timestamp or word to jump across 24 hours.`, 'info');
+      }
+
+      // Normalize n8n response into { paragraphs, words }
+      function normalizeN8nTranscript(payload, sourceId) {
+        const data = Array.isArray(payload) ? payload[0] : payload;
+        const rawParagraphs = Array.isArray(data?.paragraphs)
+          ? data.paragraphs
+          : Array.isArray(data?.segments)
+          ? data.segments
+          : [];
+
+        const paragraphs = [];
+        const words = [];
+
+        rawParagraphs.forEach((seg, pIdx) => {
+          const pId = seg.id || `p_${sourceId}_${pIdx}`;
+          const startTime = Number(seg.startTime ?? seg.start ?? 0) || 0;
+          const endTime = Number(seg.endTime ?? seg.end ?? startTime + 5) || startTime + 5;
+          const rawText = String(seg.rawText ?? seg.text ?? '').trim();
+
+          let segWords = [];
+          if (Array.isArray(seg.words) && seg.words.length > 0) {
+            segWords = seg.words.map((w, wIdx) => ({
+              id: w.id || `w_${sourceId}_${pIdx}_${wIdx}`,
+              text: String(w.text ?? w.word ?? ''),
+              start: Number(w.start ?? startTime) || 0,
+              end: Number(w.end ?? (Number(w.start ?? startTime) + 0.5)) || startTime + 0.5,
+            }));
+          } else if (rawText) {
+            const parts = rawText.split(/\s+/).filter(Boolean);
+            const span = Math.max(0.5, endTime - startTime);
+            const step = span / Math.max(1, parts.length);
+            segWords = parts.map((txt, wIdx) => ({
+              id: `w_${sourceId}_${pIdx}_${wIdx}`,
+              text: txt,
+              start: Number((startTime + wIdx * step).toFixed(2)),
+              end: Number((startTime + (wIdx + 1) * step).toFixed(2)),
+            }));
+          }
+
+          paragraphs.push({
+            id: pId,
+            startTime,
+            endTime,
+            rawText: rawText || segWords.map((w) => w.text).join(' '),
+            words: segWords,
+          });
+          words.push(...segWords);
+        });
+
+        return { paragraphs, words };
+      }
+
+      // Trigger n8n transcription webhook and lock button until completed/failed
+      async function startTranscription() {
+        const src = getActiveSource();
+        if (!src || state.isTranscribing) return;
+
+        state.isTranscribing = true;
+        state.progressPct = 15;
+        state.progressLabel = state.webhookUrl
+          ? 'Dispatching 24h job to n8n webhook...'
+          : 'No n8n webhook set — generating local 24h sample transcript...';
+        src.status = 'transcribing';
+        renderAll();
+
+        try {
+          let resultTranscript;
+
+          if (state.webhookUrl && state.webhookUrl.trim()) {
+            state.progressPct = 45;
+            state.progressLabel = 'Waiting for n8n transcription response...';
+            renderAll();
+
+            const response = await fetch(state.webhookUrl.trim(), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                sourceId: src.id,
+                fileName: src.name,
+                durationSec: src.duration,
+                language: state.language,
+                poolCount: state.sources.length,
+                maxPool: state.maxPool,
+              }),
+            });
+
+            if (!response.ok) {
+              throw new Error(`n8n webhook returned HTTP ${response.status}`);
+            }
+
+            state.progressPct = 85;
+            state.progressLabel = 'Parsing transcript words & timestamps...';
+            renderAll();
+
+            const json = await response.json();
+            resultTranscript = normalizeN8nTranscript(json, src.id);
+          } else {
+            // Simulated delay when no webhook URL is configured yet
+            await new Promise((r) => setTimeout(r, 700));
+            state.progressPct = 80;
+            state.progressLabel = 'Building 24h transcript index...';
+            renderAll();
+            await new Promise((r) => setTimeout(r, 350));
+            resultTranscript = buildSample24HourTranscript(src.id);
+          }
+
+          src.transcript = resultTranscript;
+          src.status = 'completed';
+          state.progressPct = 100;
+          state.progressLabel = `Completed (${resultTranscript.words.length} words indexed)`;
+          recomputeSearch();
+          showNotice(`Transcription ready for "${src.name}" (${resultTranscript.paragraphs.length} segments).`, 'info');
+        } catch (err) {
+          src.status = 'error';
+          state.progressPct = 0;
+          state.progressLabel = '';
+          showNotice(`Transcription failed: ${err && err.message ? err.message : 'Network or webhook error'}.`, 'error');
+        } finally {
+          state.isTranscribing = false;
+          renderAll();
+        }
+      }
+
+      // Search across active source words
+      function recomputeSearch() {
+        const src = getActiveSource();
+        const q = state.searchQuery.trim();
+        if (!src || !q) {
+          state.searchMatches = [];
+          state.currentMatchIndex = -1;
+          return;
+        }
+        const normQ = normalizeSearchText(q);
+        const matches = src.transcript.words
+          .filter((w) => normalizeSearchText(w.text).includes(normQ))
+          .map((w) => w.id);
+
+        state.searchMatches = matches;
+        state.currentMatchIndex = matches.length > 0 ? 0 : -1;
+      }
+
+      function jumpToMatch(index) {
+        const src = getActiveSource();
+        if (!src || !state.searchMatches.length) return;
+        const wrapped = ((index % state.searchMatches.length) + state.searchMatches.length) % state.searchMatches.length;
+        state.currentMatchIndex = wrapped;
+        const wordId = state.searchMatches[wrapped];
+
+        for (let pIdx = 0; pIdx < src.transcript.paragraphs.length; pIdx++) {
+          const p = src.transcript.paragraphs[pIdx];
+          const foundWord = p.words.find((w) => w.id === wordId);
+          if (foundWord) {
+            seekOriginal(foundWord.start);
+            state.inPoint = Math.max(0, foundWord.start - 2);
+            state.outPoint = Math.min(src.duration, foundWord.end + 8);
+            scrollToParagraphIndex(pIdx);
+            break;
+          }
+        }
+        renderAll();
+      }
+
+      function syncSpokenHighlights(timeSec) {
+        const src = getActiveSource();
+        if (!src || !src.transcript.words.length) {
+          state.activeSpokenWordId = null;
+          state.activeParagraphId = null;
+          return;
+        }
+        const activeWord = src.transcript.words.find((w) => timeSec >= w.start && timeSec <= w.end);
+        const activePara = src.transcript.paragraphs.find((p) => timeSec >= p.startTime && timeSec <= p.endTime);
+        state.activeSpokenWordId = activeWord ? activeWord.id : null;
+        state.activeParagraphId = activePara ? activePara.id : null;
+      }
+
+      // Original player controls
+      function seekOriginal(timeSec) {
+        const maxDur = state.duration || MAX_VIDEO_DURATION_SEC;
+        const clamped = Math.max(0, Math.min(maxDur, timeSec));
+        state.currentTime = clamped;
+        if (els.origVideoEl.style.display !== 'none' && Number.isFinite(els.origVideoEl.duration) && els.origVideoEl.duration > 0) {
+          els.origVideoEl.currentTime = Math.min(clamped, els.origVideoEl.duration);
+        }
+        syncSpokenHighlights(clamped);
+        renderPreviewsAndTimeline();
+        renderTranscriptViewport();
+      }
+
+      function toggleOriginalPlay() {
+        if (!getActiveSource()) return;
+        state.isPlaying = !state.isPlaying;
+        if (els.origVideoEl.style.display !== 'none') {
+          if (state.isPlaying) {
+            els.origVideoEl.play().catch(() => { state.isPlaying = false; });
+          } else {
+            els.origVideoEl.pause();
+          }
+        }
+        renderPreviewsAndTimeline();
+      }
+
+      // Timeline clip assembly
+      function addClipFromRange() {
+        const src = getActiveSource();
+        if (!src) return;
+        const start = Math.max(0, Math.min(state.inPoint, state.outPoint));
+        const end = Math.max(start + 1, Math.max(state.inPoint, state.outPoint));
+        const dur = end - start;
+        const timelineStart = getSequenceDuration();
+        const clip = {
+          id: `clip_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          sourceId: src.id,
+          sourceName: src.name,
+          label: `${src.name.replace(/\.[^/.]+$/, '').slice(0, 14)} [${formatHMS(start)}–${formatHMS(end)}]`,
+          srcIn: start,
+          srcOut: end,
+          timelineStart,
+          duration: dur,
+        };
+        state.clips.push(clip);
+        state.selectedClipId = clip.id;
+        renderPreviewsAndTimeline();
+      }
+
+      function removeSelectedClip() {
+        if (!state.selectedClipId) return;
+        state.clips = state.clips.filter((c) => c.id !== state.selectedClipId);
+        // Re-pack contiguous sequence starts
+        let acc = 0;
+        state.clips.forEach((c) => {
+          c.timelineStart = acc;
+          acc += c.duration;
+        });
+        state.selectedClipId = state.clips[0]?.id || null;
+        state.sequenceTime = Math.min(state.sequenceTime, getSequenceDuration());
+        renderPreviewsAndTimeline();
+      }
+
+      function toggleSequencePlay() {
+        if (!state.clips.length) return;
+        state.isPlayingSequence = !state.isPlayingSequence;
+        renderPreviewsAndTimeline();
+      }
+
+      // Virtualized Transcript Rendering (renders only visible paragraphs + overscan)
+      const ESTIMATED_ROW_HEIGHT = 82;
+      const OVERSCAN = 4;
+
+      function scrollToParagraphIndex(idx) {
+        els.transcriptViewport.scrollTop = Math.max(0, idx * ESTIMATED_ROW_HEIGHT - 12);
+      }
+
+      function renderTranscriptViewport() {
+        const src = getActiveSource();
+        const paragraphs = src ? src.transcript.paragraphs : [];
+
+        if (!paragraphs.length) {
+          els.transcriptEmptyState.style.display = 'flex';
+          els.virtualSpacer.style.display = 'none';
+          return;
+        }
+
+        els.transcriptEmptyState.style.display = 'none';
+        els.virtualSpacer.style.display = 'block';
+
+        const totalHeight = paragraphs.length * ESTIMATED_ROW_HEIGHT;
+        els.virtualSpacer.style.height = `${totalHeight}px`;
+
+        const scrollTop = els.transcriptViewport.scrollTop;
+        const viewportHeight = els.transcriptViewport.clientHeight || 360;
+
+        const startIdx = Math.max(0, Math.floor(scrollTop / ESTIMATED_ROW_HEIGHT) - OVERSCAN);
+        const endIdx = Math.min(
+          paragraphs.length - 1,
+          Math.ceil((scrollTop + viewportHeight) / ESTIMATED_ROW_HEIGHT) + OVERSCAN
+        );
+
+        const activeHitWordId = state.currentMatchIndex >= 0 ? state.searchMatches[state.currentMatchIndex] : null;
+        const frag = document.createDocumentFragment();
+
+        for (let i = startIdx; i <= endIdx; i++) {
+          const p = paragraphs[i];
+          const card = document.createElement('div');
+          card.className = `paragraph-card${p.id === state.activeParagraphId ? ' active-para' : ''}`;
+          card.style.transform = `translateY(${i * ESTIMATED_ROW_HEIGHT}px)`;
+          card.style.position = 'absolute';
+          card.style.left = '0';
+          card.style.right = '0';
+
+          card.addEventListener('click', () => {
+            seekOriginal(p.startTime);
+            state.inPoint = p.startTime;
+            state.outPoint = Math.min(src.duration, p.endTime + 5);
+            renderPreviewsAndTimeline();
+          });
+
+          const chip = document.createElement('span');
+          chip.className = 'ts-chip font-mono';
+          chip.textContent = formatHMS(p.startTime);
+
+          const body = document.createElement('div');
+          body.className = 'paragraph-body font-ethiopic';
+
+          p.words.forEach((w) => {
+            const span = document.createElement('span');
+            const isHit = state.searchMatches.includes(w.id);
+            const isCurrentHit = w.id === activeHitWordId;
+            const isSpoken = w.id === state.activeSpokenWordId;
+
+            span.className = `word-token${isHit ? ' hit' : ''}${isCurrentHit ? ' current-hit' : ''}${isSpoken ? ' spoken' : ''}`;
+            span.textContent = w.text;
+            span.title = `${formatHMS(w.start, true)} → ${formatHMS(w.end, true)}`;
+
+            span.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              seekOriginal(w.start);
+              state.inPoint = Math.max(0, w.start - 1.5);
+              state.outPoint = Math.min(src.duration, w.end + 6);
+              renderPreviewsAndTimeline();
+            });
+
+            body.appendChild(span);
+          });
+
+          card.appendChild(chip);
+          card.appendChild(body);
+          frag.appendChild(card);
+        }
+
+        els.virtualItems.innerHTML = '';
+        els.virtualItems.appendChild(frag);
+      }
+
+      function renderPreviewsAndTimeline() {
+        const src = getActiveSource();
+        const dur = state.duration || 0;
+        const pct = dur > 0 ? Math.min(100, Math.max(0, (state.currentTime / dur) * 100)) : 0;
+        const inPct = dur > 0 ? Math.min(100, Math.max(0, (state.inPoint / dur) * 100)) : 0;
+        const outPct = dur > 0 ? Math.min(100, Math.max(0, (state.outPoint / dur) * 100)) : 0;
+
+        els.origTimeReadout.textContent = `${formatHMS(state.currentTime)} / ${formatHMS(dur)}`;
+        els.origScrubberFill.style.width = `${pct}%`;
+        els.origScrubberDot.style.left = `${pct}%`;
+        els.origScrubberRange.style.left = `${Math.min(inPct, outPct)}%`;
+        els.origScrubberRange.style.width = `${Math.abs(outPct - inPct)}%`;
+
+        els.origPlayBtn.textContent = state.isPlaying ? '❚❚ Pause' : '▶ Play';
+        els.markInBtn.disabled = !src;
+        els.markOutBtn.disabled = !src;
+        els.addClipBtn.disabled = !src || state.isTranscribing;
+        els.inOutReadout.textContent = `IN: ${formatHMS(state.inPoint)} • OUT: ${formatHMS(state.outPoint)}`;
+
+        els.origSimSourceName.textContent = src ? src.name.toUpperCase() : 'NO FOOTAGE SELECTED';
+        els.origSimTimecode.textContent = formatHMS(state.currentTime, true);
+
+        const spokenWordObj = src?.transcript.words.find((w) => w.id === state.activeSpokenWordId);
+        els.origSimCaption.textContent = spokenWordObj
+          ? `Active Word (${formatHMS(spokenWordObj.start, true)}): "${spokenWordObj.text}"`
+          : src
+          ? 'Scrub anywhere up to 24:00:00 or click a transcript word'
+          : 'Select or add up to 10 videos (up to 24h each)';
+
+        // Sequence & Timeline
+        const totalSeqDur = getSequenceDuration();
+        const seqPct = totalSeqDur > 0 ? Math.min(100, Math.max(0, (state.sequenceTime / totalSeqDur) * 100)) : 0;
+
+        els.editSeqReadout.textContent = `${state.clips.length} ${state.clips.length === 1 ? 'clip' : 'clips'} • ${formatHMS(totalSeqDur)}`;
+        els.timelineDurationChip.textContent = `Total: ${formatHMS(totalSeqDur)}`;
+        els.editSeqTimecode.textContent = formatHMS(state.sequenceTime, true);
+        els.editScrubberFill.style.width = `${seqPct}%`;
+        els.editScrubberDot.style.left = `${seqPct}%`;
+        els.editPlayBtn.disabled = state.clips.length === 0;
+        els.editPlayBtn.textContent = state.isPlayingSequence ? '❚❚ Pause Cut' : '▶ Play Cut';
+        els.exportSequenceBtn.disabled = state.clips.length === 0;
+        els.deleteSelectedClipBtn.disabled = !state.selectedClipId;
+
+        const activeClip =
+          state.clips.find((c) => state.sequenceTime >= c.timelineStart && state.sequenceTime <= c.timelineStart + c.duration) ||
+          state.clips.find((c) => c.id === state.selectedClipId) ||
+          null;
+
+        if (activeClip) {
+          els.editClipBadge.textContent = state.isPlayingSequence ? 'PLAYING SEQUENCE' : 'SEQUENCE READY';
+          els.editActiveClipLabel.textContent = activeClip.label;
+        } else {
+          els.editClipBadge.textContent = 'SEQUENCE IDLE';
+          els.editActiveClipLabel.textContent = 'Add clips from Original Preview to assemble your cut';
+        }
+
+        // Render timeline blocks
+        els.timelineTracks.innerHTML = '';
+        if (!state.clips.length) {
+          els.timelineTracks.appendChild(els.timelineEmptyHint);
+          els.timelineEmptyHint.style.display = 'block';
+        } else {
+          state.clips.forEach((clip) => {
+            const block = document.createElement('div');
+            block.className = `clip-block${clip.id === state.selectedClipId ? ' selected' : ''}`;
+            block.style.width = `${Math.max(135, Math.min(340, clip.duration * 6))}px`;
+            block.innerHTML = `
+              <div style="font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${clip.label}</div>
+              <div class="font-mono" style="font-size: 10px; color: #bfdbfe;">Dur: ${formatHMS(clip.duration)}</div>
+            `;
+            block.addEventListener('click', () => {
+              state.selectedClipId = clip.id;
+              state.sequenceTime = clip.timelineStart;
+              renderPreviewsAndTimeline();
+            });
+            els.timelineTracks.appendChild(block);
+          });
+        }
+      }
+
+      function renderAll() {
+        const src = getActiveSource();
+        const atMax = state.sources.length >= state.maxPool;
+
+        els.poolCounterPill.textContent = `Pool: ${state.sources.length} / ${state.maxPool} (Max 24h/video)`;
+        els.poolCounterPill.className = `pool-pill font-mono${atMax ? ' at-max' : ''}`;
+
+        if (state.isTranscribing) {
+          els.globalStatusPill.className = 'status-pill busy';
+          els.globalStatusPill.textContent = '⟳ n8n Transcribing...';
+        } else if (src?.status === 'error') {
+          els.globalStatusPill.className = 'status-pill error';
+          els.globalStatusPill.textContent = '✕ Webhook Error';
+        } else {
+          els.globalStatusPill.className = 'status-pill';
+          els.globalStatusPill.textContent = '● Ready';
+        }
+
+        // Footage dropdown
+        els.footageSelect.innerHTML = '';
+        if (!state.sources.length) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = `No footages (0/${state.maxPool})`;
+          els.footageSelect.appendChild(opt);
+        } else {
+          state.sources.forEach((s, idx) => {
+            const opt = document.createElement('option');
+            opt.value = s.id;
+            opt.textContent = `#${idx + 1} ${s.name} (${formatHMS(s.duration)})`;
+            opt.selected = s.id === state.activeSourceId;
+            els.footageSelect.appendChild(opt);
+          });
+        }
+        els.footageSelect.disabled = state.isTranscribing || !state.sources.length;
+        els.addFootageBtn.disabled = state.isTranscribing || atMax;
+        els.loadDemoPoolBtn.disabled = state.isTranscribing;
+
+        // Active source card
+        if (src) {
+          els.sourceMetaCard.style.display = 'flex';
+          els.sourceColorDot.style.backgroundColor = src.color;
+          els.sourceNameLabel.textContent = src.name;
+          els.sourceDurLabel.textContent = `Dur: ${formatHMS(src.duration)}`;
+          els.sourceWordsLabel.textContent = `${src.transcript.words.length} words`;
+          els.sourceStatusChip.className = `badge-chip ${
+            src.status === 'completed' ? 'ready' : src.status === 'transcribing' ? 'running' : ''
+          }`;
+          els.sourceStatusChip.textContent =
+            src.status === 'completed'
+              ? 'Indexed'
+              : src.status === 'transcribing'
+              ? 'n8n Running'
+              : src.status === 'error'
+              ? 'Error'
+              : 'Untranscribed';
+        } else {
+          els.sourceMetaCard.style.display = 'none';
+        }
+
+        // Search navigation badge
+        if (state.searchMatches.length > 0) {
+          els.searchNav.style.display = 'flex';
+          els.searchCountBadge.textContent = `${state.currentMatchIndex + 1}/${state.searchMatches.length}`;
+        } else {
+          els.searchNav.style.display = 'none';
+        }
+
+        // Progress & Transcribe button lock
+        if (state.isTranscribing || state.progressPct > 0) {
+          els.progressBox.style.display = 'flex';
+          els.progressLabel.textContent = state.progressLabel;
+          els.progressPct.textContent = `${state.progressPct}%`;
+          els.progressFill.style.width = `${state.progressPct}%`;
+        } else {
+          els.progressBox.style.display = 'none';
+        }
+
+        els.transcribeBtn.disabled = !src || state.isTranscribing;
+        els.transcribeBtn.innerHTML = state.isTranscribing
+          ? '<span>⟳ Transcribing in n8n (Locked)...</span>'
+          : '<span>✦ Transcribe via n8n</span>';
+
+        renderTranscriptViewport();
+        renderPreviewsAndTimeline();
+      }
+
+      // Event Listeners
+      els.dismissNoticeBtn.addEventListener('click', hideNotice);
+      els.loadDemoPoolBtn.addEventListener('click', loadSample24HourPool);
+
+      els.footageSelect.addEventListener('change', (e) => {
+        if (e.target.value) selectSource(e.target.value);
+      });
+
+      els.addFootageBtn.addEventListener('click', () => {
+        if (state.sources.length >= state.maxPool) {
+          showNotice(`Maximum ${state.maxPool} videos allowed in the footage pool.`, 'warn');
+          return;
+        }
+        els.fileInput.click();
+      });
+
+      els.fileInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        const probe = document.createElement('video');
+        probe.preload = 'metadata';
+        probe.src = url;
+        probe.onloadedmetadata = () => {
+          const detectedSec = Number.isFinite(probe.duration) && probe.duration > 0 ? probe.duration : MAX_VIDEO_DURATION_SEC;
+          if (detectedSec > MAX_VIDEO_DURATION_SEC) {
+            showNotice(`"${file.name}" exceeds 24 hours (${MAX_VIDEO_DURATION_SEC}s). Capped at 24:00:00.`, 'warn');
+          }
+          addSourceToPool({ name: file.name, duration: detectedSec, objectUrl: url });
+        };
+        probe.onerror = () => {
+          // Fallback if browser cannot parse metadata of a large/custom file immediately
+          addSourceToPool({ name: file.name, duration: MAX_VIDEO_DURATION_SEC, objectUrl: url });
+        };
+      });
+
+      els.removeSourceBtn.addEventListener('click', removeActiveSource);
+
+      els.searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        recomputeSearch();
+        if (state.searchMatches.length > 0) {
+          jumpToMatch(0);
+        } else {
+          renderAll();
+        }
+      });
+
+      els.prevMatchBtn.addEventListener('click', () => jumpToMatch(state.currentMatchIndex - 1));
+      els.nextMatchBtn.addEventListener('click', () => jumpToMatch(state.currentMatchIndex + 1));
+
+      els.transcriptViewport.addEventListener('scroll', renderTranscriptViewport);
+      els.transcribeBtn.addEventListener('click', startTranscription);
+
+      els.origPlayBtn.addEventListener('click', toggleOriginalPlay);
+      els.markInBtn.addEventListener('click', () => {
+        state.inPoint = state.currentTime;
+        if (state.outPoint <= state.inPoint) {
+          state.outPoint = Math.min(state.duration || MAX_VIDEO_DURATION_SEC, state.inPoint + 10);
+        }
+        renderPreviewsAndTimeline();
+      });
+      els.markOutBtn.addEventListener('click', () => {
+        state.outPoint = Math.max(state.inPoint + 1, state.currentTime);
+        renderPreviewsAndTimeline();
+      });
+
+      els.origScrubber.addEventListener('click', (e) => {
+        if (!state.duration) return;
+        const rect = els.origScrubber.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        seekOriginal(ratio * state.duration);
+      });
+
+      els.origVideoEl.addEventListener('timeupdate', () => {
+        if (Number.isFinite(els.origVideoEl.currentTime)) {
+          state.currentTime = els.origVideoEl.currentTime;
+          syncSpokenHighlights(state.currentTime);
+          renderPreviewsAndTimeline();
+          renderTranscriptViewport();
+        }
+      });
+
+      els.origVideoEl.addEventListener('loadedmetadata', () => {
+        const src = getActiveSource();
+        if (src && Number.isFinite(els.origVideoEl.duration) && els.origVideoEl.duration > 0) {
+          src.duration = Math.min(MAX_VIDEO_DURATION_SEC, els.origVideoEl.duration);
+          state.duration = src.duration;
+          renderAll();
+        }
+      });
+
+      els.addClipBtn.addEventListener('click', addClipFromRange);
+      els.removeSelectedClipBtn.addEventListener('click', removeSelectedClip);
+      els.editPlayBtn.addEventListener('click', toggleSequencePlay);
+
+      els.editScrubber.addEventListener('click', (e) => {
+        const total = getSequenceDuration();
+        if (!total) return;
+        const rect = els.editScrubber.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        state.sequenceTime = ratio * total;
+        renderPreviewsAndTimeline();
+      });
+
+      els.exportSequenceBtn.addEventListener('click', () => {
+        const total = getSequenceDuration();
+        if (!state.clips.length) return;
+        const summary = {
+          exportedAt: new Date().toISOString(),
+          totalDurationSec: total,
+          totalDurationFormatted: formatHMS(total, true),
+          clipCount: state.clips.length,
+          clips: state.clips,
+        };
+        const blob = new Blob([JSON.stringify(summary, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'newscut-sequence-edl.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showNotice(`Exported sequence EDL (${state.clips.length} clips, ${formatHMS(total, true)}) as JSON.`, 'info');
+      });
+
+      // Settings Modal
+      function openSettings() {
+        els.n8nWebhookInput.value = state.webhookUrl;
+        els.langSelect.value = state.language;
+        els.maxVideosInput.value = String(state.maxPool);
+        els.settingsModal.classList.add('open');
+      }
+
+      function closeSettings() {
+        els.settingsModal.classList.remove('open');
+      }
+
+      els.openSettingsBtn.addEventListener('click', openSettings);
+      els.closeSettingsBtn.addEventListener('click', closeSettings);
+      els.cancelSettingsBtn.addEventListener('click', closeSettings);
+      els.saveSettingsBtn.addEventListener('click', () => {
+        state.webhookUrl = els.n8nWebhookInput.value.trim();
+        state.language = els.langSelect.value;
+        const parsedMax = parseInt(els.maxVideosInput.value, 10);
+        state.maxPool = Number.isFinite(parsedMax) ? Math.max(1, Math.min(MAX_FOOTAGE_POOL, parsedMax)) : MAX_FOOTAGE_POOL;
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              webhookUrl: state.webhookUrl,
+              language: state.language,
+              maxPool: state.maxPool,
+            })
+          );
+        } catch (_) {}
+        closeSettings();
+        showNotice(
+          state.webhookUrl
+            ? `Saved n8n webhook: ${state.webhookUrl}`
+            : 'Saved settings (no n8n webhook URL set — local 24h sample mode active).',
+          'info'
+        );
+        renderAll();
+      });
+
+      // Playback tick loop for 24h simulated/scrubbed playback and sequence playback
+      let lastFrame = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.25, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        if (state.isPlaying && getActiveSource()) {
+          if (els.origVideoEl.style.display === 'none') {
+            state.currentTime += dt;
+            if (state.currentTime >= state.duration) {
+              state.currentTime = state.duration;
+              state.isPlaying = false;
+            }
+            syncSpokenHighlights(state.currentTime);
+            renderPreviewsAndTimeline();
+            renderTranscriptViewport();
+          }
+        }
+
+        if (state.isPlayingSequence && state.clips.length > 0) {
+          const total = getSequenceDuration();
+          state.sequenceTime += dt;
+          if (state.sequenceTime >= total) {
+            state.sequenceTime = total;
+            state.isPlayingSequence = false;
+          }
+          renderPreviewsAndTimeline();
+        }
+
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (state.clips.length > 0 && state.isPlayingSequence) {
+            toggleSequencePlay();
+          } else {
+            toggleOriginalPlay();
+          }
+        } else if (e.key === 'i' || e.key === 'I') {
+          if (getActiveSource()) {
+            state.inPoint = state.currentTime;
+            renderPreviewsAndTimeline();
+          }
+        } else if (e.key === 'o' || e.key === 'O') {
+          if (getActiveSource()) {
+            state.outPoint = Math.max(state.inPoint + 1, state.currentTime);
+            renderPreviewsAndTimeline();
+          }
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          seekOriginal(state.currentTime - (e.shiftKey ? 10 : 2));
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          seekOriginal(state.currentTime + (e.shiftKey ? 10 : 2));
+        } else if (e.key === 'Escape') {
+          closeSettings();
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
