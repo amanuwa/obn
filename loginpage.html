@@ -100,9 +100,11 @@
                            <option value="digitalstudio" class="bg-slate-950 text-white">Digital studio</option>
                           <option value="mediamonitering" class="bg-slate-950 text-white">mediamonitering</option>
                                                       <option value="dashboard" class="bg-slate-950 text-white">dashboard</option>
+                                                                                  <option value="database" class="bg-slate-950 text-white">database</option>
 
 
 
+ 
                         </select>
                     </div>
                 </div>
@@ -537,6 +539,7 @@
           "digitalstudio": "digitalstudio.html",
       "mediamonitering":"mediamonitering.html",
             "dashboard":"dashboard.html",
+      "database":"database.html",
 
 
     "business and finance": "business and finance.html"
@@ -563,9 +566,12 @@ if (!targetPage) {
         //dashboard
     else if (combined.includes("sport")) {
                 targetPage = "sport.html";
-                    } 
+                    } //database.html
          else if (combined.includes("dashboard")) {
                 targetPage = "dashboard.html";
+                    } 
+               else if (combined.includes("database")) {
+                targetPage = "database.html";
                     } 
         
         
