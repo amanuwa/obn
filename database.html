@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NewsCut — 24h Broadcast n8n Transcription &amp; Footage Pool Prototype</title>
+  <title>NewsCut — 24h Broadcast n8n Transcription &amp; Footage Pool</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -50,7 +50,6 @@
       font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
     }
 
-    /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -66,7 +65,6 @@
       background: #364a85;
     }
 
-    /* App Shell */
     .app-shell {
       display: flex;
       flex-direction: column;
@@ -75,7 +73,6 @@
       overflow: hidden;
     }
 
-    /* Top Header (52px) */
     .top-header {
       height: 52px;
       background-color: var(--bg-surface);
@@ -242,7 +239,6 @@
       background-color: #15803d;
     }
 
-    /* Banner */
     .notice-banner {
       padding: 7px 14px;
       font-size: 12px;
@@ -269,7 +265,6 @@
       color: #fecaca;
     }
 
-    /* Main Workspace */
     .workspace {
       flex: 1;
       display: flex;
@@ -279,7 +274,6 @@
       min-height: 0;
     }
 
-    /* Left Panel (360px) */
     .left-panel {
       width: 360px;
       flex-shrink: 0;
@@ -389,7 +383,6 @@
       color: #fff;
     }
 
-    /* Active Source Meta Strip */
     .source-meta-card {
       background-color: var(--bg-input);
       border: 1px solid var(--border-subtle);
@@ -477,7 +470,6 @@
       color: #fca5a5;
     }
 
-    /* Virtualized Transcript Viewport */
     .transcript-viewport {
       flex: 1;
       overflow-y: auto;
@@ -589,7 +581,6 @@
       user-select: none;
     }
 
-    /* Bottom Transcribe Footer */
     .left-footer {
       flex-shrink: 0;
       padding-top: 8px;
@@ -633,7 +624,6 @@
       transition: width 0.25s ease;
     }
 
-    /* Right Workspace */
     .right-column {
       flex: 1;
       display: flex;
@@ -767,7 +757,6 @@
       flex-wrap: wrap;
     }
 
-    /* Timeline Dock */
     .timeline-card {
       height: 190px;
       flex-shrink: 0;
@@ -820,7 +809,6 @@
       box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
     }
 
-    /* Modal Backdrop */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -916,7 +904,6 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header -->
     <header class="top-header">
       <div class="header-left">
         <div class="brand-logo">
@@ -948,17 +935,13 @@
       </div>
     </header>
 
-    <!-- Notice / Alert Banner -->
     <div id="noticeBanner" class="notice-banner info" style="display: none;">
       <span id="noticeText"></span>
       <button id="dismissNoticeBtn" class="btn-ghost" style="font-size: 11px;">✕</button>
     </div>
 
-    <!-- Main Workspace -->
     <main class="workspace">
-      <!-- Left Panel: Footage Pool (1–10 videos up to 24h), Search, Virtualized Transcript, Transcribe Button -->
       <section class="left-panel">
-        <!-- Row 1: Footage Selector + Add Video (+) + Search -->
         <div class="top-controls-row">
           <div class="footage-select-wrap">
             <select id="footageSelect" class="footage-select" title="Select active footage from pool (max 10)">
@@ -988,7 +971,6 @@
           </div>
         </div>
 
-        <!-- Active Footage Info Card -->
         <div id="sourceMetaCard" class="source-meta-card" style="display: none;">
           <div class="source-meta-top">
             <div class="source-title-group">
@@ -1004,7 +986,6 @@
           </div>
         </div>
 
-        <!-- Virtualized Transcript List Container -->
         <div id="transcriptViewport" class="transcript-viewport" aria-label="Virtualized Transcript">
           <div id="transcriptEmptyState" class="empty-state">
             <div style="font-size: 24px; opacity: 0.5;">📄</div>
@@ -1021,7 +1002,6 @@
           </div>
         </div>
 
-        <!-- Bottom Transcribe Trigger (Locks & disables while n8n request is in flight) -->
         <div class="left-footer">
           <div id="progressBox" class="progress-box" style="display: none;">
             <div class="progress-top">
@@ -1039,10 +1019,8 @@
         </div>
       </section>
 
-      <!-- Right Column: Original Preview + Edit Preview + Timeline -->
       <div class="right-column">
         <div class="previews-grid">
-          <!-- Original Video Preview -->
           <section class="preview-card">
             <div class="preview-header">
               <span class="preview-title">Original Video Preview</span>
@@ -1083,7 +1061,6 @@
             </div>
           </section>
 
-          <!-- Edit Video Preview -->
           <section class="preview-card">
             <div class="preview-header">
               <span class="preview-title">Edit Sequence Preview</span>
@@ -1118,7 +1095,6 @@
           </section>
         </div>
 
-        <!-- Bottom Timeline -->
         <section class="timeline-card">
           <div class="timeline-head">
             <div style="display: flex; align-items: center; gap: 8px;">
@@ -1140,27 +1116,26 @@
     </main>
   </div>
 
-  <!-- n8n Settings Modal -->
   <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal-card">
       <div class="modal-header">
         <div>
           <h2 id="settingsTitle" style="font-size: 15px; font-weight: 800; color: #fff;">NewsCut n8n Transcription Settings</h2>
-          <p class="field-hint">Webhook endpoint, request mode, and 24-hour footage pool rules (1–10 videos max)</p>
+          <p class="field-hint">Webhook endpoint override, language, and 24-hour footage pool rules (1–10 videos max)</p>
         </div>
         <button id="closeSettingsBtn" class="btn btn-ghost">✕</button>
       </div>
 
       <div class="field-group">
-        <label for="n8nWebhookInput" class="field-label">n8n Transcription Webhook URL</label>
+        <label for="n8nWebhookInput" class="field-label">n8n Transcription Webhook URL Override (Optional)</label>
         <input
           id="n8nWebhookInput"
           type="url"
           class="field-input font-mono"
-          placeholder="https://your-n8n-instance/webhook/newscut-transcribe"
+          placeholder="Uses N8N_database_WEBHOOK from ./config.js if left blank"
         />
         <span class="field-hint">
-          When <strong>Transcribe</strong> is clicked, NewsCut sends a JSON payload with <code>sourceId</code>, <code>fileName</code>, <code>durationSec</code> (up to <code>86400</code>), <code>language</code>, and <code>poolCount</code>. If left blank or unreachable in offline/demo mode, you can also run a simulated 24h transcript response.
+          Defaults to <code>N8N_database_WEBHOOK</code> imported from <code>./config.js</code>, and sends <code>sourceId</code>, <code>fileName</code>, <code>durationSec</code> (up to <code>86400</code>), <code>language</code>, and <code>poolCount</code> with <code>ngrok-skip-browser-warning: true</code>.
         </span>
       </div>
 
@@ -1207,1095 +1182,1072 @@
     </div>
   </div>
 
-  <script>
-    (function () {
-      const MAX_FOOTAGE_POOL = 10;
-      const MAX_VIDEO_DURATION_SEC = 86400; // 24 hours
-      const SOURCE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#06b6d4', '#f97316', '#84cc16', '#e11d48', '#14b8a6'];
+  <script type="module">
+    import { N8N_database_WEBHOOK } from './config.js';
 
-      // Persisted settings key
-      const STORAGE_KEY = 'newscut_n8n_prototype_v1';
+    const MAX_FOOTAGE_POOL = 10;
+    const MAX_VIDEO_DURATION_SEC = 86400; // 24 hours
+    const SOURCE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#06b6d4', '#f97316', '#84cc16', '#e11d48', '#14b8a6'];
+    const STORAGE_KEY = 'newscut_n8n_prototype_v1';
 
-      const state = {
-        webhookUrl: '',
-        language: 'am-ET',
-        maxPool: MAX_FOOTAGE_POOL,
-        sources: [], // { id, name, duration, color, objectUrl, status, transcript: { paragraphs, words } }
-        activeSourceId: null,
-        // Original player state
-        currentTime: 0,
-        duration: 0,
-        isPlaying: false,
-        inPoint: 0,
-        outPoint: 10,
-        // Search & transcript state
-        searchQuery: '',
-        searchMatches: [], // array of word ids
-        currentMatchIndex: -1,
-        activeSpokenWordId: null,
-        activeParagraphId: null,
-        // Transcription lock state
-        isTranscribing: false,
-        progressPct: 0,
-        progressLabel: '',
-        // Edit timeline & preview state
-        clips: [], // { id, sourceId, sourceName, label, srcIn, srcOut, timelineStart, duration }
-        selectedClipId: null,
-        sequenceTime: 0,
-        isPlayingSequence: false,
+    const DEFAULT_WEBHOOK_URL =
+      typeof N8N_database_WEBHOOK === 'string' ? N8N_database_WEBHOOK.trim() : '';
+
+    const state = {
+      webhookUrl: DEFAULT_WEBHOOK_URL,
+      language: 'am-ET',
+      maxPool: MAX_FOOTAGE_POOL,
+      sources: [],
+      activeSourceId: null,
+      currentTime: 0,
+      duration: 0,
+      isPlaying: false,
+      inPoint: 0,
+      outPoint: 10,
+      searchQuery: '',
+      searchMatches: [],
+      currentMatchIndex: -1,
+      activeSpokenWordId: null,
+      activeParagraphId: null,
+      isTranscribing: false,
+      progressPct: 0,
+      progressLabel: '',
+      clips: [],
+      selectedClipId: null,
+      sequenceTime: 0,
+      isPlayingSequence: false,
+    };
+
+    const els = {
+      poolCounterPill: document.getElementById('poolCounterPill'),
+      globalStatusPill: document.getElementById('globalStatusPill'),
+      loadDemoPoolBtn: document.getElementById('loadDemoPoolBtn'),
+      openSettingsBtn: document.getElementById('openSettingsBtn'),
+      exportSequenceBtn: document.getElementById('exportSequenceBtn'),
+      noticeBanner: document.getElementById('noticeBanner'),
+      noticeText: document.getElementById('noticeText'),
+      dismissNoticeBtn: document.getElementById('dismissNoticeBtn'),
+
+      footageSelect: document.getElementById('footageSelect'),
+      addFootageBtn: document.getElementById('addFootageBtn'),
+      fileInput: document.getElementById('fileInput'),
+      searchInput: document.getElementById('searchInput'),
+      searchNav: document.getElementById('searchNav'),
+      searchCountBadge: document.getElementById('searchCountBadge'),
+      prevMatchBtn: document.getElementById('prevMatchBtn'),
+      nextMatchBtn: document.getElementById('nextMatchBtn'),
+
+      sourceMetaCard: document.getElementById('sourceMetaCard'),
+      sourceColorDot: document.getElementById('sourceColorDot'),
+      sourceNameLabel: document.getElementById('sourceNameLabel'),
+      removeSourceBtn: document.getElementById('removeSourceBtn'),
+      sourceDurLabel: document.getElementById('sourceDurLabel'),
+      sourceWordsLabel: document.getElementById('sourceWordsLabel'),
+      sourceStatusChip: document.getElementById('sourceStatusChip'),
+
+      transcriptViewport: document.getElementById('transcriptViewport'),
+      transcriptEmptyState: document.getElementById('transcriptEmptyState'),
+      virtualSpacer: document.getElementById('virtualSpacer'),
+      virtualItems: document.getElementById('virtualItems'),
+
+      progressBox: document.getElementById('progressBox'),
+      progressLabel: document.getElementById('progressLabel'),
+      progressPct: document.getElementById('progressPct'),
+      progressFill: document.getElementById('progressFill'),
+      transcribeBtn: document.getElementById('transcribeBtn'),
+
+      origTimeReadout: document.getElementById('origTimeReadout'),
+      origVideoEl: document.getElementById('origVideoEl'),
+      origSimFrame: document.getElementById('origSimFrame'),
+      origSimSourceName: document.getElementById('origSimSourceName'),
+      origSimTimecode: document.getElementById('origSimTimecode'),
+      origSimCaption: document.getElementById('origSimCaption'),
+      origScrubber: document.getElementById('origScrubber'),
+      origScrubberRange: document.getElementById('origScrubberRange'),
+      origScrubberFill: document.getElementById('origScrubberFill'),
+      origScrubberDot: document.getElementById('origScrubberDot'),
+      origPlayBtn: document.getElementById('origPlayBtn'),
+      markInBtn: document.getElementById('markInBtn'),
+      markOutBtn: document.getElementById('markOutBtn'),
+      inOutReadout: document.getElementById('inOutReadout'),
+      addClipBtn: document.getElementById('addClipBtn'),
+
+      editSeqReadout: document.getElementById('editSeqReadout'),
+      editClipBadge: document.getElementById('editClipBadge'),
+      editSeqTimecode: document.getElementById('editSeqTimecode'),
+      editActiveClipLabel: document.getElementById('editActiveClipLabel'),
+      editScrubber: document.getElementById('editScrubber'),
+      editScrubberFill: document.getElementById('editScrubberFill'),
+      editScrubberDot: document.getElementById('editScrubberDot'),
+      editPlayBtn: document.getElementById('editPlayBtn'),
+
+      timelineDurationChip: document.getElementById('timelineDurationChip'),
+      deleteSelectedClipBtn: document.getElementById('deleteSelectedClipBtn'),
+      timelineTracks: document.getElementById('timelineTracks'),
+      timelineEmptyHint: document.getElementById('timelineEmptyHint'),
+
+      settingsModal: document.getElementById('settingsModal'),
+      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+      cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
+      saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+      n8nWebhookInput: document.getElementById('n8nWebhookInput'),
+      langSelect: document.getElementById('langSelect'),
+      maxVideosInput: document.getElementById('maxVideosInput'),
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (typeof saved.webhookUrl === 'string' && saved.webhookUrl.trim()) {
+        state.webhookUrl = saved.webhookUrl.trim();
+      }
+      if (typeof saved.language === 'string') {
+        state.language = saved.language;
+      }
+      if (typeof saved.maxPool === 'number') {
+        state.maxPool = Math.max(1, Math.min(MAX_FOOTAGE_POOL, saved.maxPool));
+      }
+    } catch (_) {}
+
+    function getActiveWebhookUrl() {
+      return (state.webhookUrl && state.webhookUrl.trim()) || DEFAULT_WEBHOOK_URL;
+    }
+
+    function showNotice(message, type = 'info') {
+      els.noticeBanner.className = `notice-banner ${type}`;
+      els.noticeText.textContent = message;
+      els.noticeBanner.style.display = 'flex';
+    }
+
+    function hideNotice() {
+      els.noticeBanner.style.display = 'none';
+    }
+
+    function formatHMS(sec, withMs = false) {
+      const safe = Math.max(0, Number.isFinite(sec) ? sec : 0);
+      const totalSec = Math.floor(safe);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const base = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      if (!withMs) return base;
+      const cs = Math.floor((safe - totalSec) * 100);
+      return `${base}.${String(cs).padStart(2, '0')}`;
+    }
+
+    const CLEAN_GEEZ_MAP = {
+      'ሐ': 'ሀ', 'ኀ': 'ሀ', 'ሑ': 'ሁ', 'ኁ': 'ሁ', 'ሒ': 'ሂ', 'ኂ': 'ሂ',
+      'ሓ': 'ሃ', 'ኃ': 'ሃ', 'ሔ': 'ሄ', 'ኄ': 'ሄ', 'ሕ': 'ህ', 'ኅ': 'ህ',
+      'ሖ': 'ሆ', 'ኆ': 'ሆ',
+      'ሠ': 'ሰ', 'ሡ': 'ሱ', 'ሢ': 'ሲ', 'ሣ': 'ሳ', 'ሤ': 'ሴ', 'ሥ': 'ስ', 'ሦ': 'ሶ',
+      'ዐ': 'አ', 'ዑ': 'ኡ', 'ዒ': 'ኢ', 'ዓ': 'አ', 'ኧ': 'አ', 'ዕ': 'እ', 'ዖ': 'ኦ',
+      'ፀ': 'ጸ', 'ፁ': 'ጹ', 'ፂ': 'ጺ', 'ፃ': 'ጻ', 'ፄ': 'ጼ', 'ፅ': 'ጽ', 'ፆ': 'ጾ',
+    };
+
+    function normalizeSearchText(str) {
+      return String(str || '')
+        .split('')
+        .map((ch) => CLEAN_GEEZ_MAP[ch] || ch)
+        .join('')
+        .toLowerCase();
+    }
+
+    function getActiveSource() {
+      return state.sources.find((s) => s.id === state.activeSourceId) || null;
+    }
+
+    function getSequenceDuration() {
+      if (!state.clips.length) return 0;
+      return state.clips.reduce((maxEnd, c) => Math.max(maxEnd, c.timelineStart + c.duration), 0);
+    }
+
+    function addSourceToPool({ name, duration, objectUrl = null, sampleTranscript = null }) {
+      if (state.sources.length >= state.maxPool) {
+        showNotice(`Footage pool limit reached (${state.maxPool} videos max). Remove one video before adding another.`, 'warn');
+        return null;
+      }
+      const clampedDuration = Math.min(MAX_VIDEO_DURATION_SEC, Math.max(1, Number(duration) || 3600));
+      const id = `vid_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const color = SOURCE_COLORS[state.sources.length % SOURCE_COLORS.length];
+      const source = {
+        id,
+        name,
+        duration: clampedDuration,
+        color,
+        objectUrl,
+        status: sampleTranscript ? 'completed' : 'idle',
+        transcript: sampleTranscript || { paragraphs: [], words: [] },
       };
+      state.sources.push(source);
+      selectSource(id);
+      return source;
+    }
 
-      // DOM References
-      const els = {
-        poolCounterPill: document.getElementById('poolCounterPill'),
-        globalStatusPill: document.getElementById('globalStatusPill'),
-        loadDemoPoolBtn: document.getElementById('loadDemoPoolBtn'),
-        openSettingsBtn: document.getElementById('openSettingsBtn'),
-        exportSequenceBtn: document.getElementById('exportSequenceBtn'),
-        noticeBanner: document.getElementById('noticeBanner'),
-        noticeText: document.getElementById('noticeText'),
-        dismissNoticeBtn: document.getElementById('dismissNoticeBtn'),
+    function selectSource(sourceId) {
+      if (state.isTranscribing) {
+        showNotice('Transcription is currently running in n8n. Wait until it finishes before switching footage.', 'warn');
+        return;
+      }
+      state.activeSourceId = sourceId;
+      const src = getActiveSource();
+      state.isPlaying = false;
+      state.currentTime = 0;
+      state.duration = src ? src.duration : 0;
+      state.inPoint = 0;
+      state.outPoint = src ? Math.min(src.duration, 15) : 10;
+      state.activeSpokenWordId = null;
+      state.activeParagraphId = null;
 
-        footageSelect: document.getElementById('footageSelect'),
-        addFootageBtn: document.getElementById('addFootageBtn'),
-        fileInput: document.getElementById('fileInput'),
-        searchInput: document.getElementById('searchInput'),
-        searchNav: document.getElementById('searchNav'),
-        searchCountBadge: document.getElementById('searchCountBadge'),
-        prevMatchBtn: document.getElementById('prevMatchBtn'),
-        nextMatchBtn: document.getElementById('nextMatchBtn'),
+      if (src && src.objectUrl) {
+        els.origVideoEl.src = src.objectUrl;
+        els.origVideoEl.style.display = 'block';
+        els.origSimFrame.style.display = 'none';
+      } else {
+        els.origVideoEl.pause();
+        els.origVideoEl.removeAttribute('src');
+        els.origVideoEl.style.display = 'none';
+        els.origSimFrame.style.display = 'flex';
+      }
 
-        sourceMetaCard: document.getElementById('sourceMetaCard'),
-        sourceColorDot: document.getElementById('sourceColorDot'),
-        sourceNameLabel: document.getElementById('sourceNameLabel'),
-        removeSourceBtn: document.getElementById('removeSourceBtn'),
-        sourceDurLabel: document.getElementById('sourceDurLabel'),
-        sourceWordsLabel: document.getElementById('sourceWordsLabel'),
-        sourceStatusChip: document.getElementById('sourceStatusChip'),
+      recomputeSearch();
+      renderAll();
+    }
 
-        transcriptViewport: document.getElementById('transcriptViewport'),
-        transcriptEmptyState: document.getElementById('transcriptEmptyState'),
-        virtualSpacer: document.getElementById('virtualSpacer'),
-        virtualItems: document.getElementById('virtualItems'),
+    function removeActiveSource() {
+      if (state.isTranscribing) {
+        showNotice('Cannot remove footage while n8n transcription is in progress.', 'warn');
+        return;
+      }
+      const idx = state.sources.findIndex((s) => s.id === state.activeSourceId);
+      if (idx === -1) return;
+      const removed = state.sources[idx];
+      if (removed.objectUrl) {
+        try { URL.revokeObjectURL(removed.objectUrl); } catch (_) {}
+      }
+      state.sources.splice(idx, 1);
+      const nextSrc = state.sources[idx] || state.sources[idx - 1] || null;
+      selectSource(nextSrc ? nextSrc.id : null);
+    }
 
-        progressBox: document.getElementById('progressBox'),
-        progressLabel: document.getElementById('progressLabel'),
-        progressPct: document.getElementById('progressPct'),
-        progressFill: document.getElementById('progressFill'),
-        transcribeBtn: document.getElementById('transcribeBtn'),
+    function buildSample24HourTranscript(sourceId) {
+      const templates = [
+        {
+          sec: 15,
+          am: 'እንደምን አደራችሁ ክቡራትና ክቡራን የ24 ሰዓት የዜና ሽፋናችን ተጀምሯል',
+          en: 'Good morning viewers our 24 hour broadcast news coverage has started',
+        },
+        {
+          sec: 1840,
+          am: 'የአዲስ አበባ የትራንስፖርት እና የኮሪደር ልማት ሪፖርት ከጠዋት ቆይታ',
+          en: 'Addis Ababa transport and corridor development report from morning segment',
+        },
+        {
+          sec: 14400,
+          am: 'የኢኮኖሚ እና የንግድ ገበያ ዝርዝር ዘገባ በአራተኛው ሰዓት ስርጭት',
+          en: 'Economic and trade market detailed report in fourth hour broadcast',
+        },
+        {
+          sec: 43200,
+          am: 'የእኩለ ቀን ዋና ዋና ዜናዎች እና የክልል መረጃዎች ጥንቅር',
+          en: 'Midday top news headlines and regional updates compilation',
+        },
+        {
+          sec: 64800,
+          am: 'የስፖርት እና የባህል መሰናዶ ከምሽት የቀጥታ ስርጭት',
+          en: 'Sports and culture segment from evening live broadcast',
+        },
+        {
+          sec: 85800,
+          am: 'የ24 ሰዓት የዜና ማጠቃለያ እና የነገ ፕሮግራም ቅድመ እይታ',
+          en: 'Twenty four hour news wrap up and tomorrow schedule preview',
+        },
+      ];
 
-        origTimeReadout: document.getElementById('origTimeReadout'),
-        origVideoEl: document.getElementById('origVideoEl'),
-        origSimFrame: document.getElementById('origSimFrame'),
-        origSimSourceName: document.getElementById('origSimSourceName'),
-        origSimTimecode: document.getElementById('origSimTimecode'),
-        origSimCaption: document.getElementById('origSimCaption'),
-        origScrubber: document.getElementById('origScrubber'),
-        origScrubberRange: document.getElementById('origScrubberRange'),
-        origScrubberFill: document.getElementById('origScrubberFill'),
-        origScrubberDot: document.getElementById('origScrubberDot'),
-        origPlayBtn: document.getElementById('origPlayBtn'),
-        markInBtn: document.getElementById('markInBtn'),
-        markOutBtn: document.getElementById('markOutBtn'),
-        inOutReadout: document.getElementById('inOutReadout'),
-        addClipBtn: document.getElementById('addClipBtn'),
+      const paragraphs = [];
+      const allWords = [];
 
-        editSeqReadout: document.getElementById('editSeqReadout'),
-        editClipBadge: document.getElementById('editClipBadge'),
-        editSeqTimecode: document.getElementById('editSeqTimecode'),
-        editActiveClipLabel: document.getElementById('editActiveClipLabel'),
-        editScrubber: document.getElementById('editScrubber'),
-        editScrubberFill: document.getElementById('editScrubberFill'),
-        editScrubberDot: document.getElementById('editScrubberDot'),
-        editPlayBtn: document.getElementById('editPlayBtn'),
+      templates.forEach((tpl, pIdx) => {
+        const text = state.language === 'en-US' ? tpl.en : tpl.am;
+        const tokens = text.split(/\s+/).filter(Boolean);
+        const pId = `p_${sourceId}_${pIdx}`;
+        const pStart = tpl.sec;
+        const pWords = [];
+        let cursor = pStart;
 
-        timelineDurationChip: document.getElementById('timelineDurationChip'),
-        deleteSelectedClipBtn: document.getElementById('deleteSelectedClipBtn'),
-        timelineTracks: document.getElementById('timelineTracks'),
-        timelineEmptyHint: document.getElementById('timelineEmptyHint'),
+        tokens.forEach((tok, wIdx) => {
+          const wId = `w_${sourceId}_${pIdx}_${wIdx}`;
+          const dur = 0.55;
+          const wordObj = {
+            id: wId,
+            text: tok,
+            start: Number(cursor.toFixed(2)),
+            end: Number((cursor + dur).toFixed(2)),
+          };
+          pWords.push(wordObj);
+          allWords.push(wordObj);
+          cursor += dur + 0.12;
+        });
 
-        settingsModal: document.getElementById('settingsModal'),
-        closeSettingsBtn: document.getElementById('closeSettingsBtn'),
-        cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
-        saveSettingsBtn: document.getElementById('saveSettingsBtn'),
-        n8nWebhookInput: document.getElementById('n8nWebhookInput'),
-        langSelect: document.getElementById('langSelect'),
-        maxVideosInput: document.getElementById('maxVideosInput'),
-      };
+        paragraphs.push({
+          id: pId,
+          startTime: pStart,
+          endTime: Number(cursor.toFixed(2)),
+          rawText: text,
+          words: pWords,
+        });
+      });
 
-      // Load saved webhook settings
+      return { paragraphs, words: allWords };
+    }
+
+    function loadSample24HourPool() {
+      if (state.isTranscribing) {
+        showNotice('Wait for the current n8n transcription job to complete.', 'warn');
+        return;
+      }
+      state.sources.forEach((s) => {
+        if (s.objectUrl) {
+          try { URL.revokeObjectURL(s.objectUrl); } catch (_) {}
+        }
+      });
+      state.sources = [];
+      state.clips = [];
+      state.selectedClipId = null;
+      state.sequenceTime = 0;
+
+      const sampleCount = Math.min(3, state.maxPool);
+      for (let i = 1; i <= sampleCount; i++) {
+        const srcId = `sample_24h_${i}`;
+        addSourceToPool({
+          name: `Broadcast_24H_Feed_0${i}.mp4`,
+          duration: MAX_VIDEO_DURATION_SEC,
+          objectUrl: null,
+          sampleTranscript: buildSample24HourTranscript(srcId),
+        });
+      }
+      selectSource(state.sources[0].id);
+      showNotice(`Loaded ${sampleCount} sample 24-hour (86,400s) feeds into the pool (max ${state.maxPool}).`, 'info');
+    }
+
+    function normalizeN8nTranscript(payload, sourceId) {
+      const data = Array.isArray(payload) ? payload[0] : payload;
+      const rawParagraphs = Array.isArray(data?.paragraphs)
+        ? data.paragraphs
+        : Array.isArray(data?.segments)
+        ? data.segments
+        : [];
+
+      const paragraphs = [];
+      const words = [];
+
+      rawParagraphs.forEach((seg, pIdx) => {
+        const pId = seg.id || `p_${sourceId}_${pIdx}`;
+        const startTime = Number(seg.startTime ?? seg.start ?? 0) || 0;
+        const endTime = Number(seg.endTime ?? seg.end ?? startTime + 5) || startTime + 5;
+        const rawText = String(seg.rawText ?? seg.text ?? '').trim();
+
+        let segWords = [];
+        if (Array.isArray(seg.words) && seg.words.length > 0) {
+          segWords = seg.words.map((w, wIdx) => ({
+            id: w.id || `w_${sourceId}_${pIdx}_${wIdx}`,
+            text: String(w.text ?? w.word ?? ''),
+            start: Number(w.start ?? startTime) || 0,
+            end: Number(w.end ?? (Number(w.start ?? startTime) + 0.5)) || startTime + 0.5,
+          }));
+        } else if (rawText) {
+          const parts = rawText.split(/\s+/).filter(Boolean);
+          const span = Math.max(0.5, endTime - startTime);
+          const step = span / Math.max(1, parts.length);
+          segWords = parts.map((txt, wIdx) => ({
+            id: `w_${sourceId}_${pIdx}_${wIdx}`,
+            text: txt,
+            start: Number((startTime + wIdx * step).toFixed(2)),
+            end: Number((startTime + (wIdx + 1) * step).toFixed(2)),
+          }));
+        }
+
+        paragraphs.push({
+          id: pId,
+          startTime,
+          endTime,
+          rawText: rawText || segWords.map((w) => w.text).join(' '),
+          words: segWords,
+        });
+        words.push(...segWords);
+      });
+
+      return { paragraphs, words };
+    }
+
+    async function startTranscription() {
+      const src = getActiveSource();
+      if (!src || state.isTranscribing) return;
+
+      const targetWebhook = getActiveWebhookUrl();
+
+      state.isTranscribing = true;
+      state.progressPct = 15;
+      state.progressLabel = targetWebhook
+        ? 'Dispatching 24h job to n8n webhook...'
+        : 'No webhook configured — building local 24h sample transcript...';
+      src.status = 'transcribing';
+      renderAll();
+
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        if (typeof saved.webhookUrl === 'string') state.webhookUrl = saved.webhookUrl;
-        if (typeof saved.language === 'string') state.language = saved.language;
-        if (typeof saved.maxPool === 'number') {
-          state.maxPool = Math.max(1, Math.min(MAX_FOOTAGE_POOL, saved.maxPool));
+        let resultTranscript;
+
+        if (targetWebhook) {
+          state.progressPct = 45;
+          state.progressLabel = 'Waiting for n8n transcription response...';
+          renderAll();
+
+          const response = await fetch(targetWebhook, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'ngrok-skip-browser-warning': 'true',
+            },
+            body: JSON.stringify({
+              sourceId: src.id,
+              fileName: src.name,
+              durationSec: src.duration,
+              language: state.language,
+              poolCount: state.sources.length,
+              maxPool: state.maxPool,
+            }),
+          });
+
+          if (!response.ok) {
+            throw new Error(`n8n webhook returned HTTP ${response.status}`);
+          }
+
+          state.progressPct = 85;
+          state.progressLabel = 'Parsing transcript words & timestamps...';
+          renderAll();
+
+          const json = await response.json();
+          resultTranscript = normalizeN8nTranscript(json, src.id);
+        } else {
+          await new Promise((r) => setTimeout(r, 650));
+          state.progressPct = 80;
+          state.progressLabel = 'Building 24h transcript index...';
+          renderAll();
+          await new Promise((r) => setTimeout(r, 300));
+          resultTranscript = buildSample24HourTranscript(src.id);
         }
-      } catch (_) {}
 
-      // Helpers
-      function showNotice(message, type = 'info') {
-        els.noticeBanner.className = `notice-banner ${type}`;
-        els.noticeText.textContent = message;
-        els.noticeBanner.style.display = 'flex';
+        src.transcript = resultTranscript;
+        src.status = 'completed';
+        state.progressPct = 100;
+        state.progressLabel = `Completed (${resultTranscript.words.length} words indexed)`;
+        recomputeSearch();
+        showNotice(`Transcription ready for "${src.name}" (${resultTranscript.paragraphs.length} segments).`, 'info');
+      } catch (err) {
+        src.status = 'error';
+        state.progressPct = 0;
+        state.progressLabel = '';
+        showNotice(`Transcription failed: ${err && err.message ? err.message : 'Network or webhook error'}.`, 'error');
+      } finally {
+        state.isTranscribing = false;
+        renderAll();
       }
+    }
 
-      function hideNotice() {
-        els.noticeBanner.style.display = 'none';
+    function recomputeSearch() {
+      const src = getActiveSource();
+      const q = state.searchQuery.trim();
+      if (!src || !q) {
+        state.searchMatches = [];
+        state.currentMatchIndex = -1;
+        return;
       }
+      const normQ = normalizeSearchText(q);
+      const matches = src.transcript.words
+        .filter((w) => normalizeSearchText(w.text).includes(normQ))
+        .map((w) => w.id);
 
-      function formatHMS(sec, withMs = false) {
-        const safe = Math.max(0, Number.isFinite(sec) ? sec : 0);
-        const totalSec = Math.floor(safe);
-        const h = Math.floor(totalSec / 3600);
-        const m = Math.floor((totalSec % 3600) / 60);
-        const s = totalSec % 60;
-        const base = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-        if (!withMs) return base;
-        const cs = Math.floor((safe - totalSec) * 100);
-        return `${base}.${String(cs).padStart(2, '0')}`;
-      }
+      state.searchMatches = matches;
+      state.currentMatchIndex = matches.length > 0 ? 0 : -1;
+    }
 
-      // Ge'ez / Amharic homophone normalization for search
-      const GEEZ_MAP = {
-        'ሐ': 'ሀ', 'ኀ': 'ሀ', 'ሑ': 'ሁ', 'ኁ': 'ሁ', 'ሒ': 'ሂ', 'ኂ': 'ሂ',
-        'ሓ': 'ሃ', 'ኃ': 'ሃ', 'ሔ': 'ሄ', 'ኄ': 'ሄ', 'ሕ': 'ህ', 'ኅ': 'ህ',
-        'ሖ': 'ሆ', 'ኆ': 'ሆ',
-        'ሠ': 'ሰ', 'ሡ': 'ሱ', 'ሢ': 'ሲ', 'ሣ': 'ሳ', 'ሤ': 'ሴ', 'ሥ': 'ስ', 'ሦ': 'ሶ',
-        'ዐ': 'አ', 'ዑ': 'ኡ', 'ዒ': '伊', 'ዓ': 'አ', 'ኧ': 'አ', 'ዕ': 'እ', 'ዖ': 'ኦ',
-        'ፀ': 'ጸ', 'ፁ': 'ጹ', 'ፂ': 'ጺ', 'ፃ': 'ጻ', 'ፄ': ' trustees', 'ፅ': 'ጽ', 'ፆ': 'ጾ',
-      };
-      // Clean exact mappings
-      const CLEAN_GEEZ_MAP = {
-        'ሐ': 'ሀ', 'ኀ': 'ሀ', 'ሑ': 'ሁ', 'ኁ': 'ሁ', 'ሒ': 'ሂ', 'ኂ': 'ሂ',
-        'ሓ': 'ሃ', 'ኃ': 'ሃ', 'ሔ': 'ሄ', 'ኄ': 'ሄ', 'ሕ': 'ህ', 'ኅ': 'ህ',
-        'ሖ': 'ሆ', 'ኆ': 'ሆ',
-        'ሠ': 'ሰ', 'ሡ': 'ሱ', 'ሢ': 'ሲ', 'ሣ': 'ሳ', 'ሤ': 'ሴ', 'ሥ': 'ስ', 'ሦ': 'ሶ',
-        'ዐ': 'አ', 'ዑ': 'ኡ', 'ዒ': 'ኢ', 'ዓ': 'አ', 'ኧ': 'አ', 'ዕ': 'እ', 'ዖ': 'ኦ',
-        'ፀ': 'ጸ', 'ፁ': 'ጹ', 'ፂ': 'ጺ', 'ፃ': 'ጻ', 'ፄ': 'ጼ', 'ፅ': 'ጽ', 'ፆ': 'ጾ',
-      };
+    function jumpToMatch(index) {
+      const src = getActiveSource();
+      if (!src || !state.searchMatches.length) return;
+      const wrapped = ((index % state.searchMatches.length) + state.searchMatches.length) % state.searchMatches.length;
+      state.currentMatchIndex = wrapped;
+      const wordId = state.searchMatches[wrapped];
 
-      function normalizeSearchText(str) {
-        return String(str || '')
-          .split('')
-          .map((ch) => CLEAN_GEEZ_MAP[ch] || ch)
-          .join('')
-          .toLowerCase();
-      }
-
-      function getActiveSource() {
-        return state.sources.find((s) => s.id === state.activeSourceId) || null;
-      }
-
-      function getSequenceDuration() {
-        if (!state.clips.length) return 0;
-        return state.clips.reduce((maxEnd, c) => Math.max(maxEnd, c.timelineStart + c.duration), 0);
-      }
-
-      // Pool Management (Min 1 active video to transcribe, max 10 videos in pool, max 24h = 86,400s each)
-      function addSourceToPool({ name, duration, objectUrl = null, sampleTranscript = null }) {
-        if (state.sources.length >= state.maxPool) {
-          showNotice(`Footage pool limit reached (${state.maxPool} videos max). Remove one video before adding another.`, 'warn');
-          return null;
+      for (let pIdx = 0; pIdx < src.transcript.paragraphs.length; pIdx++) {
+        const p = src.transcript.paragraphs[pIdx];
+        const foundWord = p.words.find((w) => w.id === wordId);
+        if (foundWord) {
+          seekOriginal(foundWord.start);
+          state.inPoint = Math.max(0, foundWord.start - 2);
+          state.outPoint = Math.min(src.duration, foundWord.end + 8);
+          scrollToParagraphIndex(pIdx);
+          break;
         }
-        const clampedDuration = Math.min(MAX_VIDEO_DURATION_SEC, Math.max(1, Number(duration) || 3600));
-        const id = `vid_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        const color = SOURCE_COLORS[state.sources.length % SOURCE_COLORS.length];
-        const source = {
-          id,
-          name,
-          duration: clampedDuration,
-          color,
-          objectUrl,
-          status: sampleTranscript ? 'completed' : 'idle',
-          transcript: sampleTranscript || { paragraphs: [], words: [] },
-        };
-        state.sources.push(source);
-        selectSource(id);
-        return source;
       }
+      renderAll();
+    }
 
-      function selectSource(sourceId) {
-        if (state.isTranscribing) {
-          showNotice('Transcription is currently running in n8n. Wait until it finishes before switching footage.', 'warn');
-          return;
-        }
-        state.activeSourceId = sourceId;
-        const src = getActiveSource();
-        state.isPlaying = false;
-        state.currentTime = 0;
-        state.duration = src ? src.duration : 0;
-        state.inPoint = 0;
-        state.outPoint = src ? Math.min(src.duration, 15) : 10;
+    function syncSpokenHighlights(timeSec) {
+      const src = getActiveSource();
+      if (!src || !src.transcript.words.length) {
         state.activeSpokenWordId = null;
         state.activeParagraphId = null;
+        return;
+      }
+      const activeWord = src.transcript.words.find((w) => timeSec >= w.start && timeSec <= w.end);
+      const activePara = src.transcript.paragraphs.find((p) => timeSec >= p.startTime && timeSec <= p.endTime);
+      state.activeSpokenWordId = activeWord ? activeWord.id : null;
+      state.activeParagraphId = activePara ? activePara.id : null;
+    }
 
-        if (src && src.objectUrl) {
-          els.origVideoEl.src = src.objectUrl;
-          els.origVideoEl.style.display = 'block';
-          els.origSimFrame.style.display = 'none';
+    function seekOriginal(timeSec) {
+      const maxDur = state.duration || MAX_VIDEO_DURATION_SEC;
+      const clamped = Math.max(0, Math.min(maxDur, timeSec));
+      state.currentTime = clamped;
+      if (els.origVideoEl.style.display !== 'none' && Number.isFinite(els.origVideoEl.duration) && els.origVideoEl.duration > 0) {
+        els.origVideoEl.currentTime = Math.min(clamped, els.origVideoEl.duration);
+      }
+      syncSpokenHighlights(clamped);
+      renderPreviewsAndTimeline();
+      renderTranscriptViewport();
+    }
+
+    function toggleOriginalPlay() {
+      if (!getActiveSource()) return;
+      state.isPlaying = !state.isPlaying;
+      if (els.origVideoEl.style.display !== 'none') {
+        if (state.isPlaying) {
+          els.origVideoEl.play().catch(() => { state.isPlaying = false; });
         } else {
           els.origVideoEl.pause();
-          els.origVideoEl.removeAttribute('src');
-          els.origVideoEl.style.display = 'none';
-          els.origSimFrame.style.display = 'flex';
         }
+      }
+      renderPreviewsAndTimeline();
+    }
 
-        recomputeSearch();
-        renderAll();
+    function addClipFromRange() {
+      const src = getActiveSource();
+      if (!src) return;
+      const start = Math.max(0, Math.min(state.inPoint, state.outPoint));
+      const end = Math.max(start + 1, Math.max(state.inPoint, state.outPoint));
+      const dur = end - start;
+      const timelineStart = getSequenceDuration();
+      const clip = {
+        id: `clip_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        sourceId: src.id,
+        sourceName: src.name,
+        label: `${src.name.replace(/\.[^/.]+$/, '').slice(0, 14)} [${formatHMS(start)}–${formatHMS(end)}]`,
+        srcIn: start,
+        srcOut: end,
+        timelineStart,
+        duration: dur,
+      };
+      state.clips.push(clip);
+      state.selectedClipId = clip.id;
+      renderPreviewsAndTimeline();
+    }
+
+    function removeSelectedClip() {
+      if (!state.selectedClipId) return;
+      state.clips = state.clips.filter((c) => c.id !== state.selectedClipId);
+      let acc = 0;
+      state.clips.forEach((c) => {
+        c.timelineStart = acc;
+        acc += c.duration;
+      });
+      state.selectedClipId = state.clips[0]?.id || null;
+      state.sequenceTime = Math.min(state.sequenceTime, getSequenceDuration());
+      renderPreviewsAndTimeline();
+    }
+
+    function toggleSequencePlay() {
+      if (!state.clips.length) return;
+      state.isPlayingSequence = !state.isPlayingSequence;
+      renderPreviewsAndTimeline();
+    }
+
+    const ESTIMATED_ROW_HEIGHT = 82;
+    const OVERSCAN = 4;
+
+    function scrollToParagraphIndex(idx) {
+      els.transcriptViewport.scrollTop = Math.max(0, idx * ESTIMATED_ROW_HEIGHT - 12);
+    }
+
+    function renderTranscriptViewport() {
+      const src = getActiveSource();
+      const paragraphs = src ? src.transcript.paragraphs : [];
+
+      if (!paragraphs.length) {
+        els.transcriptEmptyState.style.display = 'flex';
+        els.virtualSpacer.style.display = 'none';
+        return;
       }
 
-      function removeActiveSource() {
-        if (state.isTranscribing) {
-          showNotice('Cannot remove footage while n8n transcription is in progress.', 'warn');
-          return;
-        }
-        const idx = state.sources.findIndex((s) => s.id === state.activeSourceId);
-        if (idx === -1) return;
-        const removed = state.sources[idx];
-        if (removed.objectUrl) {
-          try { URL.revokeObjectURL(removed.objectUrl); } catch (_) {}
-        }
-        state.sources.splice(idx, 1);
-        const nextSrc = state.sources[idx] || state.sources[idx - 1] || null;
-        selectSource(nextSrc ? nextSrc.id : null);
-      }
+      els.transcriptEmptyState.style.display = 'none';
+      els.virtualSpacer.style.display = 'block';
 
-      // Generate realistic 24-hour (86,400s) mock transcript segments spanning across the full 24h broadcast
-      function buildSample24HourTranscript(sourceId) {
-        const templates = [
-          {
-            sec: 15,
-            am: 'እንደምን አደራችሁ ክቡራትና ክቡራን የ24 ሰዓት የዜና ሽፋናችን ተጀምሯል',
-            en: 'Good morning viewers our 24 hour broadcast news coverage has started',
-          },
-          {
-            sec: 1840,
-            am: 'የአዲስ አበባ የትራንስፖርት እና የኮሪደር ልማት ሪፖርት ከጠዋት ቆይታ',
-            en: 'Addis Ababa transport and corridor development report from morning segment',
-          },
-          {
-            sec: 14400,
-            am: 'የኢኮኖሚ እና የንግድ ገበያ ዝርዝር ዘገባ በአራተኛው ሰዓት ስርጭት',
-            en: 'Economic and trade market detailed report in fourth hour broadcast',
-          },
-          {
-            sec: 43200,
-            am: 'የእኩለ ቀን ዋና ዋና ዜናዎች እና የክልል መረጃዎች ጥንቅር',
-            en: 'Midday top news headlines and regional updates compilation',
-          },
-          {
-            sec: 64800,
-            am: 'የስፖርት እና የባህል መሰናዶ ከምሽት የቀጥታ ስርጭት',
-            en: 'Sports and culture segment from evening live broadcast',
-          },
-          {
-            sec: 85800,
-            am: 'የ24 ሰዓት የዜና ማጠቃለያ እና የነገ ፕሮግራም ቅድመ እይታ',
-            en: 'Twenty four hour news wrap up and tomorrow schedule preview',
-          },
-        ];
+      const totalHeight = paragraphs.length * ESTIMATED_ROW_HEIGHT;
+      els.virtualSpacer.style.height = `${totalHeight}px`;
 
-        const paragraphs = [];
-        const allWords = [];
+      const scrollTop = els.transcriptViewport.scrollTop;
+      const viewportHeight = els.transcriptViewport.clientHeight || 360;
 
-        templates.forEach((tpl, pIdx) => {
-          const text = state.language === 'en-US' ? tpl.en : tpl.am;
-          const tokens = text.split(/\s+/).filter(Boolean);
-          const pId = `p_${sourceId}_${pIdx}`;
-          const pStart = tpl.sec;
-          const pWords = [];
-          let cursor = pStart;
+      const startIdx = Math.max(0, Math.floor(scrollTop / ESTIMATED_ROW_HEIGHT) - OVERSCAN);
+      const endIdx = Math.min(
+        paragraphs.length - 1,
+        Math.ceil((scrollTop + viewportHeight) / ESTIMATED_ROW_HEIGHT) + OVERSCAN
+      );
 
-          tokens.forEach((tok, wIdx) => {
-            const wId = `w_${sourceId}_${pIdx}_${wIdx}`;
-            const dur = 0.55;
-            const wordObj = {
-              id: wId,
-              text: tok,
-              start: Number(cursor.toFixed(2)),
-              end: Number((cursor + dur).toFixed(2)),
-            };
-            pWords.push(wordObj);
-            allWords.push(wordObj);
-            cursor += dur + 0.12;
-          });
+      const activeHitWordId = state.currentMatchIndex >= 0 ? state.searchMatches[state.currentMatchIndex] : null;
+      const frag = document.createDocumentFragment();
 
-          paragraphs.push({
-            id: pId,
-            startTime: pStart,
-            endTime: Number(cursor.toFixed(2)),
-            rawText: text,
-            words: pWords,
-          });
+      for (let i = startIdx; i <= endIdx; i++) {
+        const p = paragraphs[i];
+        const card = document.createElement('div');
+        card.className = `paragraph-card${p.id === state.activeParagraphId ? ' active-para' : ''}`;
+        card.style.transform = `translateY(${i * ESTIMATED_ROW_HEIGHT}px)`;
+        card.style.position = 'absolute';
+        card.style.left = '0';
+        card.style.right = '0';
+
+        card.addEventListener('click', () => {
+          seekOriginal(p.startTime);
+          state.inPoint = p.startTime;
+          state.outPoint = Math.min(src.duration, p.endTime + 5);
+          renderPreviewsAndTimeline();
         });
 
-        return { paragraphs, words: allWords };
-      }
+        const chip = document.createElement('span');
+        chip.className = 'ts-chip font-mono';
+        chip.textContent = formatHMS(p.startTime);
 
-      function loadSample24HourPool() {
-        if (state.isTranscribing) {
-          showNotice('Wait for the current n8n transcription job to complete.', 'warn');
-          return;
-        }
-        // Clear existing object URLs
-        state.sources.forEach((s) => {
-          if (s.objectUrl) {
-            try { URL.revokeObjectURL(s.objectUrl); } catch (_) {}
-          }
-        });
-        state.sources = [];
-        state.clips = [];
-        state.selectedClipId = null;
-        state.sequenceTime = 0;
+        const body = document.createElement('div');
+        body.className = 'paragraph-body font-ethiopic';
 
-        const sampleCount = Math.min(3, state.maxPool);
-        for (let i = 1; i <= sampleCount; i++) {
-          const srcId = `sample_24h_${i}`;
-          addSourceToPool({
-            name: `Broadcast_24H_Feed_0${i}.mp4`,
-            duration: MAX_VIDEO_DURATION_SEC, // 86,400s = 24h
-            objectUrl: null,
-            sampleTranscript: buildSample24HourTranscript(srcId),
-          });
-        }
-        selectSource(state.sources[0].id);
-        showNotice(`Loaded ${sampleCount} sample 24-hour (86,400s) feeds into the pool (max ${state.maxPool}). Click any timestamp or word to jump across 24 hours.`, 'info');
-      }
+        p.words.forEach((w) => {
+          const span = document.createElement('span');
+          const isHit = state.searchMatches.includes(w.id);
+          const isCurrentHit = w.id === activeHitWordId;
+          const isSpoken = w.id === state.activeSpokenWordId;
 
-      // Normalize n8n response into { paragraphs, words }
-      function normalizeN8nTranscript(payload, sourceId) {
-        const data = Array.isArray(payload) ? payload[0] : payload;
-        const rawParagraphs = Array.isArray(data?.paragraphs)
-          ? data.paragraphs
-          : Array.isArray(data?.segments)
-          ? data.segments
-          : [];
+          span.className = `word-token${isHit ? ' hit' : ''}${isCurrentHit ? ' current-hit' : ''}${isSpoken ? ' spoken' : ''}`;
+          span.textContent = w.text;
+          span.title = `${formatHMS(w.start, true)} → ${formatHMS(w.end, true)}`;
 
-        const paragraphs = [];
-        const words = [];
-
-        rawParagraphs.forEach((seg, pIdx) => {
-          const pId = seg.id || `p_${sourceId}_${pIdx}`;
-          const startTime = Number(seg.startTime ?? seg.start ?? 0) || 0;
-          const endTime = Number(seg.endTime ?? seg.end ?? startTime + 5) || startTime + 5;
-          const rawText = String(seg.rawText ?? seg.text ?? '').trim();
-
-          let segWords = [];
-          if (Array.isArray(seg.words) && seg.words.length > 0) {
-            segWords = seg.words.map((w, wIdx) => ({
-              id: w.id || `w_${sourceId}_${pIdx}_${wIdx}`,
-              text: String(w.text ?? w.word ?? ''),
-              start: Number(w.start ?? startTime) || 0,
-              end: Number(w.end ?? (Number(w.start ?? startTime) + 0.5)) || startTime + 0.5,
-            }));
-          } else if (rawText) {
-            const parts = rawText.split(/\s+/).filter(Boolean);
-            const span = Math.max(0.5, endTime - startTime);
-            const step = span / Math.max(1, parts.length);
-            segWords = parts.map((txt, wIdx) => ({
-              id: `w_${sourceId}_${pIdx}_${wIdx}`,
-              text: txt,
-              start: Number((startTime + wIdx * step).toFixed(2)),
-              end: Number((startTime + (wIdx + 1) * step).toFixed(2)),
-            }));
-          }
-
-          paragraphs.push({
-            id: pId,
-            startTime,
-            endTime,
-            rawText: rawText || segWords.map((w) => w.text).join(' '),
-            words: segWords,
-          });
-          words.push(...segWords);
-        });
-
-        return { paragraphs, words };
-      }
-
-      // Trigger n8n transcription webhook and lock button until completed/failed
-      async function startTranscription() {
-        const src = getActiveSource();
-        if (!src || state.isTranscribing) return;
-
-        state.isTranscribing = true;
-        state.progressPct = 15;
-        state.progressLabel = state.webhookUrl
-          ? 'Dispatching 24h job to n8n webhook...'
-          : 'No n8n webhook set — generating local 24h sample transcript...';
-        src.status = 'transcribing';
-        renderAll();
-
-        try {
-          let resultTranscript;
-
-          if (state.webhookUrl && state.webhookUrl.trim()) {
-            state.progressPct = 45;
-            state.progressLabel = 'Waiting for n8n transcription response...';
-            renderAll();
-
-            const response = await fetch(state.webhookUrl.trim(), {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                sourceId: src.id,
-                fileName: src.name,
-                durationSec: src.duration,
-                language: state.language,
-                poolCount: state.sources.length,
-                maxPool: state.maxPool,
-              }),
-            });
-
-            if (!response.ok) {
-              throw new Error(`n8n webhook returned HTTP ${response.status}`);
-            }
-
-            state.progressPct = 85;
-            state.progressLabel = 'Parsing transcript words & timestamps...';
-            renderAll();
-
-            const json = await response.json();
-            resultTranscript = normalizeN8nTranscript(json, src.id);
-          } else {
-            // Simulated delay when no webhook URL is configured yet
-            await new Promise((r) => setTimeout(r, 700));
-            state.progressPct = 80;
-            state.progressLabel = 'Building 24h transcript index...';
-            renderAll();
-            await new Promise((r) => setTimeout(r, 350));
-            resultTranscript = buildSample24HourTranscript(src.id);
-          }
-
-          src.transcript = resultTranscript;
-          src.status = 'completed';
-          state.progressPct = 100;
-          state.progressLabel = `Completed (${resultTranscript.words.length} words indexed)`;
-          recomputeSearch();
-          showNotice(`Transcription ready for "${src.name}" (${resultTranscript.paragraphs.length} segments).`, 'info');
-        } catch (err) {
-          src.status = 'error';
-          state.progressPct = 0;
-          state.progressLabel = '';
-          showNotice(`Transcription failed: ${err && err.message ? err.message : 'Network or webhook error'}.`, 'error');
-        } finally {
-          state.isTranscribing = false;
-          renderAll();
-        }
-      }
-
-      // Search across active source words
-      function recomputeSearch() {
-        const src = getActiveSource();
-        const q = state.searchQuery.trim();
-        if (!src || !q) {
-          state.searchMatches = [];
-          state.currentMatchIndex = -1;
-          return;
-        }
-        const normQ = normalizeSearchText(q);
-        const matches = src.transcript.words
-          .filter((w) => normalizeSearchText(w.text).includes(normQ))
-          .map((w) => w.id);
-
-        state.searchMatches = matches;
-        state.currentMatchIndex = matches.length > 0 ? 0 : -1;
-      }
-
-      function jumpToMatch(index) {
-        const src = getActiveSource();
-        if (!src || !state.searchMatches.length) return;
-        const wrapped = ((index % state.searchMatches.length) + state.searchMatches.length) % state.searchMatches.length;
-        state.currentMatchIndex = wrapped;
-        const wordId = state.searchMatches[wrapped];
-
-        for (let pIdx = 0; pIdx < src.transcript.paragraphs.length; pIdx++) {
-          const p = src.transcript.paragraphs[pIdx];
-          const foundWord = p.words.find((w) => w.id === wordId);
-          if (foundWord) {
-            seekOriginal(foundWord.start);
-            state.inPoint = Math.max(0, foundWord.start - 2);
-            state.outPoint = Math.min(src.duration, foundWord.end + 8);
-            scrollToParagraphIndex(pIdx);
-            break;
-          }
-        }
-        renderAll();
-      }
-
-      function syncSpokenHighlights(timeSec) {
-        const src = getActiveSource();
-        if (!src || !src.transcript.words.length) {
-          state.activeSpokenWordId = null;
-          state.activeParagraphId = null;
-          return;
-        }
-        const activeWord = src.transcript.words.find((w) => timeSec >= w.start && timeSec <= w.end);
-        const activePara = src.transcript.paragraphs.find((p) => timeSec >= p.startTime && timeSec <= p.endTime);
-        state.activeSpokenWordId = activeWord ? activeWord.id : null;
-        state.activeParagraphId = activePara ? activePara.id : null;
-      }
-
-      // Original player controls
-      function seekOriginal(timeSec) {
-        const maxDur = state.duration || MAX_VIDEO_DURATION_SEC;
-        const clamped = Math.max(0, Math.min(maxDur, timeSec));
-        state.currentTime = clamped;
-        if (els.origVideoEl.style.display !== 'none' && Number.isFinite(els.origVideoEl.duration) && els.origVideoEl.duration > 0) {
-          els.origVideoEl.currentTime = Math.min(clamped, els.origVideoEl.duration);
-        }
-        syncSpokenHighlights(clamped);
-        renderPreviewsAndTimeline();
-        renderTranscriptViewport();
-      }
-
-      function toggleOriginalPlay() {
-        if (!getActiveSource()) return;
-        state.isPlaying = !state.isPlaying;
-        if (els.origVideoEl.style.display !== 'none') {
-          if (state.isPlaying) {
-            els.origVideoEl.play().catch(() => { state.isPlaying = false; });
-          } else {
-            els.origVideoEl.pause();
-          }
-        }
-        renderPreviewsAndTimeline();
-      }
-
-      // Timeline clip assembly
-      function addClipFromRange() {
-        const src = getActiveSource();
-        if (!src) return;
-        const start = Math.max(0, Math.min(state.inPoint, state.outPoint));
-        const end = Math.max(start + 1, Math.max(state.inPoint, state.outPoint));
-        const dur = end - start;
-        const timelineStart = getSequenceDuration();
-        const clip = {
-          id: `clip_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          sourceId: src.id,
-          sourceName: src.name,
-          label: `${src.name.replace(/\.[^/.]+$/, '').slice(0, 14)} [${formatHMS(start)}–${formatHMS(end)}]`,
-          srcIn: start,
-          srcOut: end,
-          timelineStart,
-          duration: dur,
-        };
-        state.clips.push(clip);
-        state.selectedClipId = clip.id;
-        renderPreviewsAndTimeline();
-      }
-
-      function removeSelectedClip() {
-        if (!state.selectedClipId) return;
-        state.clips = state.clips.filter((c) => c.id !== state.selectedClipId);
-        // Re-pack contiguous sequence starts
-        let acc = 0;
-        state.clips.forEach((c) => {
-          c.timelineStart = acc;
-          acc += c.duration;
-        });
-        state.selectedClipId = state.clips[0]?.id || null;
-        state.sequenceTime = Math.min(state.sequenceTime, getSequenceDuration());
-        renderPreviewsAndTimeline();
-      }
-
-      function toggleSequencePlay() {
-        if (!state.clips.length) return;
-        state.isPlayingSequence = !state.isPlayingSequence;
-        renderPreviewsAndTimeline();
-      }
-
-      // Virtualized Transcript Rendering (renders only visible paragraphs + overscan)
-      const ESTIMATED_ROW_HEIGHT = 82;
-      const OVERSCAN = 4;
-
-      function scrollToParagraphIndex(idx) {
-        els.transcriptViewport.scrollTop = Math.max(0, idx * ESTIMATED_ROW_HEIGHT - 12);
-      }
-
-      function renderTranscriptViewport() {
-        const src = getActiveSource();
-        const paragraphs = src ? src.transcript.paragraphs : [];
-
-        if (!paragraphs.length) {
-          els.transcriptEmptyState.style.display = 'flex';
-          els.virtualSpacer.style.display = 'none';
-          return;
-        }
-
-        els.transcriptEmptyState.style.display = 'none';
-        els.virtualSpacer.style.display = 'block';
-
-        const totalHeight = paragraphs.length * ESTIMATED_ROW_HEIGHT;
-        els.virtualSpacer.style.height = `${totalHeight}px`;
-
-        const scrollTop = els.transcriptViewport.scrollTop;
-        const viewportHeight = els.transcriptViewport.clientHeight || 360;
-
-        const startIdx = Math.max(0, Math.floor(scrollTop / ESTIMATED_ROW_HEIGHT) - OVERSCAN);
-        const endIdx = Math.min(
-          paragraphs.length - 1,
-          Math.ceil((scrollTop + viewportHeight) / ESTIMATED_ROW_HEIGHT) + OVERSCAN
-        );
-
-        const activeHitWordId = state.currentMatchIndex >= 0 ? state.searchMatches[state.currentMatchIndex] : null;
-        const frag = document.createDocumentFragment();
-
-        for (let i = startIdx; i <= endIdx; i++) {
-          const p = paragraphs[i];
-          const card = document.createElement('div');
-          card.className = `paragraph-card${p.id === state.activeParagraphId ? ' active-para' : ''}`;
-          card.style.transform = `translateY(${i * ESTIMATED_ROW_HEIGHT}px)`;
-          card.style.position = 'absolute';
-          card.style.left = '0';
-          card.style.right = '0';
-
-          card.addEventListener('click', () => {
-            seekOriginal(p.startTime);
-            state.inPoint = p.startTime;
-            state.outPoint = Math.min(src.duration, p.endTime + 5);
+          span.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            seekOriginal(w.start);
+            state.inPoint = Math.max(0, w.start - 1.5);
+            state.outPoint = Math.min(src.duration, w.end + 6);
             renderPreviewsAndTimeline();
           });
 
-          const chip = document.createElement('span');
-          chip.className = 'ts-chip font-mono';
-          chip.textContent = formatHMS(p.startTime);
+          body.appendChild(span);
+        });
 
-          const body = document.createElement('div');
-          body.className = 'paragraph-body font-ethiopic';
-
-          p.words.forEach((w) => {
-            const span = document.createElement('span');
-            const isHit = state.searchMatches.includes(w.id);
-            const isCurrentHit = w.id === activeHitWordId;
-            const isSpoken = w.id === state.activeSpokenWordId;
-
-            span.className = `word-token${isHit ? ' hit' : ''}${isCurrentHit ? ' current-hit' : ''}${isSpoken ? ' spoken' : ''}`;
-            span.textContent = w.text;
-            span.title = `${formatHMS(w.start, true)} → ${formatHMS(w.end, true)}`;
-
-            span.addEventListener('click', (ev) => {
-              ev.stopPropagation();
-              seekOriginal(w.start);
-              state.inPoint = Math.max(0, w.start - 1.5);
-              state.outPoint = Math.min(src.duration, w.end + 6);
-              renderPreviewsAndTimeline();
-            });
-
-            body.appendChild(span);
-          });
-
-          card.appendChild(chip);
-          card.appendChild(body);
-          frag.appendChild(card);
-        }
-
-        els.virtualItems.innerHTML = '';
-        els.virtualItems.appendChild(frag);
+        card.appendChild(chip);
+        card.appendChild(body);
+        frag.appendChild(card);
       }
 
-      function renderPreviewsAndTimeline() {
-        const src = getActiveSource();
-        const dur = state.duration || 0;
-        const pct = dur > 0 ? Math.min(100, Math.max(0, (state.currentTime / dur) * 100)) : 0;
-        const inPct = dur > 0 ? Math.min(100, Math.max(0, (state.inPoint / dur) * 100)) : 0;
-        const outPct = dur > 0 ? Math.min(100, Math.max(0, (state.outPoint / dur) * 100)) : 0;
+      els.virtualItems.innerHTML = '';
+      els.virtualItems.appendChild(frag);
+    }
 
-        els.origTimeReadout.textContent = `${formatHMS(state.currentTime)} / ${formatHMS(dur)}`;
-        els.origScrubberFill.style.width = `${pct}%`;
-        els.origScrubberDot.style.left = `${pct}%`;
-        els.origScrubberRange.style.left = `${Math.min(inPct, outPct)}%`;
-        els.origScrubberRange.style.width = `${Math.abs(outPct - inPct)}%`;
+    function renderPreviewsAndTimeline() {
+      const src = getActiveSource();
+      const dur = state.duration || 0;
+      const pct = dur > 0 ? Math.min(100, Math.max(0, (state.currentTime / dur) * 100)) : 0;
+      const inPct = dur > 0 ? Math.min(100, Math.max(0, (state.inPoint / dur) * 100)) : 0;
+      const outPct = dur > 0 ? Math.min(100, Math.max(0, (state.outPoint / dur) * 100)) : 0;
 
-        els.origPlayBtn.textContent = state.isPlaying ? '❚❚ Pause' : '▶ Play';
-        els.markInBtn.disabled = !src;
-        els.markOutBtn.disabled = !src;
-        els.addClipBtn.disabled = !src || state.isTranscribing;
-        els.inOutReadout.textContent = `IN: ${formatHMS(state.inPoint)} • OUT: ${formatHMS(state.outPoint)}`;
+      els.origTimeReadout.textContent = `${formatHMS(state.currentTime)} / ${formatHMS(dur)}`;
+      els.origScrubberFill.style.width = `${pct}%`;
+      els.origScrubberDot.style.left = `${pct}%`;
+      els.origScrubberRange.style.left = `${Math.min(inPct, outPct)}%`;
+      els.origScrubberRange.style.width = `${Math.abs(outPct - inPct)}%`;
 
-        els.origSimSourceName.textContent = src ? src.name.toUpperCase() : 'NO FOOTAGE SELECTED';
-        els.origSimTimecode.textContent = formatHMS(state.currentTime, true);
+      els.origPlayBtn.textContent = state.isPlaying ? '❚❚ Pause' : '▶ Play';
+      els.markInBtn.disabled = !src;
+      els.markOutBtn.disabled = !src;
+      els.addClipBtn.disabled = !src || state.isTranscribing;
+      els.inOutReadout.textContent = `IN: ${formatHMS(state.inPoint)} • OUT: ${formatHMS(state.outPoint)}`;
 
-        const spokenWordObj = src?.transcript.words.find((w) => w.id === state.activeSpokenWordId);
-        els.origSimCaption.textContent = spokenWordObj
-          ? `Active Word (${formatHMS(spokenWordObj.start, true)}): "${spokenWordObj.text}"`
-          : src
-          ? 'Scrub anywhere up to 24:00:00 or click a transcript word'
-          : 'Select or add up to 10 videos (up to 24h each)';
+      els.origSimSourceName.textContent = src ? src.name.toUpperCase() : 'NO FOOTAGE SELECTED';
+      els.origSimTimecode.textContent = formatHMS(state.currentTime, true);
 
-        // Sequence & Timeline
-        const totalSeqDur = getSequenceDuration();
-        const seqPct = totalSeqDur > 0 ? Math.min(100, Math.max(0, (state.sequenceTime / totalSeqDur) * 100)) : 0;
+      const spokenWordObj = src?.transcript.words.find((w) => w.id === state.activeSpokenWordId);
+      els.origSimCaption.textContent = spokenWordObj
+        ? `Active Word (${formatHMS(spokenWordObj.start, true)}): "${spokenWordObj.text}"`
+        : src
+        ? 'Scrub anywhere up to 24:00:00 or click a transcript word'
+        : 'Select or add up to 10 videos (up to 24h each)';
 
-        els.editSeqReadout.textContent = `${state.clips.length} ${state.clips.length === 1 ? 'clip' : 'clips'} • ${formatHMS(totalSeqDur)}`;
-        els.timelineDurationChip.textContent = `Total: ${formatHMS(totalSeqDur)}`;
-        els.editSeqTimecode.textContent = formatHMS(state.sequenceTime, true);
-        els.editScrubberFill.style.width = `${seqPct}%`;
-        els.editScrubberDot.style.left = `${seqPct}%`;
-        els.editPlayBtn.disabled = state.clips.length === 0;
-        els.editPlayBtn.textContent = state.isPlayingSequence ? '❚❚ Pause Cut' : '▶ Play Cut';
-        els.exportSequenceBtn.disabled = state.clips.length === 0;
-        els.deleteSelectedClipBtn.disabled = !state.selectedClipId;
+      const totalSeqDur = getSequenceDuration();
+      const seqPct = totalSeqDur > 0 ? Math.min(100, Math.max(0, (state.sequenceTime / totalSeqDur) * 100)) : 0;
 
-        const activeClip =
-          state.clips.find((c) => state.sequenceTime >= c.timelineStart && state.sequenceTime <= c.timelineStart + c.duration) ||
-          state.clips.find((c) => c.id === state.selectedClipId) ||
-          null;
+      els.editSeqReadout.textContent = `${state.clips.length} ${state.clips.length === 1 ? 'clip' : 'clips'} • ${formatHMS(totalSeqDur)}`;
+      els.timelineDurationChip.textContent = `Total: ${formatHMS(totalSeqDur)}`;
+      els.editSeqTimecode.textContent = formatHMS(state.sequenceTime, true);
+      els.editScrubberFill.style.width = `${seqPct}%`;
+      els.editScrubberDot.style.left = `${seqPct}%`;
+      els.editPlayBtn.disabled = state.clips.length === 0;
+      els.editPlayBtn.textContent = state.isPlayingSequence ? '❚❚ Pause Cut' : '▶ Play Cut';
+      els.exportSequenceBtn.disabled = state.clips.length === 0;
+      els.deleteSelectedClipBtn.disabled = !state.selectedClipId;
 
-        if (activeClip) {
-          els.editClipBadge.textContent = state.isPlayingSequence ? 'PLAYING SEQUENCE' : 'SEQUENCE READY';
-          els.editActiveClipLabel.textContent = activeClip.label;
-        } else {
-          els.editClipBadge.textContent = 'SEQUENCE IDLE';
-          els.editActiveClipLabel.textContent = 'Add clips from Original Preview to assemble your cut';
-        }
+      const activeClip =
+        state.clips.find((c) => state.sequenceTime >= c.timelineStart && state.sequenceTime <= c.timelineStart + c.duration) ||
+        state.clips.find((c) => c.id === state.selectedClipId) ||
+        null;
 
-        // Render timeline blocks
-        els.timelineTracks.innerHTML = '';
-        if (!state.clips.length) {
-          els.timelineTracks.appendChild(els.timelineEmptyHint);
-          els.timelineEmptyHint.style.display = 'block';
-        } else {
-          state.clips.forEach((clip) => {
-            const block = document.createElement('div');
-            block.className = `clip-block${clip.id === state.selectedClipId ? ' selected' : ''}`;
-            block.style.width = `${Math.max(135, Math.min(340, clip.duration * 6))}px`;
-            block.innerHTML = `
-              <div style="font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${clip.label}</div>
-              <div class="font-mono" style="font-size: 10px; color: #bfdbfe;">Dur: ${formatHMS(clip.duration)}</div>
-            `;
-            block.addEventListener('click', () => {
-              state.selectedClipId = clip.id;
-              state.sequenceTime = clip.timelineStart;
-              renderPreviewsAndTimeline();
-            });
-            els.timelineTracks.appendChild(block);
-          });
-        }
+      if (activeClip) {
+        els.editClipBadge.textContent = state.isPlayingSequence ? 'PLAYING SEQUENCE' : 'SEQUENCE READY';
+        els.editActiveClipLabel.textContent = activeClip.label;
+      } else {
+        els.editClipBadge.textContent = 'SEQUENCE IDLE';
+        els.editActiveClipLabel.textContent = 'Add clips from Original Preview to assemble your cut';
       }
 
-      function renderAll() {
-        const src = getActiveSource();
-        const atMax = state.sources.length >= state.maxPool;
+      els.timelineTracks.innerHTML = '';
+      if (!state.clips.length) {
+        els.timelineTracks.appendChild(els.timelineEmptyHint);
+        els.timelineEmptyHint.style.display = 'block';
+      } else {
+        state.clips.forEach((clip) => {
+          const block = document.createElement('div');
+          block.className = `clip-block${clip.id === state.selectedClipId ? ' selected' : ''}`;
+          block.style.width = `${Math.max(135, Math.min(340, clip.duration * 6))}px`;
+          block.innerHTML = `
+            <div style="font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${clip.label}</div>
+            <div class="font-mono" style="font-size: 10px; color: #bfdbfe;">Dur: ${formatHMS(clip.duration)}</div>
+          `;
+          block.addEventListener('click', () => {
+            state.selectedClipId = clip.id;
+            state.sequenceTime = clip.timelineStart;
+            renderPreviewsAndTimeline();
+          });
+          els.timelineTracks.appendChild(block);
+        });
+      }
+    }
 
-        els.poolCounterPill.textContent = `Pool: ${state.sources.length} / ${state.maxPool} (Max 24h/video)`;
-        els.poolCounterPill.className = `pool-pill font-mono${atMax ? ' at-max' : ''}`;
+    function renderAll() {
+      const src = getActiveSource();
+      const atMax = state.sources.length >= state.maxPool;
 
-        if (state.isTranscribing) {
-          els.globalStatusPill.className = 'status-pill busy';
-          els.globalStatusPill.textContent = '⟳ n8n Transcribing...';
-        } else if (src?.status === 'error') {
-          els.globalStatusPill.className = 'status-pill error';
-          els.globalStatusPill.textContent = '✕ Webhook Error';
-        } else {
-          els.globalStatusPill.className = 'status-pill';
-          els.globalStatusPill.textContent = '● Ready';
-        }
+      els.poolCounterPill.textContent = `Pool: ${state.sources.length} / ${state.maxPool} (Max 24h/video)`;
+      els.poolCounterPill.className = `pool-pill font-mono${atMax ? ' at-max' : ''}`;
 
-        // Footage dropdown
-        els.footageSelect.innerHTML = '';
-        if (!state.sources.length) {
+      if (state.isTranscribing) {
+        els.globalStatusPill.className = 'status-pill busy';
+        els.globalStatusPill.textContent = '⟳ n8n Transcribing...';
+      } else if (src?.status === 'error') {
+        els.globalStatusPill.className = 'status-pill error';
+        els.globalStatusPill.textContent = '✕ Webhook Error';
+      } else {
+        els.globalStatusPill.className = 'status-pill';
+        els.globalStatusPill.textContent = '● Ready';
+      }
+
+      els.footageSelect.innerHTML = '';
+      if (!state.sources.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = `No footages (0/${state.maxPool})`;
+        els.footageSelect.appendChild(opt);
+      } else {
+        state.sources.forEach((s, idx) => {
           const opt = document.createElement('option');
-          opt.value = '';
-          opt.textContent = `No footages (0/${state.maxPool})`;
+          opt.value = s.id;
+          opt.textContent = `#${idx + 1} ${s.name} (${formatHMS(s.duration)})`;
+          opt.selected = s.id === state.activeSourceId;
           els.footageSelect.appendChild(opt);
-        } else {
-          state.sources.forEach((s, idx) => {
-            const opt = document.createElement('option');
-            opt.value = s.id;
-            opt.textContent = `#${idx + 1} ${s.name} (${formatHMS(s.duration)})`;
-            opt.selected = s.id === state.activeSourceId;
-            els.footageSelect.appendChild(opt);
-          });
-        }
-        els.footageSelect.disabled = state.isTranscribing || !state.sources.length;
-        els.addFootageBtn.disabled = state.isTranscribing || atMax;
-        els.loadDemoPoolBtn.disabled = state.isTranscribing;
+        });
+      }
+      els.footageSelect.disabled = state.isTranscribing || !state.sources.length;
+      els.addFootageBtn.disabled = state.isTranscribing || atMax;
+      els.loadDemoPoolBtn.disabled = state.isTranscribing;
 
-        // Active source card
-        if (src) {
-          els.sourceMetaCard.style.display = 'flex';
-          els.sourceColorDot.style.backgroundColor = src.color;
-          els.sourceNameLabel.textContent = src.name;
-          els.sourceDurLabel.textContent = `Dur: ${formatHMS(src.duration)}`;
-          els.sourceWordsLabel.textContent = `${src.transcript.words.length} words`;
-          els.sourceStatusChip.className = `badge-chip ${
-            src.status === 'completed' ? 'ready' : src.status === 'transcribing' ? 'running' : ''
-          }`;
-          els.sourceStatusChip.textContent =
-            src.status === 'completed'
-              ? 'Indexed'
-              : src.status === 'transcribing'
-              ? 'n8n Running'
-              : src.status === 'error'
-              ? 'Error'
-              : 'Untranscribed';
-        } else {
-          els.sourceMetaCard.style.display = 'none';
-        }
-
-        // Search navigation badge
-        if (state.searchMatches.length > 0) {
-          els.searchNav.style.display = 'flex';
-          els.searchCountBadge.textContent = `${state.currentMatchIndex + 1}/${state.searchMatches.length}`;
-        } else {
-          els.searchNav.style.display = 'none';
-        }
-
-        // Progress & Transcribe button lock
-        if (state.isTranscribing || state.progressPct > 0) {
-          els.progressBox.style.display = 'flex';
-          els.progressLabel.textContent = state.progressLabel;
-          els.progressPct.textContent = `${state.progressPct}%`;
-          els.progressFill.style.width = `${state.progressPct}%`;
-        } else {
-          els.progressBox.style.display = 'none';
-        }
-
-        els.transcribeBtn.disabled = !src || state.isTranscribing;
-        els.transcribeBtn.innerHTML = state.isTranscribing
-          ? '<span>⟳ Transcribing in n8n (Locked)...</span>'
-          : '<span>✦ Transcribe via n8n</span>';
-
-        renderTranscriptViewport();
-        renderPreviewsAndTimeline();
+      if (src) {
+        els.sourceMetaCard.style.display = 'flex';
+        els.sourceColorDot.style.backgroundColor = src.color;
+        els.sourceNameLabel.textContent = src.name;
+        els.sourceDurLabel.textContent = `Dur: ${formatHMS(src.duration)}`;
+        els.sourceWordsLabel.textContent = `${src.transcript.words.length} words`;
+        els.sourceStatusChip.className = `badge-chip ${
+          src.status === 'completed' ? 'ready' : src.status === 'transcribing' ? 'running' : ''
+        }`;
+        els.sourceStatusChip.textContent =
+          src.status === 'completed'
+            ? 'Indexed'
+            : src.status === 'transcribing'
+            ? 'n8n Running'
+            : src.status === 'error'
+            ? 'Error'
+            : 'Untranscribed';
+      } else {
+        els.sourceMetaCard.style.display = 'none';
       }
 
-      // Event Listeners
-      els.dismissNoticeBtn.addEventListener('click', hideNotice);
-      els.loadDemoPoolBtn.addEventListener('click', loadSample24HourPool);
+      if (state.searchMatches.length > 0) {
+        els.searchNav.style.display = 'flex';
+        els.searchCountBadge.textContent = `${state.currentMatchIndex + 1}/${state.searchMatches.length}`;
+      } else {
+        els.searchNav.style.display = 'none';
+      }
 
-      els.footageSelect.addEventListener('change', (e) => {
-        if (e.target.value) selectSource(e.target.value);
-      });
+      if (state.isTranscribing || state.progressPct > 0) {
+        els.progressBox.style.display = 'flex';
+        els.progressLabel.textContent = state.progressLabel;
+        els.progressPct.textContent = `${state.progressPct}%`;
+        els.progressFill.style.width = `${state.progressPct}%`;
+      } else {
+        els.progressBox.style.display = 'none';
+      }
 
-      els.addFootageBtn.addEventListener('click', () => {
-        if (state.sources.length >= state.maxPool) {
-          showNotice(`Maximum ${state.maxPool} videos allowed in the footage pool.`, 'warn');
-          return;
+      els.transcribeBtn.disabled = !src || state.isTranscribing;
+      els.transcribeBtn.innerHTML = state.isTranscribing
+        ? '<span>⟳ Transcribing in n8n (Locked)...</span>'
+        : '<span>✦ Transcribe via n8n</span>';
+
+      renderTranscriptViewport();
+      renderPreviewsAndTimeline();
+    }
+
+    els.dismissNoticeBtn.addEventListener('click', hideNotice);
+    els.loadDemoPoolBtn.addEventListener('click', loadSample24HourPool);
+
+    els.footageSelect.addEventListener('change', (e) => {
+      if (e.target.value) selectSource(e.target.value);
+    });
+
+    els.addFootageBtn.addEventListener('click', () => {
+      if (state.sources.length >= state.maxPool) {
+        showNotice(`Maximum ${state.maxPool} videos allowed in the footage pool.`, 'warn');
+        return;
+      }
+      els.fileInput.click();
+    });
+
+    els.fileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const probe = document.createElement('video');
+      probe.preload = 'metadata';
+      probe.src = url;
+      probe.onloadedmetadata = () => {
+        const detectedSec = Number.isFinite(probe.duration) && probe.duration > 0 ? probe.duration : MAX_VIDEO_DURATION_SEC;
+        if (detectedSec > MAX_VIDEO_DURATION_SEC) {
+          showNotice(`"${file.name}" exceeds 24 hours (${MAX_VIDEO_DURATION_SEC}s). Capped at 24:00:00.`, 'warn');
         }
-        els.fileInput.click();
-      });
+        addSourceToPool({ name: file.name, duration: detectedSec, objectUrl: url });
+      };
+      probe.onerror = () => {
+        addSourceToPool({ name: file.name, duration: MAX_VIDEO_DURATION_SEC, objectUrl: url });
+      };
+    });
 
-      els.fileInput.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        e.target.value = '';
-        if (!file) return;
-        const url = URL.createObjectURL(file);
-        const probe = document.createElement('video');
-        probe.preload = 'metadata';
-        probe.src = url;
-        probe.onloadedmetadata = () => {
-          const detectedSec = Number.isFinite(probe.duration) && probe.duration > 0 ? probe.duration : MAX_VIDEO_DURATION_SEC;
-          if (detectedSec > MAX_VIDEO_DURATION_SEC) {
-            showNotice(`"${file.name}" exceeds 24 hours (${MAX_VIDEO_DURATION_SEC}s). Capped at 24:00:00.`, 'warn');
+    els.removeSourceBtn.addEventListener('click', removeActiveSource);
+
+    els.searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      recomputeSearch();
+      if (state.searchMatches.length > 0) {
+        jumpToMatch(0);
+      } else {
+        renderAll();
+      }
+    });
+
+    els.prevMatchBtn.addEventListener('click', () => jumpToMatch(state.currentMatchIndex - 1));
+    els.nextMatchBtn.addEventListener('click', () => jumpToMatch(state.currentMatchIndex + 1));
+
+    els.transcriptViewport.addEventListener('scroll', renderTranscriptViewport);
+    els.transcribeBtn.addEventListener('click', startTranscription);
+
+    els.origPlayBtn.addEventListener('click', toggleOriginalPlay);
+    els.markInBtn.addEventListener('click', () => {
+      state.inPoint = state.currentTime;
+      if (state.outPoint <= state.inPoint) {
+        state.outPoint = Math.min(state.duration || MAX_VIDEO_DURATION_SEC, state.inPoint + 10);
+      }
+      renderPreviewsAndTimeline();
+    });
+    els.markOutBtn.addEventListener('click', () => {
+      state.outPoint = Math.max(state.inPoint + 1, state.currentTime);
+      renderPreviewsAndTimeline();
+    });
+
+    els.origScrubber.addEventListener('click', (e) => {
+      if (!state.duration) return;
+      const rect = els.origScrubber.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      seekOriginal(ratio * state.duration);
+    });
+
+    els.origVideoEl.addEventListener('timeupdate', () => {
+      if (Number.isFinite(els.origVideoEl.currentTime)) {
+        state.currentTime = els.origVideoEl.currentTime;
+        syncSpokenHighlights(state.currentTime);
+        renderPreviewsAndTimeline();
+        renderTranscriptViewport();
+      }
+    });
+
+    els.origVideoEl.addEventListener('loadedmetadata', () => {
+      const src = getActiveSource();
+      if (src && Number.isFinite(els.origVideoEl.duration) && els.origVideoEl.duration > 0) {
+        src.duration = Math.min(MAX_VIDEO_DURATION_SEC, els.origVideoEl.duration);
+        state.duration = src.duration;
+        renderAll();
+      }
+    });
+
+    els.addClipBtn.addEventListener('click', addClipFromRange);
+    els.deleteSelectedClipBtn.addEventListener('click', removeSelectedClip);
+    els.editPlayBtn.addEventListener('click', toggleSequencePlay);
+
+    els.editScrubber.addEventListener('click', (e) => {
+      const total = getSequenceDuration();
+      if (!total) return;
+      const rect = els.editScrubber.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      state.sequenceTime = ratio * total;
+      renderPreviewsAndTimeline();
+    });
+
+    els.exportSequenceBtn.addEventListener('click', () => {
+      const total = getSequenceDuration();
+      if (!state.clips.length) return;
+      const summary = {
+        exportedAt: new Date().toISOString(),
+        totalDurationSec: total,
+        totalDurationFormatted: formatHMS(total, true),
+        clipCount: state.clips.length,
+        clips: state.clips,
+      };
+      const blob = new Blob([JSON.stringify(summary, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'newscut-sequence-edl.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showNotice(`Exported sequence EDL (${state.clips.length} clips, ${formatHMS(total, true)}) as JSON.`, 'info');
+    });
+
+    function openSettings() {
+      els.n8nWebhookInput.value = state.webhookUrl;
+      els.langSelect.value = state.language;
+      els.maxVideosInput.value = String(state.maxPool);
+      els.settingsModal.classList.add('open');
+    }
+
+    function closeSettings() {
+      els.settingsModal.classList.remove('open');
+    }
+
+    els.openSettingsBtn.addEventListener('click', openSettings);
+    els.closeSettingsBtn.addEventListener('click', closeSettings);
+    els.cancelSettingsBtn.addEventListener('click', closeSettings);
+    els.saveSettingsBtn.addEventListener('click', () => {
+      const entered = els.n8nWebhookInput.value.trim();
+      state.webhookUrl = entered || DEFAULT_WEBHOOK_URL;
+      state.language = els.langSelect.value;
+      const parsedMax = parseInt(els.maxVideosInput.value, 10);
+      state.maxPool = Number.isFinite(parsedMax) ? Math.max(1, Math.min(MAX_FOOTAGE_POOL, parsedMax)) : MAX_FOOTAGE_POOL;
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            webhookUrl: state.webhookUrl,
+            language: state.language,
+            maxPool: state.maxPool,
+          })
+        );
+      } catch (_) {}
+      closeSettings();
+      showNotice(
+        getActiveWebhookUrl()
+          ? `Saved settings. Active n8n webhook: ${getActiveWebhookUrl()}`
+          : 'Saved settings (no n8n webhook URL set — local 24h sample mode active).',
+        'info'
+      );
+      renderAll();
+    });
+
+    let lastFrame = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.25, (now - lastFrame) / 1000);
+      lastFrame = now;
+
+      if (state.isPlaying && getActiveSource()) {
+        if (els.origVideoEl.style.display === 'none') {
+          state.currentTime += dt;
+          if (state.currentTime >= state.duration) {
+            state.currentTime = state.duration;
+            state.isPlaying = false;
           }
-          addSourceToPool({ name: file.name, duration: detectedSec, objectUrl: url });
-        };
-        probe.onerror = () => {
-          // Fallback if browser cannot parse metadata of a large/custom file immediately
-          addSourceToPool({ name: file.name, duration: MAX_VIDEO_DURATION_SEC, objectUrl: url });
-        };
-      });
-
-      els.removeSourceBtn.addEventListener('click', removeActiveSource);
-
-      els.searchInput.addEventListener('input', (e) => {
-        state.searchQuery = e.target.value;
-        recomputeSearch();
-        if (state.searchMatches.length > 0) {
-          jumpToMatch(0);
-        } else {
-          renderAll();
-        }
-      });
-
-      els.prevMatchBtn.addEventListener('click', () => jumpToMatch(state.currentMatchIndex - 1));
-      els.nextMatchBtn.addEventListener('click', () => jumpToMatch(state.currentMatchIndex + 1));
-
-      els.transcriptViewport.addEventListener('scroll', renderTranscriptViewport);
-      els.transcribeBtn.addEventListener('click', startTranscription);
-
-      els.origPlayBtn.addEventListener('click', toggleOriginalPlay);
-      els.markInBtn.addEventListener('click', () => {
-        state.inPoint = state.currentTime;
-        if (state.outPoint <= state.inPoint) {
-          state.outPoint = Math.min(state.duration || MAX_VIDEO_DURATION_SEC, state.inPoint + 10);
-        }
-        renderPreviewsAndTimeline();
-      });
-      els.markOutBtn.addEventListener('click', () => {
-        state.outPoint = Math.max(state.inPoint + 1, state.currentTime);
-        renderPreviewsAndTimeline();
-      });
-
-      els.origScrubber.addEventListener('click', (e) => {
-        if (!state.duration) return;
-        const rect = els.origScrubber.getBoundingClientRect();
-        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        seekOriginal(ratio * state.duration);
-      });
-
-      els.origVideoEl.addEventListener('timeupdate', () => {
-        if (Number.isFinite(els.origVideoEl.currentTime)) {
-          state.currentTime = els.origVideoEl.currentTime;
           syncSpokenHighlights(state.currentTime);
           renderPreviewsAndTimeline();
           renderTranscriptViewport();
         }
-      });
+      }
 
-      els.origVideoEl.addEventListener('loadedmetadata', () => {
-        const src = getActiveSource();
-        if (src && Number.isFinite(els.origVideoEl.duration) && els.origVideoEl.duration > 0) {
-          src.duration = Math.min(MAX_VIDEO_DURATION_SEC, els.origVideoEl.duration);
-          state.duration = src.duration;
-          renderAll();
-        }
-      });
-
-      els.addClipBtn.addEventListener('click', addClipFromRange);
-      els.removeSelectedClipBtn.addEventListener('click', removeSelectedClip);
-      els.editPlayBtn.addEventListener('click', toggleSequencePlay);
-
-      els.editScrubber.addEventListener('click', (e) => {
+      if (state.isPlayingSequence && state.clips.length > 0) {
         const total = getSequenceDuration();
-        if (!total) return;
-        const rect = els.editScrubber.getBoundingClientRect();
-        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        state.sequenceTime = ratio * total;
+        state.sequenceTime += dt;
+        if (state.sequenceTime >= total) {
+          state.sequenceTime = total;
+          state.isPlayingSequence = false;
+        }
         renderPreviewsAndTimeline();
-      });
-
-      els.exportSequenceBtn.addEventListener('click', () => {
-        const total = getSequenceDuration();
-        if (!state.clips.length) return;
-        const summary = {
-          exportedAt: new Date().toISOString(),
-          totalDurationSec: total,
-          totalDurationFormatted: formatHMS(total, true),
-          clipCount: state.clips.length,
-          clips: state.clips,
-        };
-        const blob = new Blob([JSON.stringify(summary, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'newscut-sequence-edl.json';
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showNotice(`Exported sequence EDL (${state.clips.length} clips, ${formatHMS(total, true)}) as JSON.`, 'info');
-      });
-
-      // Settings Modal
-      function openSettings() {
-        els.n8nWebhookInput.value = state.webhookUrl;
-        els.langSelect.value = state.language;
-        els.maxVideosInput.value = String(state.maxPool);
-        els.settingsModal.classList.add('open');
       }
 
-      function closeSettings() {
-        els.settingsModal.classList.remove('open');
-      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
 
-      els.openSettingsBtn.addEventListener('click', openSettings);
-      els.closeSettingsBtn.addEventListener('click', closeSettings);
-      els.cancelSettingsBtn.addEventListener('click', closeSettings);
-      els.saveSettingsBtn.addEventListener('click', () => {
-        state.webhookUrl = els.n8nWebhookInput.value.trim();
-        state.language = els.langSelect.value;
-        const parsedMax = parseInt(els.maxVideosInput.value, 10);
-        state.maxPool = Number.isFinite(parsedMax) ? Math.max(1, Math.min(MAX_FOOTAGE_POOL, parsedMax)) : MAX_FOOTAGE_POOL;
-        try {
-          localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({
-              webhookUrl: state.webhookUrl,
-              language: state.language,
-              maxPool: state.maxPool,
-            })
-          );
-        } catch (_) {}
-        closeSettings();
-        showNotice(
-          state.webhookUrl
-            ? `Saved n8n webhook: ${state.webhookUrl}`
-            : 'Saved settings (no n8n webhook URL set — local 24h sample mode active).',
-          'info'
-        );
-        renderAll();
-      });
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
-      // Playback tick loop for 24h simulated/scrubbed playback and sequence playback
-      let lastFrame = performance.now();
-      function loop(now) {
-        const dt = Math.min(0.25, (now - lastFrame) / 1000);
-        lastFrame = now;
-
-        if (state.isPlaying && getActiveSource()) {
-          if (els.origVideoEl.style.display === 'none') {
-            state.currentTime += dt;
-            if (state.currentTime >= state.duration) {
-              state.currentTime = state.duration;
-              state.isPlaying = false;
-            }
-            syncSpokenHighlights(state.currentTime);
-            renderPreviewsAndTimeline();
-            renderTranscriptViewport();
-          }
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (state.clips.length > 0 && state.isPlayingSequence) {
+          toggleSequencePlay();
+        } else {
+          toggleOriginalPlay();
         }
-
-        if (state.isPlayingSequence && state.clips.length > 0) {
-          const total = getSequenceDuration();
-          state.sequenceTime += dt;
-          if (state.sequenceTime >= total) {
-            state.sequenceTime = total;
-            state.isPlayingSequence = false;
-          }
+      } else if (e.key === 'i' || e.key === 'I') {
+        if (getActiveSource()) {
+          state.inPoint = state.currentTime;
           renderPreviewsAndTimeline();
         }
-
-        requestAnimationFrame(loop);
-      }
-      requestAnimationFrame(loop);
-
-      // Keyboard shortcuts
-      window.addEventListener('keydown', (e) => {
-        const tag = document.activeElement?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-
-        if (e.code === 'Space') {
-          e.preventDefault();
-          if (state.clips.length > 0 && state.isPlayingSequence) {
-            toggleSequencePlay();
-          } else {
-            toggleOriginalPlay();
-          }
-        } else if (e.key === 'i' || e.key === 'I') {
-          if (getActiveSource()) {
-            state.inPoint = state.currentTime;
-            renderPreviewsAndTimeline();
-          }
-        } else if (e.key === 'o' || e.key === 'O') {
-          if (getActiveSource()) {
-            state.outPoint = Math.max(state.inPoint + 1, state.currentTime);
-            renderPreviewsAndTimeline();
-          }
-        } else if (e.code === 'ArrowLeft') {
-          e.preventDefault();
-          seekOriginal(state.currentTime - (e.shiftKey ? 10 : 2));
-        } else if (e.code === 'ArrowRight') {
-          e.preventDefault();
-          seekOriginal(state.currentTime + (e.shiftKey ? 10 : 2));
-        } else if (e.key === 'Escape') {
-          closeSettings();
+      } else if (e.key === 'o' || e.key === 'O') {
+        if (getActiveSource()) {
+          state.outPoint = Math.max(state.inPoint + 1, state.currentTime);
+          renderPreviewsAndTimeline();
         }
-      });
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        seekOriginal(state.currentTime - (e.shiftKey ? 10 : 2));
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        seekOriginal(state.currentTime + (e.shiftKey ? 10 : 2));
+      } else if (e.key === 'Escape') {
+        closeSettings();
+      }
+    });
 
-      renderAll();
-    })();
+    renderAll();
   </script>
 </body>
 </html>
+
