@@ -949,10 +949,10 @@
             </select>
           </div>
 
-          <button id="addFootageBtn" class="btn btn-secondary" style="padding: 6px 9px;" title="Add local MP4 video to pool (Max 10 videos)">
+          <button id="addFootageBtn" class="btn btn-secondary" style="padding: 6px 9px;" title="Add video URL to pool (Max 10 videos)">
             +
           </button>
-          <input id="fileInput" type="file" accept="video/mp4,video/x-m4v,.mp4,.m4v" style="display: none;" />
+          
 
           <div class="search-box-wrap">
             <span class="search-icon">🔍</span>
@@ -1114,6 +1114,60 @@
         </section>
       </div>
     </main>
+  </div>
+
+  <div id="urlModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="urlModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="urlModalTitle" style="font-size: 15px; font-weight: 800; color: #fff;">Add Footage by URL</h2>
+          <p class="field-hint">Paste a video or Pixeldrain link (up to 24h) — no local computer file upload</p>
+        </div>
+        <button id="closeUrlModalBtn" class="btn btn-ghost">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label for="footageUrlInput" class="field-label">Video / Pixeldrain URL</label>
+        <input
+          id="footageUrlInput"
+          type="url"
+          class="field-input font-mono"
+          placeholder="https://pixeldrain.com/u/7CLFunPW or direct .mp4 URL"
+        />
+        <span class="field-hint">
+          Supports Pixeldrain links (like <code>https://pixeldrain.com/u/7CLFunPW</code>) and direct video URLs, sending <code>videoUrl</code> and <code>pixeldrainUrl</code> to n8n.
+        </span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px;">
+        <div class="field-group">
+          <label for="footageNameInput" class="field-label">Label / File Name (Optional)</label>
+          <input
+            id="footageNameInput"
+            type="text"
+            class="field-input"
+            placeholder="Auto-detected from URL if blank"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="footageDurationSecInput" class="field-label">Duration (sec, max 86400)</label>
+          <input
+            id="footageDurationSecInput"
+            type="number"
+            min="1"
+            max="86400"
+            value="3600"
+            class="field-input font-mono"
+          />
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border-subtle);">
+        <button id="cancelUrlModalBtn" class="btn btn-secondary">Cancel</button>
+        <button id="confirmAddUrlBtn" class="btn btn-primary">Add URL to Pool</button>
+      </div>
+    </div>
   </div>
 
   <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -1286,6 +1340,13 @@
       timelineTracks: document.getElementById('timelineTracks'),
       timelineEmptyHint: document.getElementById('timelineEmptyHint'),
 
+      urlModal: document.getElementById('urlModal'),
+      closeUrlModalBtn: document.getElementById('closeUrlModalBtn'),
+      cancelUrlModalBtn: document.getElementById('cancelUrlModalBtn'),
+      confirmAddUrlBtn: document.getElementById('confirmAddUrlBtn'),
+      footageUrlInput: document.getElementById('footageUrlInput'),
+      footageNameInput: document.getElementById('footageNameInput'),
+      footageDurationSecInput: document.getElementById('footageDurationSecInput'),
       settingsModal: document.getElementById('settingsModal'),
       closeSettingsBtn: document.getElementById('closeSettingsBtn'),
       cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
@@ -1360,7 +1421,7 @@
       return state.clips.reduce((maxEnd, c) => Math.max(maxEnd, c.timelineStart + c.duration), 0);
     }
 
-    function addSourceToPool({ name, duration, objectUrl = null, sampleTranscript = null }) {
+    function addSourceToPool({ name, duration, videoUrl = null, pixeldrainUrl = null, objectUrl = null, sampleTranscript = null }) {
       if (state.sources.length >= state.maxPool) {
         showNotice(`Footage pool limit reached (${state.maxPool} videos max). Remove one video before adding another.`, 'warn');
         return null;
@@ -1368,11 +1429,14 @@
       const clampedDuration = Math.min(MAX_VIDEO_DURATION_SEC, Math.max(1, Number(duration) || 3600));
       const id = `vid_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const color = SOURCE_COLORS[state.sources.length % SOURCE_COLORS.length];
+      const resolvedUrl = videoUrl || pixeldrainUrl || null;
       const source = {
         id,
         name,
         duration: clampedDuration,
         color,
+        videoUrl: resolvedUrl,
+        pixeldrainUrl: pixeldrainUrl || (resolvedUrl && resolvedUrl.includes('pixeldrain.com') ? resolvedUrl : null),
         objectUrl,
         status: sampleTranscript ? 'completed' : 'idle',
         transcript: sampleTranscript || { paragraphs: [], words: [] },
@@ -1609,6 +1673,8 @@
             body: JSON.stringify({
               sourceId: src.id,
               fileName: src.name,
+              videoUrl: src.videoUrl || src.pixeldrainUrl || 'https://pixeldrain.com/u/7CLFunPW',
+              pixeldrainUrl: src.pixeldrainUrl || src.videoUrl || 'https://pixeldrain.com/u/7CLFunPW',
               durationSec: src.duration,
               language: state.language,
               poolCount: state.sources.length,
@@ -2025,33 +2091,66 @@
       if (e.target.value) selectSource(e.target.value);
     });
 
-    els.addFootageBtn.addEventListener('click', () => {
+    function inferNameFromUrl(rawUrl) {
+      try {
+        const parsed = new URL(rawUrl);
+        const parts = parsed.pathname.split('/').filter(Boolean);
+        const last = parts[parts.length - 1] || 'remote_stream.mp4';
+        return decodeURIComponent(last).includes('.') ? decodeURIComponent(last) : `${decodeURIComponent(last)}.mp4`;
+      } catch (_) {
+        return 'remote_stream.mp4';
+      }
+    }
+
+    function openUrlModal() {
       if (state.sources.length >= state.maxPool) {
         showNotice(`Maximum ${state.maxPool} videos allowed in the footage pool.`, 'warn');
         return;
       }
-      els.fileInput.click();
-    });
+      els.footageUrlInput.value = 'https://pixeldrain.com/u/7CLFunPW';
+      els.footageNameInput.value = '';
+      els.footageDurationSecInput.value = String(MAX_VIDEO_DURATION_SEC);
+      els.urlModal.classList.add('open');
+      els.footageUrlInput.focus();
+    }
 
-    els.fileInput.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      e.target.value = '';
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      const probe = document.createElement('video');
-      probe.preload = 'metadata';
-      probe.src = url;
-      probe.onloadedmetadata = () => {
-        const detectedSec = Number.isFinite(probe.duration) && probe.duration > 0 ? probe.duration : MAX_VIDEO_DURATION_SEC;
-        if (detectedSec > MAX_VIDEO_DURATION_SEC) {
-          showNotice(`"${file.name}" exceeds 24 hours (${MAX_VIDEO_DURATION_SEC}s). Capped at 24:00:00.`, 'warn');
-        }
-        addSourceToPool({ name: file.name, duration: detectedSec, objectUrl: url });
-      };
-      probe.onerror = () => {
-        addSourceToPool({ name: file.name, duration: MAX_VIDEO_DURATION_SEC, objectUrl: url });
-      };
-    });
+    function closeUrlModal() {
+      els.urlModal.classList.remove('open');
+    }
+
+    function addSourceFromUrl() {
+      const rawUrl = (els.footageUrlInput.value || '').trim();
+      if (!rawUrl) {
+        showNotice('Please enter a valid video or Pixeldrain URL.', 'warn');
+        return;
+      }
+      try {
+        new URL(rawUrl);
+      } catch (_) {
+        showNotice('Invalid URL format. Please include https://...', 'warn');
+        return;
+      }
+
+      const customName = (els.footageNameInput.value || '').trim();
+      const name = customName || inferNameFromUrl(rawUrl);
+      const rawDur = parseFloat(els.footageDurationSecInput.value);
+      const duration = Number.isFinite(rawDur) && rawDur > 0 ? Math.min(MAX_VIDEO_DURATION_SEC, rawDur) : MAX_VIDEO_DURATION_SEC;
+
+      closeUrlModal();
+      addSourceToPool({
+        name,
+        duration,
+        videoUrl: rawUrl,
+        pixeldrainUrl: rawUrl.includes('pixeldrain.com') ? rawUrl : null,
+        objectUrl: null,
+      });
+      showNotice(`Added URL "${name}" to footage pool (${formatHMS(duration)}).`, 'info');
+    }
+
+    els.addFootageBtn.addEventListener('click', openUrlModal);
+    els.closeUrlModalBtn.addEventListener('click', closeUrlModal);
+    els.cancelUrlModalBtn.addEventListener('click', closeUrlModal);
+    els.confirmAddUrlBtn.addEventListener('click', addSourceFromUrl);
 
     els.removeSourceBtn.addEventListener('click', removeActiveSource);
 
@@ -2243,6 +2342,7 @@
         seekOriginal(state.currentTime + (e.shiftKey ? 10 : 2));
       } else if (e.key === 'Escape') {
         closeSettings();
+        closeUrlModal();
       }
     });
 
@@ -2250,4 +2350,3 @@
   </script>
 </body>
 </html>
-
