@@ -1236,8 +1236,98 @@
     </div>
   </div>
 
-  <script type="module">
-    import { N8N_database_WEBHOOK } from './config.js';
+   <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    import {
+      N8N_database_WEBHOOK,
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY,
+    } from './config.js';
+
+    const supabase =
+      SUPABASE_URL && SUPABASE_ANON_KEY
+        ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+    let activeRealtimeChannel = null;
+
+    async function clearRealtimeSubscription() {
+      if (activeRealtimeChannel && supabase) {
+        try {
+          await supabase.removeChannel(activeRealtimeChannel);
+        } catch (_) {}
+      }
+      activeRealtimeChannel = null;
+    }
+
+    function applyTranscriptToSource(src, rawPayload) {
+      const normalized = normalizeN8nTranscript(rawPayload, src.id);
+      src.transcript = normalized;
+      src.status = 'completed';
+      state.progressPct = 100;
+      state.progressLabel = `Completed (${normalized.words.length} words indexed)`;
+      recomputeSearch();
+      renderAll();
+      return normalized;
+    }
+
+    async function findCachedTranscript(src) {
+      if (!supabase) return null;
+
+      // 1. Check by exact source_id first
+      const { data: bySource, error: sourceErr } = await supabase
+        .from('transcripts')
+        .select('source_id, file_name, media_url, language, paragraphs')
+        .eq('source_id', src.id)
+        .maybeSingle();
+
+      if (!sourceErr && bySource && Array.isArray(bySource.paragraphs) && bySource.paragraphs.length > 0) {
+        return bySource;
+      }
+
+      // 2. Fallback check by normalized media_url if another user already transcribed the same link
+      const lookupUrl = (src.videoUrl || src.pixeldrainUrl || '').trim();
+      if (lookupUrl) {
+        const { data: byUrl, error: urlErr } = await supabase
+          .from('transcripts')
+          .select('source_id, file_name, media_url, language, paragraphs')
+          .eq('media_url', lookupUrl)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (!urlErr && byUrl && Array.isArray(byUrl.paragraphs) && byUrl.paragraphs.length > 0) {
+          return byUrl;
+        }
+      }
+
+      return null;
+    }
+
+    function subscribeToTranscriptInsert(src) {
+      if (!supabase) return;
+      clearRealtimeSubscription();
+
+      activeRealtimeChannel = supabase
+        .channel(`transcript-insert-${src.id}`)
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'transcripts',
+            filter: `source_id=eq.${src.id}`,
+          },
+          (payload) => {
+            const row = payload?.new;
+            if (!row || row.source_id !== src.id) return;
+            applyTranscriptToSource(src, row);
+            showNotice(`Live update received from Supabase for "${src.name}".`, 'info');
+            clearRealtimeSubscription();
+          }
+        )
+        .subscribe();
+    }
 
     const MAX_FOOTAGE_POOL = 10;
     const MAX_VIDEO_DURATION_SEC = 86400; // 24 hours
@@ -1451,6 +1541,7 @@
         showNotice('Transcription is currently running in n8n. Wait until it finishes before switching footage.', 'warn');
         return;
       }
+      clearRealtimeSubscription();
       state.activeSourceId = sourceId;
       const src = getActiveSource();
       state.isPlaying = false;
@@ -1649,19 +1740,29 @@
       const targetWebhook = getActiveWebhookUrl();
 
       state.isTranscribing = true;
-      state.progressPct = 15;
-      state.progressLabel = targetWebhook
-        ? 'Dispatching 24h job to n8n webhook...'
-        : 'No webhook configured — building local 24h sample transcript...';
+      state.progressPct = 10;
+      state.progressLabel = 'Checking Supabase transcript cache...';
       src.status = 'transcribing';
       renderAll();
 
       try {
-        let resultTranscript;
+        // 1. Cache-first check in Supabase
+        const cached = await findCachedTranscript(src);
+        if (cached) {
+          const normCached = applyTranscriptToSource(src, cached);
+          showNotice(
+            `Loaded cached transcript from Supabase for "${src.name}" (${normCached.paragraphs.length} segments).`,
+            'info'
+          );
+          return;
+        }
+
+        // 2. Cache miss: subscribe to Realtime for this source_id, then trigger n8n
+        subscribeToTranscriptInsert(src);
 
         if (targetWebhook) {
           state.progressPct = 45;
-          state.progressLabel = 'Waiting for n8n transcription response...';
+          state.progressLabel = 'Cache miss — dispatching job to n8n webhook...';
           renderAll();
 
           const response = await fetch(targetWebhook, {
@@ -1691,23 +1792,25 @@
           renderAll();
 
           const json = await response.json();
-          resultTranscript = normalizeN8nTranscript(json, src.id);
+          const normalized = applyTranscriptToSource(src, json);
+          clearRealtimeSubscription();
+          showNotice(
+            `Transcription saved & ready for "${src.name}" (${normalized.paragraphs.length} segments).`,
+            'info'
+          );
         } else {
           await new Promise((r) => setTimeout(r, 650));
           state.progressPct = 80;
           state.progressLabel = 'Building 24h transcript index...';
           renderAll();
           await new Promise((r) => setTimeout(r, 300));
-          resultTranscript = buildSample24HourTranscript(src.id);
+          const sample = buildSample24HourTranscript(src.id);
+          applyTranscriptToSource(src, sample);
+          clearRealtimeSubscription();
+          showNotice(`Transcription ready for "${src.name}" (${sample.paragraphs.length} segments).`, 'info');
         }
-
-        src.transcript = resultTranscript;
-        src.status = 'completed';
-        state.progressPct = 100;
-        state.progressLabel = `Completed (${resultTranscript.words.length} words indexed)`;
-        recomputeSearch();
-        showNotice(`Transcription ready for "${src.name}" (${resultTranscript.paragraphs.length} segments).`, 'info');
       } catch (err) {
+        clearRealtimeSubscription();
         src.status = 'error';
         state.progressPct = 0;
         state.progressLabel = '';
