@@ -15,7 +15,7 @@ export const CLOUDINARY_CLOUD_NAME = 'dxvzzdaln';
 export const CLOUDINARY_API_KEY = '691637858758474';
 export const CLOUDINARY_API_SECRET = 'jRip-w_yqGliPNbDtx-d01lHnjU'; // Paste your secret here
 export const N8N_CONTENT_URL = 'https://corsproxy.io/?https://terminal-n8n-gateway.onrender.com/webhook/register-journalist';
-
+export const N8N_UPLOAD_WEBHOOK = 'https://unreached-oboe-evade.ngrok-free.dev/webhook-test/pixeldrain-upload';
 
 export const GOOGLE_SCRIPT_URL ='https://script.google.com/macros/s/AKfycbwHRHhrpr3eg8Orkz_x4wPYrVK6t1jP2UsWQ6fvjYGEf5Jk2nx946QIhdawhuc3htJE/exec';
 
