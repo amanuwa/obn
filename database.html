@@ -853,42 +853,48 @@
       state.pendingConfirmSourceId = null;
     }
 
-    function uploadFileToPixeldrain(file, onProgress) {
-      return new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open('PUT', `https://pixeldrain.com/api/file/${encodeURIComponent(file.name)}`, true);
+const SUPABASE_MEDIA_BUCKET = 'broadcast-media'; // create this as a Public bucket in Supabase Storage
 
-        if (xhr.upload && typeof onProgress === 'function') {
-          xhr.upload.onprogress = (e) => {
-            if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
-          };
-        }
+async function uploadFileToPixeldrain(file, onProgress) {
+  if (!supabase) {
+    throw new Error('Supabase client is not initialized in config.js');
+  }
 
-        xhr.onload = () => {
-          if (xhr.status < 200 || xhr.status >= 300) {
-            reject(new Error(`Pixeldrain upload failed (HTTP ${xhr.status})`));
-            return;
-          }
-          try {
-            const data = JSON.parse(xhr.responseText);
-            if (!data?.id) {
-              reject(new Error('Pixeldrain response missing file id'));
-              return;
-            }
-            resolve({
-              id: data.id,
-              pageUrl: `https://pixeldrain.com/u/${data.id}`,
-              streamUrl: `https://pixeldrain.com/api/file/${data.id}`,
-            });
-          } catch (err) {
-            reject(err);
-          }
-        };
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const storagePath = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safeName}`;
 
-        xhr.onerror = () => reject(new Error('Network/CORS error uploading to Pixeldrain'));
-        xhr.send(file);
-      });
-    }
+  if (typeof onProgress === 'function') onProgress(15);
+
+  const { data, error } = await supabase.storage
+    .from(SUPABASE_MEDIA_BUCKET)
+    .upload(storagePath, file, {
+      cacheControl: '3600',
+      upsert: false,
+      contentType: file.type || 'application/octet-stream',
+    });
+
+  if (error) {
+    throw new Error(`Supabase Storage upload failed: ${error.message}`);
+  }
+
+  if (typeof onProgress === 'function') onProgress(100);
+
+  const { data: pub } = supabase.storage
+    .from(SUPABASE_MEDIA_BUCKET)
+    .getPublicUrl(data.path);
+
+  const publicUrl = pub?.publicUrl;
+  if (!publicUrl) {
+    throw new Error('Could not resolve Supabase public URL');
+  }
+
+  return {
+    id: data.path,
+    pageUrl: publicUrl,
+    streamUrl: publicUrl,
+  };
+}
+
 
     function normalizeN8nTranscript(payload, sourceId) {
       const data = Array.isArray(payload) ? payload[0] : payload;
