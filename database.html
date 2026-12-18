@@ -127,6 +127,7 @@
     .paragraph-card:hover { background-color: rgba(24, 36, 71, 0.55); }
     .paragraph-card.active-para { background-color: rgba(37, 99, 235, 0.18); border-color: rgba(59, 130, 246, 0.55); }
     .ts-chip { background-color: var(--bg-surface); color: var(--text-secondary); border: 1px solid var(--border-subtle); border-radius: 5px; padding: 2px 6px; font-size: 10px; flex-shrink: 0; margin-top: 2px; }
+    .paragraph-card:hover .ts-chip { color: #93c5fd; }
     .paragraph-body { flex: 1; font-size: 13.5px; line-height: 1.75; color: #e2e8f0; }
 
     .word-token { display: inline-block; margin-right: 4px; padding: 0 3px; border-radius: 4px; cursor: pointer; }
@@ -184,83 +185,18 @@
     .transport-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
     .transport-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
-    /* Adobe Premiere-style Timeline */
     .timeline-card { height: 225px; flex-shrink: 0; background-color: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
     .timeline-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-    .premiere-timeline {
-      flex: 1;
-      display: flex;
-      background-color: #070c1c;
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      overflow: hidden;
-      min-height: 0;
-    }
+    .premiere-timeline { flex: 1; display: flex; background-color: #070c1c; border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; min-height: 0; }
+    .track-headers { width: 96px; flex-shrink: 0; background-color: #0c142c; border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; }
+    .ruler-corner { height: 26px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; padding: 0 8px; font-size: 10px; color: var(--text-muted); font-weight: 700; }
+    .track-header-row { flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; font-size: 11px; font-weight: 700; color: #cbd5e1; }
 
-    .track-headers {
-      width: 96px;
-      flex-shrink: 0;
-      background-color: #0c142c;
-      border-right: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .ruler-corner {
-      height: 26px;
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      padding: 0 8px;
-      font-size: 10px;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    .track-header-row {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 8px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #cbd5e1;
-    }
-
-    .timeline-scroll-area {
-      flex: 1;
-      position: relative;
-      overflow-x: auto;
-      overflow-y: hidden;
-      cursor: pointer;
-    }
-
-    .timeline-canvas {
-      position: relative;
-      min-width: 100%;
-      height: 100%;
-    }
-
-    .time-ruler {
-      height: 26px;
-      position: relative;
-      border-bottom: 1px solid var(--border-subtle);
-      background-color: #0a1126;
-    }
-
-    .ruler-tick {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      border-left: 1px solid rgba(148, 163, 184, 0.25);
-      padding-left: 4px;
-      font-size: 9.5px;
-      color: var(--text-secondary);
-      line-height: 26px;
-      pointer-events: none;
-    }
+    .timeline-scroll-area { flex: 1; position: relative; overflow-x: auto; overflow-y: hidden; cursor: pointer; }
+    .timeline-canvas { position: relative; min-width: 100%; height: 100%; }
+    .time-ruler { height: 26px; position: relative; border-bottom: 1px solid var(--border-subtle); background-color: #0a1126; }
+    .ruler-tick { position: absolute; top: 0; bottom: 0; border-left: 1px solid rgba(148, 163, 184, 0.25); padding-left: 4px; font-size: 9.5px; color: var(--text-secondary); line-height: 26px; pointer-events: none; }
 
     .timeline-tracks {
       position: relative;
@@ -269,13 +205,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      background-image: repeating-linear-gradient(
-        to right,
-        rgba(148, 163, 184, 0.06) 0px,
-        rgba(148, 163, 184, 0.06) 1px,
-        transparent 1px,
-        transparent 80px
-      );
+      background-image: repeating-linear-gradient(to right, rgba(148, 163, 184, 0.06) 0px, rgba(148, 163, 184, 0.06) 1px, transparent 1px, transparent 80px);
     }
 
     .clip-block {
@@ -302,25 +232,8 @@
       box-shadow: 0 0 0 1px #fbbf24;
     }
 
-    .playhead-line {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background-color: #38bdf8;
-      z-index: 10;
-      pointer-events: none;
-    }
-
-    .playhead-line::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: -5px;
-      border-left: 6px solid transparent;
-      border-right: 6px solid transparent;
-      border-top: 10px solid #38bdf8;
-    }
+    .playhead-line { position: absolute; top: 0; bottom: 0; width: 2px; background-color: #38bdf8; z-index: 10; pointer-events: none; }
+    .playhead-line::before { content: ''; position: absolute; top: 0; left: -5px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 10px solid #38bdf8; }
 
     .modal-backdrop { position: fixed; inset: 0; background-color: rgba(2, 6, 23, 0.72); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
@@ -373,8 +286,8 @@
               <option value="">No footages (0/10)</option>
             </select>
           </div>
-          <button id="addFootageBtn" class="btn btn-secondary" style="padding: 6px 9px;" title="Add Pixeldrain / video URL">+</button>
-          <button id="pickLocalFileBtn" class="btn btn-secondary" style="padding: 6px 9px;" title="Pick local video file for instant preview">📁 Local</button>
+          <button id="addFootageBtn" class="btn btn-secondary" style="padding: 6px 9px;" title="Add existing Pixeldrain / video URL">+</button>
+          <button id="pickLocalFileBtn" class="btn btn-secondary" style="padding: 6px 9px;" title="Pick local video file for instant preview &amp; Pixeldrain upload">📁 Local</button>
           <input id="localFileInput" type="file" accept="video/*" style="display: none;" />
         </div>
 
@@ -408,7 +321,7 @@
         <div id="transcriptViewport" class="transcript-viewport" aria-label="Virtualized Transcript">
           <div id="transcriptEmptyState" class="empty-state">
             <div style="font-size: 24px; opacity: 0.5;">📄</div>
-            <div style="font-size: 12px; font-weight: 600; color: #94a3b8;">Add a URL + Local file, then click Transcribe</div>
+            <div style="font-size: 12px; font-weight: 600; color: #94a3b8;">Click 📁 Local to preview &amp; upload, then Transcribe</div>
             <div class="field-hint">Cached transcripts in Supabase and fresh n8n results both render here.</div>
           </div>
           <div id="virtualSpacer" class="virtual-spacer" style="display: none;">
@@ -446,7 +359,7 @@
               <div id="origSimFrame" class="simulated-frame">
                 <div id="origSimSourceName" class="font-mono" style="font-size: 11px; color: #93c5fd; font-weight: 700;">NO FOOTAGE SELECTED</div>
                 <div id="origSimTimecode" class="font-mono" style="font-size: 22px; font-weight: 800; color: #ffffff;">00:00:00.00</div>
-                <div id="origSimCaption" class="font-ethiopic" style="font-size: 14px; color: #fde68a; max-width: 85%;">Pick a local file for instant video or add a URL</div>
+                <div id="origSimCaption" class="font-ethiopic" style="font-size: 14px; color: #fde68a; max-width: 85%;">Pick a local file for instant video</div>
               </div>
             </div>
 
@@ -869,7 +782,10 @@
     }
 
     function addSourceToPool({ name, duration, videoUrl = null, pixeldrainUrl = null, objectUrl = null, sampleTranscript = null }) {
-      if (state.sources.length >= state.maxPool) return showNotice(`Max ${state.maxPool} videos in pool.`, 'warn');
+      if (state.sources.length >= state.maxPool) {
+        showNotice(`Max ${state.maxPool} videos in pool.`, 'warn');
+        return null;
+      }
       const id = `vid_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const color = SOURCE_COLORS[state.sources.length % SOURCE_COLORS.length];
       const resolvedUrl = videoUrl || pixeldrainUrl || null;
@@ -881,6 +797,10 @@
         videoUrl: resolvedUrl,
         pixeldrainUrl: pixeldrainUrl || (resolvedUrl && resolvedUrl.includes('pixeldrain.com') ? resolvedUrl : null),
         objectUrl,
+        uploadStatus: resolvedUrl ? 'uploaded' : 'idle',
+        uploadProgress: resolvedUrl ? 100 : 0,
+        uploadPromise: null,
+        uploadError: null,
         status: sampleTranscript ? 'completed' : 'idle',
         transcript: sampleTranscript || { paragraphs: [], words: [] },
       };
@@ -915,6 +835,79 @@
       state.sources.splice(idx, 1);
       const nextSrc = state.sources[idx] || state.sources[idx - 1] || null;
       selectSource(nextSrc ? nextSrc.id : null);
+    }
+
+    function uploadFileToPixeldrain(file, onProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('PUT', `https://pixeldrain.com/api/file/${encodeURIComponent(file.name)}`, true);
+
+        if (xhr.upload && typeof onProgress === 'function') {
+          xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
+          };
+        }
+
+        xhr.onload = () => {
+          if (xhr.status < 200 || xhr.status >= 300) {
+            reject(new Error(`Pixeldrain upload failed (HTTP ${xhr.status})`));
+            return;
+          }
+          try {
+            const data = JSON.parse(xhr.responseText);
+            if (!data?.id) {
+              reject(new Error('Pixeldrain response missing file id'));
+              return;
+            }
+            resolve({
+              id: data.id,
+              pageUrl: `https://pixeldrain.com/u/${data.id}`,
+              streamUrl: `https://pixeldrain.com/api/file/${data.id}`,
+            });
+          } catch (err) {
+            reject(err);
+          }
+        };
+
+        xhr.onerror = () => reject(new Error('Network/CORS error uploading to Pixeldrain'));
+        xhr.send(file);
+      });
+    }
+
+    function uploadSourceToPixeldrainInBackground(source, file) {
+      source.uploadStatus = 'uploading';
+      source.uploadProgress = 0;
+      source.uploadError = null;
+      source.uploadPromise = (async () => {
+        try {
+          const uploaded = await uploadFileToPixeldrain(file, (pct) => {
+            source.uploadProgress = pct;
+            if (state.activeSourceId === source.id && !state.isTranscribing) {
+              state.progressPct = pct;
+              state.progressLabel = `Uploading to Pixeldrain (${pct}%)...`;
+              renderAll();
+            }
+          });
+          source.pixeldrainUrl = uploaded.pageUrl;
+          source.videoUrl = uploaded.pageUrl;
+          source.uploadStatus = 'uploaded';
+          source.uploadProgress = 100;
+          if (state.activeSourceId === source.id && !state.isTranscribing) {
+            showNotice(`Uploaded "${file.name}" to Pixeldrain (${uploaded.pageUrl}). Click Transcribe.`, 'info');
+            renderAll();
+          }
+          return uploaded;
+        } catch (err) {
+          source.uploadStatus = 'failed';
+          source.uploadError = err?.message || 'Pixeldrain upload failed';
+          if (state.activeSourceId === source.id && !state.isTranscribing) {
+            showNotice(`Background Pixeldrain upload failed: ${source.uploadError}`, 'warn');
+            renderAll();
+          }
+          return null;
+        }
+      })();
+      return source.uploadPromise;
     }
 
     function normalizeN8nTranscript(payload, sourceId) {
@@ -1032,11 +1025,26 @@
 
       state.isTranscribing = true;
       state.progressPct = 10;
-      state.progressLabel = 'Checking Supabase cache by source_url...';
+      state.progressLabel = 'Preparing Pixeldrain URL...';
       src.status = 'transcribing';
       renderAll();
 
       try {
+        if (src.uploadStatus === 'uploading' && src.uploadPromise) {
+          state.progressLabel = 'Waiting for Pixeldrain upload to finish...';
+          renderAll();
+          await src.uploadPromise;
+        }
+
+        const resolvedUrl = (src.pixeldrainUrl || src.videoUrl || '').trim();
+        if (!resolvedUrl) {
+          throw new Error('No Pixeldrain URL available yet. Re-select the file or add a URL.');
+        }
+
+        state.progressPct = 25;
+        state.progressLabel = 'Checking Supabase transcripts cache...';
+        renderAll();
+
         const cached = await findCachedTranscript(src);
         if (cached) {
           await clearRealtimeSubscription();
@@ -1046,11 +1054,10 @@
         }
 
         subscribeToTranscriptInsert(src);
-        const resolvedUrl = (src.videoUrl || src.pixeldrainUrl || '').trim();
         if (!targetWebhook) throw new Error('No n8n webhook URL configured.');
 
-        state.progressPct = 45;
-        state.progressLabel = 'Cache miss — sending job to n8n...';
+        state.progressPct = 55;
+        state.progressLabel = 'Cache miss — firing n8n webhook...';
         renderAll();
 
         const response = await fetch(targetWebhook, {
@@ -1061,7 +1068,7 @@
             sourceUrl: resolvedUrl,
             fileName: src.name,
             videoUrl: resolvedUrl,
-            pixeldrainUrl: resolvedUrl.includes('pixeldrain.com') ? resolvedUrl : null,
+            pixeldrainUrl: resolvedUrl,
             durationSec: src.duration,
             language: state.language,
             poolCount: state.sources.length,
@@ -1071,7 +1078,7 @@
 
         if (!response.ok) throw new Error(`n8n webhook returned HTTP ${response.status}`);
         state.progressPct = 85;
-        state.progressLabel = 'Parsing transcript...';
+        state.progressLabel = 'Rendering transcript...';
         renderAll();
 
         const json = await response.json();
@@ -1351,7 +1358,7 @@
         ? `"${displayWord.text}" @ ${formatHMS(displayWord.start, true)}`
         : src
         ? 'Type a word to locate its timestamp & set IN/OUT'
-        : 'Pick a local file for instant video or add a URL';
+        : 'Pick a local file for instant video';
 
       els.origSimSourceName.textContent = src ? src.name.toUpperCase() : 'NO FOOTAGE SELECTED';
       els.origSimTimecode.textContent = formatHMS(state.currentTime, true);
@@ -1433,7 +1440,7 @@
 
       els.footageSelect.disabled = state.isTranscribing || !state.sources.length;
       els.addFootageBtn.disabled = state.isTranscribing || atMax;
-      els.pickLocalFileBtn.disabled = state.isTranscribing || !src;
+      els.pickLocalFileBtn.disabled = state.isTranscribing || atMax;
       els.loadDemoPoolBtn.disabled = state.isTranscribing;
 
       if (src) {
@@ -1475,20 +1482,23 @@
     els.footageSelect.addEventListener('change', (e) => { if (e.target.value) selectSource(e.target.value); });
 
     els.pickLocalFileBtn.addEventListener('click', () => {
-      if (!getActiveSource()) return showNotice('Add a footage URL first so source_url stays linked.', 'warn');
+      if (state.isTranscribing) return;
       els.localFileInput.click();
     });
 
     els.localFileInput.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
-      const src = getActiveSource();
-      if (!file || !src) return;
-      if (src.objectUrl) try { URL.revokeObjectURL(src.objectUrl); } catch (_) {}
-      src.objectUrl = URL.createObjectURL(file);
-      bindSourceToOriginalVideo(src);
-      state.clips.forEach((c) => { if (c.sourceId === src.id) c.videoUrl = src.objectUrl; });
-      showNotice(`Loaded local file "${file.name}" for instant preview (Pixeldrain URL kept for Supabase/n8n).`, 'info');
-      renderAll();
+      if (!file) return;
+      const objectUrl = URL.createObjectURL(file);
+      const src = addSourceToPool({
+        name: file.name,
+        duration: MAX_VIDEO_DURATION_SEC,
+        objectUrl,
+      });
+      if (src) {
+        uploadSourceToPixeldrainInBackground(src, file);
+        showNotice(`Previewing "${file.name}" locally while uploading to Pixeldrain...`, 'info');
+      }
       e.target.value = '';
     });
 
@@ -1519,7 +1529,7 @@
       const duration = Number.isFinite(rawDur) && rawDur > 0 ? Math.min(MAX_VIDEO_DURATION_SEC, rawDur) : MAX_VIDEO_DURATION_SEC;
       closeUrlModal();
       addSourceToPool({ name, duration, videoUrl: rawUrl, pixeldrainUrl: rawUrl.includes('pixeldrain.com') ? rawUrl : null });
-      showNotice(`Added "${name}". Click 📁 Local to attach your PC video for instant preview.`, 'info');
+      showNotice(`Added "${name}". Click Transcribe to check Supabase cache or fire n8n.`, 'info');
     }
 
     els.addFootageBtn.addEventListener('click', openUrlModal);
