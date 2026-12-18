@@ -1862,46 +1862,46 @@ async function findCachedTranscript(src) {
       return Array.from(candidates);
     }
 
-    async function findCachedTranscript(src) {
-      if (!supabase) {
-        console.warn('[NewsCut] Supabase client is missing in config.js.');
-        return null;
-      }
+    // async function findCachedTranscript(src) {
+    //   if (!supabase) {
+    //     console.warn('[NewsCut] Supabase client is missing in config.js.');
+    //     return null;
+    //   }
 
-      const candidates = buildSourceUrlCandidates(src);
+    //   const candidates = buildSourceUrlCandidates(src);
 
-      if (candidates.length > 0) {
-        const { data: rows, error: urlErr } = await supabase
-          .from('transcripts')
-          .select('source_id, source_url, file_name, language, paragraphs, status, created_at')
-          .in('source_url', candidates)
-          .order('created_at', { ascending: false })
-          .limit(1);
+    //   if (candidates.length > 0) {
+    //     const { data: rows, error: urlErr } = await supabase
+    //       .from('transcripts')
+    //       .select('source_id, source_url, file_name, language, paragraphs, status, created_at')
+    //       .in('source_url', candidates)
+    //       .order('created_at', { ascending: false })
+    //       .limit(1);
 
-        if (urlErr) {
-          console.error('[NewsCut] Supabase source_url lookup error:', urlErr);
-        } else {
-          const hit = rows?.[0];
-          if (hit && Array.isArray(hit.paragraphs) && hit.paragraphs.length > 0) {
-            return hit;
-          }
-        }
-      }
+    //     if (urlErr) {
+    //       console.error('[NewsCut] Supabase source_url lookup error:', urlErr);
+    //     } else {
+    //       const hit = rows?.[0];
+    //       if (hit && Array.isArray(hit.paragraphs) && hit.paragraphs.length > 0) {
+    //         return hit;
+    //       }
+    //     }
+    //   }
 
-      const { data: bySource, error: srcErr } = await supabase
-        .from('transcripts')
-        .select('source_id, source_url, file_name, language, paragraphs, status, created_at')
-        .eq('source_id', src.id)
-        .maybeSingle();
+    //   const { data: bySource, error: srcErr } = await supabase
+    //     .from('transcripts')
+    //     .select('source_id, source_url, file_name, language, paragraphs, status, created_at')
+    //     .eq('source_id', src.id)
+    //     .maybeSingle();
 
-      if (srcErr) {
-        console.error('[NewsCut] Supabase source_id lookup error:', srcErr);
-      } else if (bySource && Array.isArray(bySource.paragraphs) && bySource.paragraphs.length > 0) {
-        return bySource;
-      }
+    //   if (srcErr) {
+    //     console.error('[NewsCut] Supabase source_id lookup error:', srcErr);
+    //   } else if (bySource && Array.isArray(bySource.paragraphs) && bySource.paragraphs.length > 0) {
+    //     return bySource;
+    //   }
 
-      return null;
-    }
+    //   return null;
+    // }
 
     async function startTranscription() {
       const src = getActiveSource();
