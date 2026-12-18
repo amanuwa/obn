@@ -38,9 +38,9 @@
     }
 
     .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
-    .font-ethiopic { font-family: 'Noto Sans+Ethiopic', 'Noto Sans Ethiopic', 'Inter', sans-serif; }
+    .font-ethiopic { font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif; }
 
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar { width: 6px; height: 8px; }
     ::-webkit-scrollbar-track { background: rgba(11, 19, 41, 0.5); }
     ::-webkit-scrollbar-thumb { background: #273663; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #364a85; }
@@ -90,15 +90,16 @@
     .notice-banner.error { background-color: rgba(239, 68, 68, 0.16); color: #fecaca; }
 
     .workspace { flex: 1; display: flex; gap: 10px; padding: 10px; overflow: hidden; min-height: 0; }
-    .left-panel { width: 360px; flex-shrink: 0; background-color: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    .left-panel { width: 365px; flex-shrink: 0; background-color: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 
-    .top-controls-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .footage-select-wrap { position: relative; flex: 1.15; min-width: 0; }
+    .top-controls-row { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .footage-select-wrap { position: relative; flex: 1; min-width: 0; }
     .footage-select { width: 100%; background-color: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-primary); border-radius: 8px; padding: 6px 8px; font-size: 11px; font-weight: 600; outline: none; cursor: pointer; }
     .footage-select:focus { border-color: var(--accent-blue-hover); }
 
+    .search-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .search-box-wrap { position: relative; flex: 1; min-width: 0; }
-    .search-input { width: 100%; background-color: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-primary); border-radius: 8px; padding: 6px 56px 6px 26px; font-size: 12px; outline: none; }
+    .search-input { width: 100%; background-color: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-primary); border-radius: 8px; padding: 6px 64px 6px 26px; font-size: 12px; outline: none; }
     .search-input:focus { border-color: var(--accent-amber); }
     .search-icon { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; font-size: 12px; }
     .search-nav { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 2px; font-size: 10px; }
@@ -126,10 +127,9 @@
     .paragraph-card:hover { background-color: rgba(24, 36, 71, 0.55); }
     .paragraph-card.active-para { background-color: rgba(37, 99, 235, 0.18); border-color: rgba(59, 130, 246, 0.55); }
     .ts-chip { background-color: var(--bg-surface); color: var(--text-secondary); border: 1px solid var(--border-subtle); border-radius: 5px; padding: 2px 6px; font-size: 10px; flex-shrink: 0; margin-top: 2px; }
-    .paragraph-card:hover .ts-chip { color: #93c5fd; }
     .paragraph-body { flex: 1; font-size: 13.5px; line-height: 1.75; color: #e2e8f0; }
 
-    .word-token { display: inline-block; margin-right: 4px; padding: 0 3px; border-radius: 4px; cursor: pointer; transition: background-color 0.1s ease, color 0.1s ease; }
+    .word-token { display: inline-block; margin-right: 4px; padding: 0 3px; border-radius: 4px; cursor: pointer; }
     .word-token:hover { color: #60a5fa; background-color: rgba(37, 99, 235, 0.14); }
     .word-token.spoken { background-color: #2563eb; color: #ffffff; font-weight: 700; }
     .word-token.hit { background-color: #fbbf24; color: #1e1b08; font-weight: 700; }
@@ -160,10 +160,10 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 3px 8px;
+      padding: 4px 9px;
       border-radius: 6px;
-      background-color: rgba(4, 7, 17, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      background-color: rgba(4, 7, 17, 0.86);
+      border: 1px solid rgba(251, 191, 36, 0.45);
       color: #fde68a;
       font-size: 11px;
       pointer-events: none;
@@ -184,12 +184,143 @@
     .transport-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
     .transport-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
-    .timeline-card { height: 190px; flex-shrink: 0; background-color: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    /* Adobe Premiere-style Timeline */
+    .timeline-card { height: 225px; flex-shrink: 0; background-color: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
     .timeline-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .timeline-tracks { flex: 1; background-color: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px; overflow-x: auto; display: flex; align-items: center; gap: 8px; position: relative; }
 
-    .clip-block { height: 58px; min-width: 130px; padding: 6px 10px; border-radius: 8px; background-color: rgba(37, 99, 235, 0.22); border: 1px solid rgba(96, 165, 250, 0.55); display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; flex-shrink: 0; }
-    .clip-block.selected { background-color: rgba(37, 99, 235, 0.38); border-color: #93c5fd; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35); }
+    .premiere-timeline {
+      flex: 1;
+      display: flex;
+      background-color: #070c1c;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .track-headers {
+      width: 96px;
+      flex-shrink: 0;
+      background-color: #0c142c;
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ruler-corner {
+      height: 26px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .track-header-row {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .timeline-scroll-area {
+      flex: 1;
+      position: relative;
+      overflow-x: auto;
+      overflow-y: hidden;
+      cursor: pointer;
+    }
+
+    .timeline-canvas {
+      position: relative;
+      min-width: 100%;
+      height: 100%;
+    }
+
+    .time-ruler {
+      height: 26px;
+      position: relative;
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: #0a1126;
+    }
+
+    .ruler-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-left: 1px solid rgba(148, 163, 184, 0.25);
+      padding-left: 4px;
+      font-size: 9.5px;
+      color: var(--text-secondary);
+      line-height: 26px;
+      pointer-events: none;
+    }
+
+    .timeline-tracks {
+      position: relative;
+      height: calc(100% - 26px);
+      padding: 10px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background-image: repeating-linear-gradient(
+        to right,
+        rgba(148, 163, 184, 0.06) 0px,
+        rgba(148, 163, 184, 0.06) 1px,
+        transparent 1px,
+        transparent 80px
+      );
+    }
+
+    .clip-block {
+      height: 76px;
+      min-width: 150px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, rgba(37, 99, 235, 0.42), rgba(29, 78, 216, 0.28));
+      border: 1px solid #60a5fa;
+      border-top: 3px solid #93c5fd;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .clip-block.selected {
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.6), rgba(37, 99, 235, 0.4));
+      border-color: #fde68a;
+      border-top-color: #fbbf24;
+      box-shadow: 0 0 0 1px #fbbf24;
+    }
+
+    .playhead-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background-color: #38bdf8;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .playhead-line::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -5px;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 10px solid #38bdf8;
+    }
 
     .modal-backdrop { position: fixed; inset: 0; background-color: rgba(2, 6, 23, 0.72); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
@@ -198,7 +329,6 @@
     .field-group { display: flex; flex-direction: column; gap: 5px; }
     .field-label { font-size: 11px; font-weight: 700; color: #cbd5e1; }
     .field-input, .field-select { width: 100%; background-color: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-primary); border-radius: 8px; padding: 8px 10px; font-size: 12px; outline: none; }
-    .field-input:focus, .field-select:focus { border-color: var(--accent-blue-hover); }
     .field-hint { font-size: 10.5px; color: var(--text-secondary); line-height: 1.45; }
 
     @media (max-width: 980px) {
@@ -243,10 +373,15 @@
               <option value="">No footages (0/10)</option>
             </select>
           </div>
-          <button id="addFootageBtn" class="btn btn-secondary" style="padding: 6px 9px;" title="Add video URL to pool">+</button>
+          <button id="addFootageBtn" class="btn btn-secondary" style="padding: 6px 9px;" title="Add Pixeldrain / video URL">+</button>
+          <button id="pickLocalFileBtn" class="btn btn-secondary" style="padding: 6px 9px;" title="Pick local video file for instant preview">📁 Local</button>
+          <input id="localFileInput" type="file" accept="video/*" style="display: none;" />
+        </div>
+
+        <div class="search-row">
           <div class="search-box-wrap">
             <span class="search-icon">🔍</span>
-            <input id="searchInput" type="text" class="search-input font-ethiopic" placeholder="Search Amharic / EN..." autocomplete="off" />
+            <input id="searchInput" type="text" class="search-input font-ethiopic" placeholder="Type word to locate time..." autocomplete="off" />
             <div id="searchNav" class="search-nav font-mono" style="display: none;">
               <span id="searchCountBadge" class="search-count">0/0</span>
               <button id="prevMatchBtn" class="nav-arrow-btn" title="Previous match">▲</button>
@@ -273,8 +408,8 @@
         <div id="transcriptViewport" class="transcript-viewport" aria-label="Virtualized Transcript">
           <div id="transcriptEmptyState" class="empty-state">
             <div style="font-size: 24px; opacity: 0.5;">📄</div>
-            <div style="font-size: 12px; font-weight: 600; color: #94a3b8;">Add a video (1–10 max, up to 24h) &amp; click Transcribe</div>
-            <div class="field-hint">Or click <strong>+ Sample 24h Pool</strong> in the header to test a full 86,400s broadcast timeline.</div>
+            <div style="font-size: 12px; font-weight: 600; color: #94a3b8;">Add a URL + Local file, then click Transcribe</div>
+            <div class="field-hint">Cached transcripts in Supabase and fresh n8n results both render here.</div>
           </div>
           <div id="virtualSpacer" class="virtual-spacer" style="display: none;">
             <div id="virtualItems" class="virtual-items"></div>
@@ -284,7 +419,7 @@
         <div class="left-footer">
           <div id="progressBox" class="progress-box" style="display: none;">
             <div class="progress-top">
-              <span id="progressLabel">Sending job to n8n webhook...</span>
+              <span id="progressLabel">Checking cache...</span>
               <span id="progressPct" class="font-mono">0%</span>
             </div>
             <div class="progress-track">
@@ -311,11 +446,11 @@
               <div id="origSimFrame" class="simulated-frame">
                 <div id="origSimSourceName" class="font-mono" style="font-size: 11px; color: #93c5fd; font-weight: 700;">NO FOOTAGE SELECTED</div>
                 <div id="origSimTimecode" class="font-mono" style="font-size: 22px; font-weight: 800; color: #ffffff;">00:00:00.00</div>
-                <div id="origSimCaption" class="font-ethiopic" style="font-size: 14px; color: #fde68a; max-width: 85%;">Select or add up to 10 videos (up to 24h each)</div>
+                <div id="origSimCaption" class="font-ethiopic" style="font-size: 14px; color: #fde68a; max-width: 85%;">Pick a local file for instant video or add a URL</div>
               </div>
             </div>
 
-            <div id="origScrubber" class="scrubber-bar" title="Click or drag to scrub">
+            <div id="origScrubber" class="scrubber-bar" title="Click to scrub">
               <div id="origScrubberRange" class="scrubber-range" style="left: 0%; width: 0%;"></div>
               <div id="origScrubberFill" class="scrubber-fill" style="width: 0%;"></div>
               <div id="origScrubberDot" class="scrubber-dot" style="left: 0%;"></div>
@@ -365,14 +500,31 @@
         <section class="timeline-card">
           <div class="timeline-head">
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="preview-title">Timeline Sequence</span>
+              <span class="preview-title">Sequence Timeline</span>
               <span id="timelineDurationChip" class="font-mono badge-chip">Total: 00:00:00</span>
             </div>
             <button id="deleteSelectedClipBtn" class="btn btn-secondary" style="padding: 4px 9px; font-size: 11px;" disabled>🗑 Remove Clip</button>
           </div>
-          <div id="timelineTracks" class="timeline-tracks">
-            <div id="timelineEmptyHint" class="field-hint" style="width: 100%; text-align: center;">
-              No clips on timeline yet. Set IN / OUT on Original Preview and click <strong>+ Add to timeline</strong>.
+
+          <div class="premiere-timeline">
+            <div class="track-headers">
+              <div class="ruler-corner font-mono">TIME</div>
+              <div class="track-header-row font-mono">
+                <span>V1</span>
+                <span style="font-size: 9.5px; color: var(--text-muted);">VIDEO</span>
+              </div>
+            </div>
+
+            <div id="timelineScrollArea" class="timeline-scroll-area">
+              <div id="timelineCanvas" class="timeline-canvas">
+                <div id="timeRuler" class="time-ruler font-mono"></div>
+                <div id="timelinePlayhead" class="playhead-line" style="left: 0px;"></div>
+                <div id="timelineTracks" class="timeline-tracks">
+                  <div id="timelineEmptyHint" class="field-hint" style="width: 100%; text-align: center;">
+                    Search a word, set IN / OUT on Original Preview, and click <strong>+ Add to timeline</strong>.
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -385,13 +537,13 @@
       <div class="modal-header">
         <div>
           <h2 id="urlModalTitle" style="font-size: 15px; font-weight: 800; color: #fff;">Add Footage by URL</h2>
-          <p class="field-hint">Paste a video or Pixeldrain link (up to 24h) — no local computer file upload</p>
+          <p class="field-hint">Pixeldrain / remote URL is used as <code>source_url</code> for Supabase cache &amp; n8n</p>
         </div>
         <button id="closeUrlModalBtn" class="btn btn-ghost">✕</button>
       </div>
       <div class="field-group">
         <label for="footageUrlInput" class="field-label">Video / Pixeldrain URL</label>
-        <input id="footageUrlInput" type="url" class="field-input font-mono" placeholder="https://pixeldrain.com/u/7CLFunPW or direct .mp4 URL" />
+        <input id="footageUrlInput" type="url" class="field-input font-mono" placeholder="https://pixeldrain.com/u/7CLFunPW" />
       </div>
       <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px;">
         <div class="field-group">
@@ -400,7 +552,7 @@
         </div>
         <div class="field-group">
           <label for="footageDurationSecInput" class="field-label">Duration (sec, max 86400)</label>
-          <input id="footageDurationSecInput" type="number" min="1" max="86400" value="3600" class="field-input font-mono" />
+          <input id="footageDurationSecInput" type="number" min="1" max="86400" value="86400" class="field-input font-mono" />
         </div>
       </div>
       <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border-subtle);">
@@ -415,13 +567,13 @@
       <div class="modal-header">
         <div>
           <h2 id="settingsTitle" style="font-size: 15px; font-weight: 800; color: #fff;">NewsCut n8n Transcription Settings</h2>
-          <p class="field-hint">Webhook endpoint override, language, and 24-hour footage pool rules (1–10 videos max)</p>
+          <p class="field-hint">Webhook endpoint override, language, and pool limit</p>
         </div>
         <button id="closeSettingsBtn" class="btn btn-ghost">✕</button>
       </div>
       <div class="field-group">
-        <label for="n8nWebhookInput" class="field-label">n8n Transcription Webhook URL Override (Optional)</label>
-        <input id="n8nWebhookInput" type="url" class="field-input font-mono" placeholder="Uses N8N_database_WEBHOOK from ./config.js if left blank" />
+        <label for="n8nWebhookInput" class="field-label">n8n Transcription Webhook URL Override</label>
+        <input id="n8nWebhookInput" type="url" class="field-input font-mono" placeholder="Uses N8N_database_WEBHOOK from ./config.js if blank" />
       </div>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
         <div class="field-group">
@@ -449,11 +601,7 @@
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
     import { N8N_database_WEBHOOK, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
-    const supabase =
-      SUPABASE_URL && SUPABASE_ANON_KEY
-        ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-        : null;
-
+    const supabase = SUPABASE_URL && SUPABASE_ANON_KEY ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
     let activeRealtimeChannel = null;
 
     async function clearRealtimeSubscription() {
@@ -485,103 +633,9 @@
       return toStreamableVideoUrl(src.videoUrl || src.pixeldrainUrl || '');
     }
 
-    function applyTranscriptToSource(src, rawPayload) {
-      const normalized = normalizeN8nTranscript(rawPayload, src.id);
-      src.transcript = normalized;
-      src.status = 'completed';
-      state.progressPct = 100;
-      state.progressLabel = `Completed (${normalized.words.length} words indexed)`;
-      recomputeSearch();
-      renderAll();
-      return normalized;
-    }
-
-    function buildSourceUrlCandidates(src) {
-      const rawValues = [src?.videoUrl, src?.pixeldrainUrl]
-        .map((v) => String(v || '').trim())
-        .filter(Boolean);
-
-      const candidates = new Set();
-      for (const raw of rawValues) {
-        candidates.add(raw);
-        candidates.add(raw.replace(/\/+$/, ''));
-        try {
-          const u = new URL(raw);
-          u.hash = '';
-          u.pathname = u.pathname.replace(/\/+$/, '');
-          candidates.add(u.toString());
-
-          const alt = new URL(u.toString());
-          alt.protocol = u.protocol === 'https:' ? 'http:' : 'https:';
-          candidates.add(alt.toString());
-
-          const pdMatch = u.pathname.match(/\/(?:u|d|api\/file)\/([A-Za-z0-9]+)/i);
-          if (u.hostname.includes('pixeldrain.com') && pdMatch) {
-            const id = pdMatch[1];
-            candidates.add(`https://pixeldrain.com/u/${id}`);
-            candidates.add(`https://pixeldrain.com/api/file/${id}`);
-            candidates.add(`https://pixeldrain.com/api/file/${id}?download`);
-          }
-        } catch (_) {}
-      }
-      return Array.from(candidates);
-    }
-
-    async function findCachedTranscript(src) {
-      if (!supabase) return null;
-
-      const candidates = buildSourceUrlCandidates(src);
-      if (candidates.length > 0) {
-        const { data: rows, error: urlErr } = await supabase
-          .from('transcripts')
-          .select('source_id, source_url, file_name, language, paragraphs, status, created_at')
-          .in('source_url', candidates)
-          .order('created_at', { ascending: false })
-          .limit(1);
-
-        if (!urlErr) {
-          const hit = rows?.[0];
-          if (hit && Array.isArray(hit.paragraphs) && hit.paragraphs.length > 0) {
-            return hit;
-          }
-        }
-      }
-
-      const { data: bySource, error: sourceErr } = await supabase
-        .from('transcripts')
-        .select('source_id, source_url, file_name, language, paragraphs, status, created_at')
-        .eq('source_id', src.id)
-        .maybeSingle();
-
-      if (!sourceErr && bySource && Array.isArray(bySource.paragraphs) && bySource.paragraphs.length > 0) {
-        return bySource;
-      }
-
-      return null;
-    }
-
-    function subscribeToTranscriptInsert(src) {
-      if (!supabase) return;
-      clearRealtimeSubscription();
-
-      activeRealtimeChannel = supabase
-        .channel(`transcript-insert-${src.id}`)
-        .on(
-          'postgres_changes',
-          { event: 'INSERT', schema: 'public', table: 'transcripts', filter: `source_id=eq.${src.id}` },
-          (payload) => {
-            const row = payload?.new;
-            if (!row || row.source_id !== src.id) return;
-            applyTranscriptToSource(src, row);
-            showNotice(`Live update received from Supabase for "${src.name}".`, 'info');
-            clearRealtimeSubscription();
-          }
-        )
-        .subscribe();
-    }
-
     const MAX_FOOTAGE_POOL = 10;
     const MAX_VIDEO_DURATION_SEC = 86400;
+    const PIXELS_PER_SEC = 18;
     const SOURCE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#06b6d4', '#f97316', '#84cc16', '#e11d48', '#14b8a6'];
     const STORAGE_KEY = 'newscut_n8n_prototype_v1';
     const DEFAULT_WEBHOOK_URL = typeof N8N_database_WEBHOOK === 'string' ? N8N_database_WEBHOOK.trim() : '';
@@ -625,6 +679,8 @@
 
       footageSelect: document.getElementById('footageSelect'),
       addFootageBtn: document.getElementById('addFootageBtn'),
+      pickLocalFileBtn: document.getElementById('pickLocalFileBtn'),
+      localFileInput: document.getElementById('localFileInput'),
       searchInput: document.getElementById('searchInput'),
       searchNav: document.getElementById('searchNav'),
       searchCountBadge: document.getElementById('searchCountBadge'),
@@ -681,6 +737,10 @@
 
       timelineDurationChip: document.getElementById('timelineDurationChip'),
       deleteSelectedClipBtn: document.getElementById('deleteSelectedClipBtn'),
+      timelineScrollArea: document.getElementById('timelineScrollArea'),
+      timelineCanvas: document.getElementById('timelineCanvas'),
+      timeRuler: document.getElementById('timeRuler'),
+      timelinePlayhead: document.getElementById('timelinePlayhead'),
       timelineTracks: document.getElementById('timelineTracks'),
       timelineEmptyHint: document.getElementById('timelineEmptyHint'),
 
@@ -708,19 +768,9 @@
       if (typeof saved.maxPool === 'number') state.maxPool = Math.max(1, Math.min(MAX_FOOTAGE_POOL, saved.maxPool));
     } catch (_) {}
 
-    function getActiveWebhookUrl() {
-      return (state.webhookUrl && state.webhookUrl.trim()) || DEFAULT_WEBHOOK_URL;
-    }
-
-    function showNotice(message, type = 'info') {
-      els.noticeBanner.className = `notice-banner ${type}`;
-      els.noticeText.textContent = message;
-      els.noticeBanner.style.display = 'flex';
-    }
-
-    function hideNotice() {
-      els.noticeBanner.style.display = 'none';
-    }
+    function getActiveWebhookUrl() { return (state.webhookUrl && state.webhookUrl.trim()) || DEFAULT_WEBHOOK_URL; }
+    function showNotice(msg, type = 'info') { els.noticeBanner.className = `notice-banner ${type}`; els.noticeText.textContent = msg; els.noticeBanner.style.display = 'flex'; }
+    function hideNotice() { els.noticeBanner.style.display = 'none'; }
 
     function formatHMS(sec, withMs = false) {
       const safe = Math.max(0, Number.isFinite(sec) ? sec : 0);
@@ -730,8 +780,7 @@
       const s = totalSec % 60;
       const base = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
       if (!withMs) return base;
-      const cs = Math.floor((safe - totalSec) * 100);
-      return `${base}.${String(cs).padStart(2, '0')}`;
+      return `${base}.${String(Math.floor((safe - totalSec) * 100)).padStart(2, '0')}`;
     }
 
     const CLEAN_GEEZ_MAP = {
@@ -740,27 +789,16 @@
       'ዐ': 'አ', 'ዑ': 'ኡ', 'ዒ': 'ኢ', 'ዓ': 'አ', 'ኧ': 'አ', 'ዕ': 'እ', 'ዖ': 'ኦ',
       'ፀ': 'ጸ', 'ፁ': 'ጹ', 'ፂ': 'ጺ', 'ፃ': 'ጻ', 'ፄ': 'ጼ', 'ፅ': 'ጽ', 'ፆ': 'ጾ',
     };
+    function normalizeSearchText(str) { return String(str || '').split('').map((ch) => CLEAN_GEEZ_MAP[ch] || ch).join('').toLowerCase(); }
 
-    function normalizeSearchText(str) {
-      return String(str || '').split('').map((ch) => CLEAN_GEEZ_MAP[ch] || ch).join('').toLowerCase();
-    }
-
-    function getActiveSource() {
-      return state.sources.find((s) => s.id === state.activeSourceId) || null;
-    }
-
-    function getSequenceDuration() {
-      if (!state.clips.length) return 0;
-      return state.clips.reduce((maxEnd, c) => Math.max(maxEnd, c.timelineStart + c.duration), 0);
-    }
+    function getActiveSource() { return state.sources.find((s) => s.id === state.activeSourceId) || null; }
+    function getSequenceDuration() { return state.clips.reduce((maxEnd, c) => Math.max(maxEnd, c.timelineStart + c.duration), 0); }
 
     function getClipAtSequenceTime(seqSec) {
       for (const clip of state.clips) {
         const start = clip.timelineStart;
         const end = start + clip.duration;
-        if (seqSec >= start && seqSec <= end) {
-          return { clip, offset: Math.max(0, seqSec - start) };
-        }
+        if (seqSec >= start && seqSec <= end) return { clip, offset: Math.max(0, seqSec - start) };
       }
       const last = state.clips[state.clips.length - 1];
       return last ? { clip: last, offset: last.duration } : null;
@@ -818,37 +856,27 @@
         els.editVideoEl.load();
       }
 
-      const applySeekAndPlay = () => {
+      const applySeek = () => {
         if (Math.abs((els.editVideoEl.currentTime || 0) - targetTime) > 0.25) {
           try { els.editVideoEl.currentTime = targetTime; } catch (_) {}
         }
-        if (autoPlay && els.editVideoEl.paused) {
-          els.editVideoEl.play().catch(() => {});
-        } else if (!autoPlay && !els.editVideoEl.paused) {
-          els.editVideoEl.pause();
-        }
+        if (autoPlay && els.editVideoEl.paused) els.editVideoEl.play().catch(() => {});
+        else if (!autoPlay && !els.editVideoEl.paused) els.editVideoEl.pause();
       };
 
-      if (els.editVideoEl.readyState >= 1) {
-        applySeekAndPlay();
-      } else {
-        els.editVideoEl.addEventListener('loadedmetadata', applySeekAndPlay, { once: true });
-      }
+      if (els.editVideoEl.readyState >= 1) applySeek();
+      else els.editVideoEl.addEventListener('loadedmetadata', applySeek, { once: true });
     }
 
     function addSourceToPool({ name, duration, videoUrl = null, pixeldrainUrl = null, objectUrl = null, sampleTranscript = null }) {
-      if (state.sources.length >= state.maxPool) {
-        showNotice(`Footage pool limit reached (${state.maxPool} videos max). Remove one video before adding another.`, 'warn');
-        return null;
-      }
-      const clampedDuration = Math.min(MAX_VIDEO_DURATION_SEC, Math.max(1, Number(duration) || 3600));
+      if (state.sources.length >= state.maxPool) return showNotice(`Max ${state.maxPool} videos in pool.`, 'warn');
       const id = `vid_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const color = SOURCE_COLORS[state.sources.length % SOURCE_COLORS.length];
       const resolvedUrl = videoUrl || pixeldrainUrl || null;
       const source = {
         id,
         name,
-        duration: clampedDuration,
+        duration: Math.min(MAX_VIDEO_DURATION_SEC, Math.max(1, Number(duration) || 3600)),
         color,
         videoUrl: resolvedUrl,
         pixeldrainUrl: pixeldrainUrl || (resolvedUrl && resolvedUrl.includes('pixeldrain.com') ? resolvedUrl : null),
@@ -862,10 +890,7 @@
     }
 
     function selectSource(sourceId) {
-      if (state.isTranscribing) {
-        showNotice('Transcription is currently running in n8n. Wait until it finishes before switching footage.', 'warn');
-        return;
-      }
+      if (state.isTranscribing) return;
       clearRealtimeSubscription();
       state.activeSourceId = sourceId;
       const src = getActiveSource();
@@ -876,76 +901,20 @@
       state.outPoint = src ? Math.min(src.duration, 15) : 10;
       state.activeSpokenWordId = null;
       state.activeParagraphId = null;
-
       bindSourceToOriginalVideo(src);
       recomputeSearch();
       renderAll();
     }
 
     function removeActiveSource() {
-      if (state.isTranscribing) {
-        showNotice('Cannot remove footage while n8n transcription is in progress.', 'warn');
-        return;
-      }
+      if (state.isTranscribing) return;
       const idx = state.sources.findIndex((s) => s.id === state.activeSourceId);
       if (idx === -1) return;
       const removed = state.sources[idx];
-      if (removed.objectUrl) {
-        try { URL.revokeObjectURL(removed.objectUrl); } catch (_) {}
-      }
+      if (removed.objectUrl) try { URL.revokeObjectURL(removed.objectUrl); } catch (_) {}
       state.sources.splice(idx, 1);
       const nextSrc = state.sources[idx] || state.sources[idx - 1] || null;
       selectSource(nextSrc ? nextSrc.id : null);
-    }
-
-    function buildSample24HourTranscript(sourceId) {
-      const templates = [
-        { sec: 15, am: 'እንደምን አደራችሁ ክቡራትና ክቡራን የ24 ሰዓት የዜና ሽፋናችን ተጀምሯል', en: 'Good morning viewers our 24 hour broadcast news coverage has started' },
-        { sec: 1840, am: 'የአዲስ አበባ የትራንስፖርት እና የኮሪደር ልማት ሪፖርት ከጠዋት ቆይታ', en: 'Addis Ababa transport and corridor development report from morning segment' },
-        { sec: 14400, am: 'የኢኮኖሚ እና የንግድ ገበያ ዝርዝር ዘገባ በአራተኛው ሰዓት ስርጭት', en: 'Economic and trade market detailed report in fourth hour broadcast' },
-        { sec: 43200, am: 'የእኩለ ቀን ዋና ዋና ዜናዎች እና የክልል መረጃዎች ጥንቅር', en: 'Midday top news headlines and regional updates compilation' },
-        { sec: 64800, am: 'የስፖርት እና የባህል መሰናዶ ከምሽት የቀጥታ ስርጭት', en: 'Sports and culture segment from evening live broadcast' },
-        { sec: 85800, am: 'የ24 ሰዓት የዜና ማጠቃለያ እና የነገ ፕሮግራም ቅድመ እይታ', en: 'Twenty four hour news wrap up and tomorrow schedule preview' },
-      ];
-      const paragraphs = [];
-      const allWords = [];
-      templates.forEach((tpl, pIdx) => {
-        const text = state.language === 'en-US' ? tpl.en : tpl.am;
-        const tokens = text.split(/\s+/).filter(Boolean);
-        const pId = `p_${sourceId}_${pIdx}`;
-        const pStart = tpl.sec;
-        const pWords = [];
-        let cursor = pStart;
-        tokens.forEach((tok, wIdx) => {
-          const wId = `w_${sourceId}_${pIdx}_${wIdx}`;
-          const dur = 0.55;
-          const wordObj = { id: wId, text: tok, start: Number(cursor.toFixed(2)), end: Number((cursor + dur).toFixed(2)) };
-          pWords.push(wordObj);
-          allWords.push(wordObj);
-          cursor += dur + 0.12;
-        });
-        paragraphs.push({ id: pId, startTime: pStart, endTime: Number(cursor.toFixed(2)), rawText: text, words: pWords });
-      });
-      return { paragraphs, words: allWords };
-    }
-
-    function loadSample24HourPool() {
-      if (state.isTranscribing) return;
-      state.sources.forEach((s) => { if (s.objectUrl) try { URL.revokeObjectURL(s.objectUrl); } catch (_) {} });
-      state.sources = [];
-      state.clips = [];
-      state.selectedClipId = null;
-      state.sequenceTime = 0;
-      const sampleCount = Math.min(3, state.maxPool);
-      for (let i = 1; i <= sampleCount; i++) {
-        addSourceToPool({
-          name: `Broadcast_24H_Feed_0${i}.mp4`,
-          duration: MAX_VIDEO_DURATION_SEC,
-          sampleTranscript: buildSample24HourTranscript(`sample_24h_${i}`),
-        });
-      }
-      selectSource(state.sources[0].id);
-      showNotice(`Loaded ${sampleCount} sample 24-hour (86,400s) feeds into the pool.`, 'info');
     }
 
     function normalizeN8nTranscript(payload, sourceId) {
@@ -959,8 +928,8 @@
         const startTime = Number(seg.startTime ?? seg.start ?? 0) || 0;
         const endTime = Number(seg.endTime ?? seg.end ?? startTime + 5) || startTime + 5;
         const rawText = String(seg.rawText ?? seg.text ?? '').trim();
-
         let segWords = [];
+
         if (Array.isArray(seg.words) && seg.words.length > 0) {
           segWords = seg.words.map((w, wIdx) => ({
             id: w.id || `w_${sourceId}_${pIdx}_${wIdx}`,
@@ -970,8 +939,7 @@
           }));
         } else if (rawText) {
           const parts = rawText.split(/\s+/).filter(Boolean);
-          const span = Math.max(0.5, endTime - startTime);
-          const step = span / Math.max(1, parts.length);
+          const step = Math.max(0.5, endTime - startTime) / Math.max(1, parts.length);
           segWords = parts.map((txt, wIdx) => ({
             id: `w_${sourceId}_${pIdx}_${wIdx}`,
             text: txt,
@@ -985,6 +953,76 @@
       });
 
       return { paragraphs, words };
+    }
+
+    function applyTranscriptToSource(src, rawPayload) {
+      const normalized = normalizeN8nTranscript(rawPayload, src.id);
+      src.transcript = normalized;
+      src.status = 'completed';
+      state.progressPct = 100;
+      state.progressLabel = `Completed (${normalized.words.length} words indexed)`;
+      recomputeSearch();
+      renderAll();
+      return normalized;
+    }
+
+    function buildSourceUrlCandidates(src) {
+      const rawValues = [src?.videoUrl, src?.pixeldrainUrl].map((v) => String(v || '').trim()).filter(Boolean);
+      const candidates = new Set();
+      for (const raw of rawValues) {
+        candidates.add(raw);
+        candidates.add(raw.replace(/\/+$/, ''));
+        try {
+          const u = new URL(raw);
+          u.hash = '';
+          u.pathname = u.pathname.replace(/\/+$/, '');
+          candidates.add(u.toString());
+          const pdMatch = u.pathname.match(/\/(?:u|d|api\/file)\/([A-Za-z0-9]+)/i);
+          if (u.hostname.includes('pixeldrain.com') && pdMatch) {
+            const id = pdMatch[1];
+            candidates.add(`https://pixeldrain.com/u/${id}`);
+            candidates.add(`https://pixeldrain.com/api/file/${id}`);
+            candidates.add(`https://pixeldrain.com/api/file/${id}?download`);
+          }
+        } catch (_) {}
+      }
+      return Array.from(candidates);
+    }
+
+    async function findCachedTranscript(src) {
+      if (!supabase) return null;
+      const candidates = buildSourceUrlCandidates(src);
+      if (candidates.length > 0) {
+        const { data: rows, error: urlErr } = await supabase
+          .from('transcripts')
+          .select('source_id, source_url, file_name, language, paragraphs, status, created_at')
+          .in('source_url', candidates)
+          .order('created_at', { ascending: false })
+          .limit(1);
+        if (!urlErr && rows?.[0]?.paragraphs?.length) return rows[0];
+      }
+      const { data: bySource, error: srcErr } = await supabase
+        .from('transcripts')
+        .select('source_id, source_url, file_name, language, paragraphs, status, created_at')
+        .eq('source_id', src.id)
+        .maybeSingle();
+      if (!srcErr && bySource?.paragraphs?.length) return bySource;
+      return null;
+    }
+
+    function subscribeToTranscriptInsert(src) {
+      if (!supabase) return;
+      clearRealtimeSubscription();
+      activeRealtimeChannel = supabase
+        .channel(`transcript-insert-${src.id}`)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'transcripts', filter: `source_id=eq.${src.id}` }, (payload) => {
+          const row = payload?.new;
+          if (!row || row.source_id !== src.id) return;
+          applyTranscriptToSource(src, row);
+          showNotice(`Live update received from Supabase for "${src.name}".`, 'info');
+          clearRealtimeSubscription();
+        })
+        .subscribe();
     }
 
     async function startTranscription() {
@@ -1008,51 +1046,44 @@
         }
 
         subscribeToTranscriptInsert(src);
-        const resolvedUrl = (src.videoUrl || src.pixeldrainUrl || 'https://pixeldrain.com/u/7CLFunPW').trim();
+        const resolvedUrl = (src.videoUrl || src.pixeldrainUrl || '').trim();
+        if (!targetWebhook) throw new Error('No n8n webhook URL configured.');
 
-        if (targetWebhook) {
-          state.progressPct = 45;
-          state.progressLabel = 'Cache miss — sending job to n8n...';
-          renderAll();
+        state.progressPct = 45;
+        state.progressLabel = 'Cache miss — sending job to n8n...';
+        renderAll();
 
-          const response = await fetch(targetWebhook, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              sourceId: src.id,
-              sourceUrl: resolvedUrl,
-              fileName: src.name,
-              videoUrl: resolvedUrl,
-              pixeldrainUrl: resolvedUrl.includes('pixeldrain.com') ? resolvedUrl : null,
-              durationSec: src.duration,
-              language: state.language,
-              poolCount: state.sources.length,
-              maxPool: state.maxPool,
-            }),
-          });
+        const response = await fetch(targetWebhook, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sourceId: src.id,
+            sourceUrl: resolvedUrl,
+            fileName: src.name,
+            videoUrl: resolvedUrl,
+            pixeldrainUrl: resolvedUrl.includes('pixeldrain.com') ? resolvedUrl : null,
+            durationSec: src.duration,
+            language: state.language,
+            poolCount: state.sources.length,
+            maxPool: state.maxPool,
+          }),
+        });
 
-          if (!response.ok) throw new Error(`n8n webhook returned HTTP ${response.status}`);
-          state.progressPct = 85;
-          state.progressLabel = 'Parsing transcript...';
-          renderAll();
+        if (!response.ok) throw new Error(`n8n webhook returned HTTP ${response.status}`);
+        state.progressPct = 85;
+        state.progressLabel = 'Parsing transcript...';
+        renderAll();
 
-          const json = await response.json();
-          const normalized = applyTranscriptToSource(src, json);
-          await clearRealtimeSubscription();
-          showNotice(`Transcription ready for "${src.name}" (${normalized.paragraphs.length} segments).`, 'info');
-        } else {
-          await new Promise((r) => setTimeout(r, 500));
-          const sample = buildSample24HourTranscript(src.id);
-          applyTranscriptToSource(src, sample);
-          await clearRealtimeSubscription();
-          showNotice(`Sample transcript ready for "${src.name}".`, 'info');
-        }
+        const json = await response.json();
+        const normalized = applyTranscriptToSource(src, json);
+        await clearRealtimeSubscription();
+        showNotice(`Transcription ready for "${src.name}" (${normalized.paragraphs.length} segments).`, 'info');
       } catch (err) {
         await clearRealtimeSubscription();
         src.status = 'error';
         state.progressPct = 0;
         state.progressLabel = '';
-        showNotice(`Transcription failed: ${err && err.message ? err.message : 'Network or webhook error'}.`, 'error');
+        showNotice(`Transcription failed: ${err?.message || 'Network or webhook error'}.`, 'error');
       } finally {
         state.isTranscribing = false;
         renderAll();
@@ -1062,11 +1093,7 @@
     function recomputeSearch() {
       const src = getActiveSource();
       const q = state.searchQuery.trim();
-      if (!src || !q) {
-        state.searchMatches = [];
-        state.currentMatchIndex = -1;
-        return;
-      }
+      if (!src || !q) { state.searchMatches = []; state.currentMatchIndex = -1; return; }
       const normQ = normalizeSearchText(q);
       const matches = src.transcript.words.filter((w) => normalizeSearchText(w.text).includes(normQ)).map((w) => w.id);
       state.searchMatches = matches;
@@ -1085,10 +1112,10 @@
         const foundWord = p.words.find((w) => w.id === wordId);
         if (foundWord) {
           seekOriginal(foundWord.start);
-          state.inPoint = Math.max(0, foundWord.start - 2);
-          state.outPoint = Math.min(src.duration, foundWord.end + 8);
+          state.inPoint = Math.max(0, foundWord.start - 1.5);
+          state.outPoint = Math.min(src.duration || foundWord.end + 8, foundWord.end + 8);
           scrollToParagraphIndex(pIdx);
-          showNotice(`Matched "${foundWord.text}" at ${formatHMS(foundWord.start, true)}`, 'info');
+          showNotice(`Word "${foundWord.text}" located at ${formatHMS(foundWord.start, true)} — adjust IN/OUT & add to timeline.`, 'info');
           break;
         }
       }
@@ -1097,11 +1124,7 @@
 
     function syncSpokenHighlights(timeSec) {
       const src = getActiveSource();
-      if (!src || !src.transcript.words.length) {
-        state.activeSpokenWordId = null;
-        state.activeParagraphId = null;
-        return;
-      }
+      if (!src || !src.transcript.words.length) { state.activeSpokenWordId = null; state.activeParagraphId = null; return; }
       const activeWord = src.transcript.words.find((w) => timeSec >= w.start && timeSec <= w.end);
       const activePara = src.transcript.paragraphs.find((p) => timeSec >= p.startTime && timeSec <= p.endTime);
       state.activeSpokenWordId = activeWord ? activeWord.id : null;
@@ -1112,29 +1135,22 @@
       const maxDur = state.duration || MAX_VIDEO_DURATION_SEC;
       const clamped = Math.max(0, Math.min(maxDur, timeSec));
       state.currentTime = clamped;
-
       if (state.origVideoAvailable && Number.isFinite(els.origVideoEl.duration) && els.origVideoEl.duration > 0) {
         try { els.origVideoEl.currentTime = Math.min(clamped, els.origVideoEl.duration); } catch (_) {}
       }
-
       syncSpokenHighlights(clamped);
       renderPreviewsAndTimeline();
       renderTranscriptViewport();
     }
 
     function toggleOriginalPlay() {
-      const src = getActiveSource();
-      if (!src) return;
+      if (!getActiveSource()) return;
       state.isPlayingSequence = false;
       els.editVideoEl.pause();
       state.isPlaying = !state.isPlaying;
-
       if (state.origVideoAvailable) {
-        if (state.isPlaying) {
-          els.origVideoEl.play().catch(() => { state.isPlaying = false; renderPreviewsAndTimeline(); });
-        } else {
-          els.origVideoEl.pause();
-        }
+        if (state.isPlaying) els.origVideoEl.play().catch(() => { state.isPlaying = false; renderPreviewsAndTimeline(); });
+        else els.origVideoEl.pause();
       }
       renderPreviewsAndTimeline();
     }
@@ -1151,8 +1167,10 @@
         id: `clip_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         sourceId: src.id,
         sourceName: src.name,
+        color: src.color,
         videoUrl: getSourcePlaybackUrl(src),
-        label: `${src.name.replace(/\.[^/.]+$/, '').slice(0, 14)} [${formatHMS(start)}–${formatHMS(end)}]`,
+        label: src.name.replace(/\.[^/.]+$/, '').slice(0, 18),
+        rangeLabel: `${formatHMS(start)} → ${formatHMS(end)}`,
         srcIn: start,
         srcOut: end,
         timelineStart,
@@ -1181,19 +1199,14 @@
       state.isPlaying = false;
       els.origVideoEl.pause();
       state.isPlayingSequence = !state.isPlayingSequence;
-      if (state.isPlayingSequence && state.sequenceTime >= getSequenceDuration()) {
-        state.sequenceTime = 0;
-      }
+      if (state.isPlayingSequence && state.sequenceTime >= getSequenceDuration()) state.sequenceTime = 0;
       syncEditVideoToSequenceTime(state.sequenceTime, state.isPlayingSequence);
       renderPreviewsAndTimeline();
     }
 
     const ESTIMATED_ROW_HEIGHT = 82;
     const OVERSCAN = 4;
-
-    function scrollToParagraphIndex(idx) {
-      els.transcriptViewport.scrollTop = Math.max(0, idx * ESTIMATED_ROW_HEIGHT - 12);
-    }
+    function scrollToParagraphIndex(idx) { els.transcriptViewport.scrollTop = Math.max(0, idx * ESTIMATED_ROW_HEIGHT - 12); }
 
     function renderTranscriptViewport() {
       const src = getActiveSource();
@@ -1226,7 +1239,7 @@
         card.addEventListener('click', () => {
           seekOriginal(p.startTime);
           state.inPoint = p.startTime;
-          state.outPoint = Math.min(src.duration, p.endTime + 5);
+          state.outPoint = Math.min(src.duration || p.endTime + 5, p.endTime + 5);
           renderPreviewsAndTimeline();
         });
 
@@ -1249,7 +1262,7 @@
             ev.stopPropagation();
             seekOriginal(w.start);
             state.inPoint = Math.max(0, w.start - 1.5);
-            state.outPoint = Math.min(src.duration, w.end + 6);
+            state.outPoint = Math.min(src.duration || w.end + 6, w.end + 6);
             renderPreviewsAndTimeline();
           });
           body.appendChild(span);
@@ -1262,6 +1275,52 @@
 
       els.virtualItems.innerHTML = '';
       els.virtualItems.appendChild(frag);
+    }
+
+    function renderPremiereTimeline(totalSeqDur) {
+      const canvasWidth = Math.max(els.timelineScrollArea.clientWidth || 600, Math.ceil(totalSeqDur * PIXELS_PER_SEC) + 120);
+      els.timelineCanvas.style.width = `${canvasWidth}px`;
+
+      els.timeRuler.innerHTML = '';
+      const stepSec = totalSeqDur > 600 ? 60 : totalSeqDur > 120 ? 30 : 10;
+      const maxRulerSec = Math.max(stepSec * 6, Math.ceil(totalSeqDur / stepSec) * stepSec + stepSec);
+      for (let t = 0; t <= maxRulerSec; t += stepSec) {
+        const tick = document.createElement('div');
+        tick.className = 'ruler-tick';
+        tick.style.left = `${t * PIXELS_PER_SEC}px`;
+        tick.textContent = formatHMS(t);
+        els.timeRuler.appendChild(tick);
+      }
+
+      els.timelinePlayhead.style.left = `${state.sequenceTime * PIXELS_PER_SEC}px`;
+
+      els.timelineTracks.innerHTML = '';
+      if (!state.clips.length) {
+        els.timelineTracks.appendChild(els.timelineEmptyHint);
+        els.timelineEmptyHint.style.display = 'block';
+        return;
+      }
+
+      state.clips.forEach((clip) => {
+        const block = document.createElement('div');
+        block.className = `clip-block${clip.id === state.selectedClipId ? ' selected' : ''}`;
+        block.style.width = `${Math.max(150, clip.duration * PIXELS_PER_SEC)}px`;
+        block.innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;">
+            <span style="font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${clip.label}</span>
+            <span class="font-mono" style="font-size:9.5px;color:#fde68a;">${formatHMS(clip.duration)}</span>
+          </div>
+          <div class="font-mono" style="font-size:9.5px;color:#dbeafe;">${clip.rangeLabel}</div>
+        `;
+        block.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          state.selectedClipId = clip.id;
+          state.sequenceTime = clip.timelineStart;
+          syncEditVideoToSequenceTime(state.sequenceTime, state.isPlayingSequence);
+          renderPreviewsAndTimeline();
+        });
+        els.timelineTracks.appendChild(block);
+      });
     }
 
     function renderPreviewsAndTimeline() {
@@ -1283,12 +1342,16 @@
       els.addClipBtn.disabled = !src || state.isTranscribing;
       els.inOutReadout.textContent = `IN: ${formatHMS(state.inPoint)} • OUT: ${formatHMS(state.outPoint)}`;
 
+      const activeHitWordId = state.currentMatchIndex >= 0 ? state.searchMatches[state.currentMatchIndex] : null;
+      const hitWordObj = src?.transcript.words.find((w) => w.id === activeHitWordId);
       const spokenWordObj = src?.transcript.words.find((w) => w.id === state.activeSpokenWordId);
-      const captionText = spokenWordObj
-        ? `Word "${spokenWordObj.text}" @ ${formatHMS(spokenWordObj.start, true)}`
+      const displayWord = spokenWordObj || hitWordObj;
+
+      const captionText = displayWord
+        ? `"${displayWord.text}" @ ${formatHMS(displayWord.start, true)}`
         : src
-        ? 'Scrub anywhere or click/search a transcript word'
-        : 'Select or add up to 10 videos (up to 24h each)';
+        ? 'Type a word to locate its timestamp & set IN/OUT'
+        : 'Pick a local file for instant video or add a URL';
 
       els.origSimSourceName.textContent = src ? src.name.toUpperCase() : 'NO FOOTAGE SELECTED';
       els.origSimTimecode.textContent = formatHMS(state.currentTime, true);
@@ -1319,10 +1382,10 @@
 
       if (activeClip) {
         els.editClipBadge.textContent = state.isPlayingSequence ? 'PLAYING SEQUENCE' : 'SEQUENCE READY';
-        els.editActiveClipLabel.textContent = activeClip.label;
+        els.editActiveClipLabel.textContent = `${activeClip.label} (${activeClip.rangeLabel})`;
         if (state.editVideoAvailable) {
           els.editHud.style.display = 'block';
-          els.editHud.textContent = `${formatHMS(state.sequenceTime, true)} • ${activeClip.label}`;
+          els.editHud.textContent = `${formatHMS(state.sequenceTime, true)} • ${activeClip.label} (${activeClip.rangeLabel})`;
         } else {
           els.editHud.style.display = 'none';
         }
@@ -1332,34 +1395,12 @@
         els.editHud.style.display = 'none';
       }
 
-      els.timelineTracks.innerHTML = '';
-      if (!state.clips.length) {
-        els.timelineTracks.appendChild(els.timelineEmptyHint);
-        els.timelineEmptyHint.style.display = 'block';
-      } else {
-        state.clips.forEach((clip) => {
-          const block = document.createElement('div');
-          block.className = `clip-block${clip.id === state.selectedClipId ? ' selected' : ''}`;
-          block.style.width = `${Math.max(135, Math.min(340, clip.duration * 6))}px`;
-          block.innerHTML = `
-            <div style="font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${clip.label}</div>
-            <div class="font-mono" style="font-size: 10px; color: #bfdbfe;">Dur: ${formatHMS(clip.duration)}</div>
-          `;
-          block.addEventListener('click', () => {
-            state.selectedClipId = clip.id;
-            state.sequenceTime = clip.timelineStart;
-            syncEditVideoToSequenceTime(state.sequenceTime, state.isPlayingSequence);
-            renderPreviewsAndTimeline();
-          });
-          els.timelineTracks.appendChild(block);
-        });
-      }
+      renderPremiereTimeline(totalSeqDur);
     }
 
     function renderAll() {
       const src = getActiveSource();
       const atMax = state.sources.length >= state.maxPool;
-
       els.poolCounterPill.textContent = `Pool: ${state.sources.length} / ${state.maxPool} (Max 24h/video)`;
       els.poolCounterPill.className = `pool-pill font-mono${atMax ? ' at-max' : ''}`;
 
@@ -1389,8 +1430,10 @@
           els.footageSelect.appendChild(opt);
         });
       }
+
       els.footageSelect.disabled = state.isTranscribing || !state.sources.length;
       els.addFootageBtn.disabled = state.isTranscribing || atMax;
+      els.pickLocalFileBtn.disabled = state.isTranscribing || !src;
       els.loadDemoPoolBtn.disabled = state.isTranscribing;
 
       if (src) {
@@ -1400,8 +1443,7 @@
         els.sourceDurLabel.textContent = `Dur: ${formatHMS(src.duration)}`;
         els.sourceWordsLabel.textContent = `${src.transcript.words.length} words`;
         els.sourceStatusChip.className = `badge-chip ${src.status === 'completed' ? 'ready' : src.status === 'transcribing' ? 'running' : ''}`;
-        els.sourceStatusChip.textContent =
-          src.status === 'completed' ? 'Indexed' : src.status === 'transcribing' ? 'n8n Running' : src.status === 'error' ? 'Error' : 'Untranscribed';
+        els.sourceStatusChip.textContent = src.status === 'completed' ? 'Indexed' : src.status === 'transcribing' ? 'n8n Running' : src.status === 'error' ? 'Error' : 'Untranscribed';
       } else {
         els.sourceMetaCard.style.display = 'none';
       }
@@ -1430,18 +1472,32 @@
     }
 
     els.dismissNoticeBtn.addEventListener('click', hideNotice);
-    els.loadDemoPoolBtn.addEventListener('click', loadSample24HourPool);
     els.footageSelect.addEventListener('change', (e) => { if (e.target.value) selectSource(e.target.value); });
+
+    els.pickLocalFileBtn.addEventListener('click', () => {
+      if (!getActiveSource()) return showNotice('Add a footage URL first so source_url stays linked.', 'warn');
+      els.localFileInput.click();
+    });
+
+    els.localFileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      const src = getActiveSource();
+      if (!file || !src) return;
+      if (src.objectUrl) try { URL.revokeObjectURL(src.objectUrl); } catch (_) {}
+      src.objectUrl = URL.createObjectURL(file);
+      bindSourceToOriginalVideo(src);
+      state.clips.forEach((c) => { if (c.sourceId === src.id) c.videoUrl = src.objectUrl; });
+      showNotice(`Loaded local file "${file.name}" for instant preview (Pixeldrain URL kept for Supabase/n8n).`, 'info');
+      renderAll();
+      e.target.value = '';
+    });
 
     function inferNameFromUrl(rawUrl) {
       try {
-        const parsed = new URL(rawUrl);
-        const parts = parsed.pathname.split('/').filter(Boolean);
-        const last = parts[parts.length - 1] || 'remote_stream.mp4';
+        const u = new URL(rawUrl);
+        const last = u.pathname.split('/').filter(Boolean).pop() || 'remote_stream.mp4';
         return decodeURIComponent(last).includes('.') ? decodeURIComponent(last) : `${decodeURIComponent(last)}.mp4`;
-      } catch (_) {
-        return 'remote_stream.mp4';
-      }
+      } catch (_) { return 'remote_stream.mp4'; }
     }
 
     function openUrlModal() {
@@ -1452,25 +1508,18 @@
       els.urlModal.classList.add('open');
       els.footageUrlInput.focus();
     }
-
     function closeUrlModal() { els.urlModal.classList.remove('open'); }
 
     function addSourceFromUrl() {
       const rawUrl = (els.footageUrlInput.value || '').trim();
-      if (!rawUrl) return showNotice('Please enter a valid video or Pixeldrain URL.', 'warn');
+      if (!rawUrl) return showNotice('Enter a valid video or Pixeldrain URL.', 'warn');
       try { new URL(rawUrl); } catch (_) { return showNotice('Invalid URL format.', 'warn'); }
       const name = (els.footageNameInput.value || '').trim() || inferNameFromUrl(rawUrl);
       const rawDur = parseFloat(els.footageDurationSecInput.value);
       const duration = Number.isFinite(rawDur) && rawDur > 0 ? Math.min(MAX_VIDEO_DURATION_SEC, rawDur) : MAX_VIDEO_DURATION_SEC;
-
       closeUrlModal();
-      addSourceToPool({
-        name,
-        duration,
-        videoUrl: rawUrl,
-        pixeldrainUrl: rawUrl.includes('pixeldrain.com') ? rawUrl : null,
-      });
-      showNotice(`Added URL "${name}" to footage pool.`, 'info');
+      addSourceToPool({ name, duration, videoUrl: rawUrl, pixeldrainUrl: rawUrl.includes('pixeldrain.com') ? rawUrl : null });
+      showNotice(`Added "${name}". Click 📁 Local to attach your PC video for instant preview.`, 'info');
     }
 
     els.addFootageBtn.addEventListener('click', openUrlModal);
@@ -1505,8 +1554,7 @@
     els.origScrubber.addEventListener('click', (e) => {
       if (!state.duration) return;
       const rect = els.origScrubber.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      seekOriginal(ratio * state.duration);
+      seekOriginal(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * state.duration);
     });
 
     els.origVideoEl.addEventListener('loadedmetadata', () => {
@@ -1547,8 +1595,16 @@
       const total = getSequenceDuration();
       if (!total) return;
       const rect = els.editScrubber.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      state.sequenceTime = ratio * total;
+      state.sequenceTime = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * total;
+      syncEditVideoToSequenceTime(state.sequenceTime, state.isPlayingSequence);
+      renderPreviewsAndTimeline();
+    });
+
+    els.timelineCanvas.addEventListener('click', (e) => {
+      if (!state.clips.length) return;
+      const rect = els.timelineCanvas.getBoundingClientRect();
+      const x = Math.max(0, e.clientX - rect.left);
+      state.sequenceTime = Math.min(getSequenceDuration(), x / PIXELS_PER_SEC);
       syncEditVideoToSequenceTime(state.sequenceTime, state.isPlayingSequence);
       renderPreviewsAndTimeline();
     });
@@ -1571,13 +1627,7 @@
     els.exportSequenceBtn.addEventListener('click', () => {
       const total = getSequenceDuration();
       if (!state.clips.length) return;
-      const summary = {
-        exportedAt: new Date().toISOString(),
-        totalDurationSec: total,
-        totalDurationFormatted: formatHMS(total, true),
-        clipCount: state.clips.length,
-        clips: state.clips,
-      };
+      const summary = { exportedAt: new Date().toISOString(), totalDurationSec: total, clipCount: state.clips.length, clips: state.clips };
       const blob = new Blob([JSON.stringify(summary, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1585,6 +1635,16 @@
       a.download = 'newscut-sequence-edl.json';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    els.loadDemoPoolBtn.addEventListener('click', () => {
+      const sample = {
+        paragraphs: [
+          { id: 'p1', startTime: 15, endTime: 25, rawText: 'እንደምን አደራችሁ የዜና ሽፋናችን ተጀምሯል', words: [] },
+          { id: 'p2', startTime: 45, endTime: 62, rawText: 'የኢኮኖሚ እና የንግድ ገበያ ዘገባ', words: [] },
+        ],
+      };
+      addSourceToPool({ name: 'Broadcast_24H_Demo.mp4', duration: 3600, sampleTranscript: sample });
     });
 
     els.openSettingsBtn.addEventListener('click', () => {
@@ -1611,11 +1671,8 @@
       lastFrame = now;
 
       if (state.isPlaying && getActiveSource() && !state.origVideoAvailable) {
-        state.currentTime += dt;
-        if (state.currentTime >= state.duration) {
-          state.currentTime = state.duration;
-          state.isPlaying = false;
-        }
+        state.currentTime = Math.min(state.duration, state.currentTime + dt);
+        if (state.currentTime >= state.duration) state.isPlaying = false;
         syncSpokenHighlights(state.currentTime);
         renderPreviewsAndTimeline();
         renderTranscriptViewport();
@@ -1631,14 +1688,8 @@
           els.editVideoEl.pause();
         } else {
           const nextEntry = getClipAtSequenceTime(state.sequenceTime);
-          if (state.editVideoAvailable && nextEntry) {
-            const clipSrc = state.sources.find((s) => s.id === nextEntry.clip.sourceId);
-            const streamUrl = clipSrc ? getSourcePlaybackUrl(clipSrc) : toStreamableVideoUrl(nextEntry.clip.videoUrl || '');
-            if (els.editVideoEl.dataset.loadedUrl !== streamUrl || prevEntry?.clip?.id !== nextEntry.clip.id) {
-              syncEditVideoToSequenceTime(state.sequenceTime, true);
-            } else if (els.editVideoEl.paused) {
-              els.editVideoEl.play().catch(() => {});
-            }
+          if (state.editVideoAvailable && nextEntry && prevEntry?.clip?.id !== nextEntry.clip.id) {
+            syncEditVideoToSequenceTime(state.sequenceTime, true);
           }
         }
         renderPreviewsAndTimeline();
