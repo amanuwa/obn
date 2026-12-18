@@ -1271,38 +1271,45 @@
       return normalized;
     }
 
-    async function findCachedTranscript(src) {
-      if (!supabase) return null;
+async function findCachedTranscript(src) {
+  if (!supabase) return null;
 
-      // 1. Check by exact source_id first
-      const { data: bySource, error: sourceErr } = await supabase
-        .from('transcripts')
-        .select('source_id, file_name, media_url, language, paragraphs')
-        .eq('source_id', src.id)
-        .maybeSingle();
+  const rawUrl = (src.videoUrl || src.pixeldrainUrl || '').trim();
+  const candidates = Array.from(
+    new Set(
+      [rawUrl, rawUrl.replace(/\/+$/, '')].filter(Boolean)
+    )
+  );
 
-      if (!sourceErr && bySource && Array.isArray(bySource.paragraphs) && bySource.paragraphs.length > 0) {
-        return bySource;
-      }
+  // 1. Check by source_url first (matches your transcripts table)
+  for (const url of candidates) {
+    const { data: bySourceUrl, error: urlErr } = await supabase
+      .from('transcripts')
+      .select('source_id, source_url, file_name, language, paragraphs, status')
+      .eq('source_url', url)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
 
-      // 2. Fallback check by normalized media_url if another user already transcribed the same link
-      const lookupUrl = (src.videoUrl || src.pixeldrainUrl || '').trim();
-      if (lookupUrl) {
-        const { data: byUrl, error: urlErr } = await supabase
-          .from('transcripts')
-          .select('source_id, file_name, media_url, language, paragraphs')
-          .eq('media_url', lookupUrl)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (!urlErr && byUrl && Array.isArray(byUrl.paragraphs) && byUrl.paragraphs.length > 0) {
-          return byUrl;
-        }
-      }
-
-      return null;
+    if (!urlErr && bySourceUrl && Array.isArray(bySourceUrl.paragraphs) && bySourceUrl.paragraphs.length > 0) {
+      return bySourceUrl;
     }
+  }
+
+  // 2. Fallback: exact source_id match
+  const { data: bySource, error: sourceErr } = await supabase
+    .from('transcripts')
+    .select('source_id, source_url, file_name, language, paragraphs, status')
+    .eq('source_id', src.id)
+    .maybeSingle();
+
+  if (!sourceErr && bySource && Array.isArray(bySource.paragraphs) && bySource.paragraphs.length > 0) {
+    return bySource;
+  }
+
+  return null;
+}
+
 
     function subscribeToTranscriptInsert(src) {
       if (!supabase) return;
