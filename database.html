@@ -26,11 +26,7 @@
       --accent-red: #ef4444;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       height: 100%;
@@ -41,37 +37,15 @@
       user-select: none;
     }
 
-    .font-mono {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-      font-variant-numeric: tabular-nums;
-    }
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    .font-ethiopic { font-family: 'Noto Sans+Ethiopic', 'Noto Sans Ethiopic', 'Inter', sans-serif; }
 
-    .font-ethiopic {
-      font-family: 'Noto Sans Ethiopic', 'Inter', sans-serif;
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(11, 19, 41, 0.5); }
+    ::-webkit-scrollbar-thumb { background: #273663; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #364a85; }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: rgba(11, 19, 41, 0.5);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #273663;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #364a85;
-    }
-
-    .app-shell {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      width: 100vw;
-      overflow: hidden;
-    }
+    .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
 
     .top-header {
       height: 52px;
@@ -86,819 +60,153 @@
       z-index: 30;
     }
 
-    .header-left, .header-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
+    .header-left, .header-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; letter-spacing: -0.02em; color: #ffffff; white-space: nowrap; }
+    .brand-badge { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #2563eb, #1d4ed8); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: #fff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35); }
+    .divider-v { width: 1px; height: 18px; background-color: var(--border-subtle); flex-shrink: 0; }
 
-    .brand-logo {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 15px;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-      white-space: nowrap;
-    }
+    .pool-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; background-color: var(--bg-input); border: 1px solid var(--border-subtle); font-size: 11px; font-weight: 600; color: #cbd5e1; white-space: nowrap; }
+    .pool-pill.at-max { border-color: rgba(245, 158, 11, 0.5); color: #fcd34d; background-color: rgba(245, 158, 11, 0.08); }
 
-    .brand-badge {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 14px;
-      color: #fff;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
-    }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 600; background-color: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.28); white-space: nowrap; }
+    .status-pill.busy { background-color: rgba(37, 99, 235, 0.16); color: #93c5fd; border-color: rgba(59, 130, 246, 0.4); }
+    .status-pill.error { background-color: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
 
-    .divider-v {
-      width: 1px;
-      height: 18px;
-      background-color: var(--border-subtle);
-      flex-shrink: 0;
-    }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent; border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.08s ease; white-space: nowrap; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; pointer-events: none; }
+    .btn-primary { background-color: var(--accent-blue); color: #ffffff; padding: 6px 12px; }
+    .btn-primary:hover:not(:disabled) { background-color: var(--accent-blue-hover); }
+    .btn-secondary { background-color: var(--bg-surface-2); color: #e2e8f0; border-color: var(--border-subtle); padding: 6px 10px; }
+    .btn-secondary:hover:not(:disabled) { background-color: #213263; border-color: var(--border-strong); }
+    .btn-ghost { background-color: transparent; color: #cbd5e1; padding: 6px 8px; }
+    .btn-ghost:hover:not(:disabled) { background-color: var(--bg-surface-2); color: #ffffff; }
+    .btn-success { background-color: #16a34a; color: #ffffff; padding: 6px 12px; }
+    .btn-success:hover:not(:disabled) { background-color: #15803d; }
 
-    .pool-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 9999px;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      font-size: 11px;
-      font-weight: 600;
-      color: #cbd5e1;
-      white-space: nowrap;
-    }
+    .notice-banner { padding: 7px 14px; font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; }
+    .notice-banner.info { background-color: rgba(37, 99, 235, 0.14); color: #bfdbfe; }
+    .notice-banner.warn { background-color: rgba(245, 158, 11, 0.15); color: #fde68a; }
+    .notice-banner.error { background-color: rgba(239, 68, 68, 0.16); color: #fecaca; }
 
-    .pool-pill.at-max {
-      border-color: rgba(245, 158, 11, 0.5);
-      color: #fcd34d;
-      background-color: rgba(245, 158, 11, 0.08);
-    }
+    .workspace { flex: 1; display: flex; gap: 10px; padding: 10px; overflow: hidden; min-height: 0; }
+    .left-panel { width: 360px; flex-shrink: 0; background-color: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 9999px;
-      font-size: 11px;
-      font-weight: 600;
-      background-color: rgba(16, 185, 129, 0.12);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.28);
-      white-space: nowrap;
-    }
+    .top-controls-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .footage-select-wrap { position: relative; flex: 1.15; min-width: 0; }
+    .footage-select { width: 100%; background-color: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-primary); border-radius: 8px; padding: 6px 8px; font-size: 11px; font-weight: 600; outline: none; cursor: pointer; }
+    .footage-select:focus { border-color: var(--accent-blue-hover); }
 
-    .status-pill.busy {
-      background-color: rgba(37, 99, 235, 0.16);
-      color: #93c5fd;
-      border-color: rgba(59, 130, 246, 0.4);
-    }
+    .search-box-wrap { position: relative; flex: 1; min-width: 0; }
+    .search-input { width: 100%; background-color: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-primary); border-radius: 8px; padding: 6px 56px 6px 26px; font-size: 12px; outline: none; }
+    .search-input:focus { border-color: var(--accent-amber); }
+    .search-icon { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; font-size: 12px; }
+    .search-nav { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 2px; font-size: 10px; }
+    .search-count { background-color: var(--accent-amber-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 4px; padding: 1px 4px; font-weight: 700; }
+    .nav-arrow-btn { background: transparent; border: none; color: var(--text-secondary); cursor: pointer; padding: 1px 3px; border-radius: 4px; font-size: 10px; }
+    .nav-arrow-btn:hover { background-color: var(--bg-surface-2); color: #fff; }
 
-    .status-pill.error {
-      background-color: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.35);
-    }
+    .source-meta-card { background-color: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .source-meta-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .source-title-group { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .color-dot { width: 9px; height: 9px; border-radius: 9999px; flex-shrink: 0; }
+    .source-name { font-size: 12px; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .source-meta-sub { display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: var(--text-secondary); gap: 6px; }
+    .badge-chip { padding: 2px 6px; border-radius: 5px; font-size: 10px; font-weight: 600; background-color: var(--bg-surface-2); color: #cbd5e1; border: 1px solid var(--border-subtle); }
+    .badge-chip.ready { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); background-color: rgba(16, 185, 129, 0.1); }
+    .badge-chip.running { color: #93c5fd; border-color: rgba(59, 130, 246, 0.4); background-color: rgba(37, 99, 235, 0.14); }
+    .remove-source-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 11px; padding: 2px 5px; border-radius: 4px; }
+    .remove-source-btn:hover { background-color: rgba(239, 68, 68, 0.16); color: #fca5a5; }
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.08s ease;
-      white-space: nowrap;
-    }
+    .transcript-viewport { flex: 1; overflow-y: auto; background-color: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px; position: relative; min-height: 0; user-select: text; }
+    .virtual-spacer { position: relative; width: 100%; }
+    .virtual-items { position: absolute; top: 0; left: 0; right: 0; }
 
-    .btn:active:not(:disabled) {
-      transform: scale(0.98);
-    }
+    .paragraph-card { display: flex; align-items: flex-start; gap: 8px; padding: 8px; margin-bottom: 8px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; transition: background-color 0.12s ease, border-color 0.12s ease; }
+    .paragraph-card:hover { background-color: rgba(24, 36, 71, 0.55); }
+    .paragraph-card.active-para { background-color: rgba(37, 99, 235, 0.18); border-color: rgba(59, 130, 246, 0.55); }
+    .ts-chip { background-color: var(--bg-surface); color: var(--text-secondary); border: 1px solid var(--border-subtle); border-radius: 5px; padding: 2px 6px; font-size: 10px; flex-shrink: 0; margin-top: 2px; }
+    .paragraph-card:hover .ts-chip { color: #93c5fd; }
+    .paragraph-body { flex: 1; font-size: 13.5px; line-height: 1.75; color: #e2e8f0; }
 
-    .btn:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-      pointer-events: none;
-    }
+    .word-token { display: inline-block; margin-right: 4px; padding: 0 3px; border-radius: 4px; cursor: pointer; transition: background-color 0.1s ease, color 0.1s ease; }
+    .word-token:hover { color: #60a5fa; background-color: rgba(37, 99, 235, 0.14); }
+    .word-token.spoken { background-color: #2563eb; color: #ffffff; font-weight: 700; }
+    .word-token.hit { background-color: #fbbf24; color: #1e1b08; font-weight: 700; }
+    .word-token.current-hit { outline: 2px solid #ffffff; box-shadow: 0 0 0 2px #f59e0b; }
 
-    .btn-primary {
-      background-color: var(--accent-blue);
-      color: #ffffff;
-      padding: 6px 12px;
-    }
+    .empty-state { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; color: var(--text-muted); gap: 6px; user-select: none; }
 
-    .btn-primary:hover:not(:disabled) {
-      background-color: var(--accent-blue-hover);
-    }
+    .left-footer { flex-shrink: 0; padding-top: 8px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 6px; }
+    .progress-box { background-color: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+    .progress-top { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 600; color: #e2e8f0; }
+    .progress-track { width: 100%; height: 6px; background-color: var(--bg-surface-2); border-radius: 9999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2563eb, #38bdf8); transition: width 0.25s ease; }
 
-    .btn-secondary {
-      background-color: var(--bg-surface-2);
-      color: #e2e8f0;
-      border-color: var(--border-subtle);
-      padding: 6px 10px;
-    }
+    .right-column { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+    .previews-grid { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-height: 0; }
 
-    .btn-secondary:hover:not(:disabled) {
-      background-color: #213263;
-      border-color: var(--border-strong);
-    }
+    .preview-card { background-color: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 0; }
+    .preview-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+    .preview-title { font-size: 12.5px; font-weight: 700; color: #ffffff; }
 
-    .btn-ghost {
-      background-color: transparent;
-      color: #cbd5e1;
-      padding: 6px 8px;
-    }
+    .stage-box { position: relative; flex: 1; min-height: 150px; background-color: #040711; border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .stage-box video { width: 100%; height: 100%; object-fit: contain; display: block; background-color: #040711; }
 
-    .btn-ghost:hover:not(:disabled) {
-      background-color: var(--bg-surface-2);
-      color: #ffffff;
-    }
-
-    .btn-success {
-      background-color: #16a34a;
-      color: #ffffff;
-      padding: 6px 12px;
-    }
-
-    .btn-success:hover:not(:disabled) {
-      background-color: #15803d;
-    }
-
-    .notice-banner {
-      padding: 7px 14px;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      border-bottom: 1px solid var(--border-subtle);
-      flex-shrink: 0;
-    }
-
-    .notice-banner.info {
-      background-color: rgba(37, 99, 235, 0.14);
-      color: #bfdbfe;
-    }
-
-    .notice-banner.warn {
-      background-color: rgba(245, 158, 11, 0.15);
-      color: #fde68a;
-    }
-
-    .notice-banner.error {
-      background-color: rgba(239, 68, 68, 0.16);
-      color: #fecaca;
-    }
-
-    .workspace {
-      flex: 1;
-      display: flex;
-      gap: 10px;
-      padding: 10px;
-      overflow: hidden;
-      min-height: 0;
-    }
-
-    .left-panel {
-      width: 360px;
-      flex-shrink: 0;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-height: 0;
-    }
-
-    .top-controls-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .footage-select-wrap {
-      position: relative;
-      flex: 1.15;
-      min-width: 0;
-    }
-
-    .footage-select {
-      width: 100%;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 11px;
-      font-weight: 600;
-      outline: none;
-      cursor: pointer;
-    }
-
-    .footage-select:focus {
-      border-color: var(--accent-blue-hover);
-    }
-
-    .search-box-wrap {
-      position: relative;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .search-input {
-      width: 100%;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      border-radius: 8px;
-      padding: 6px 56px 6px 26px;
-      font-size: 12px;
-      outline: none;
-    }
-
-    .search-input:focus {
-      border-color: var(--accent-amber);
-    }
-
-    .search-icon {
+    .stage-hud {
       position: absolute;
       left: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      pointer-events: none;
-      font-size: 12px;
-    }
-
-    .search-nav {
-      position: absolute;
-      right: 4px;
-      top: 50%;
-      transform: translateY(-50%);
+      bottom: 8px;
       display: flex;
       align-items: center;
-      gap: 2px;
-      font-size: 10px;
-    }
-
-    .search-count {
-      background-color: var(--accent-amber-bg);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 4px;
-      padding: 1px 4px;
-      font-weight: 700;
-    }
-
-    .nav-arrow-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      cursor: pointer;
-      padding: 1px 3px;
-      border-radius: 4px;
-      font-size: 10px;
-    }
-
-    .nav-arrow-btn:hover {
-      background-color: var(--bg-surface-2);
-      color: #fff;
-    }
-
-    .source-meta-card {
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
       gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .source-meta-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .source-title-group {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-    }
-
-    .color-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 9999px;
-      flex-shrink: 0;
-    }
-
-    .source-name {
-      font-size: 12px;
-      font-weight: 700;
-      color: #ffffff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background-color: rgba(4, 7, 17, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #fde68a;
+      font-size: 11px;
+      pointer-events: none;
+      z-index: 3;
+      max-width: calc(100% - 16px);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .source-meta-sub {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 10px;
-      color: var(--text-secondary);
-      gap: 6px;
-    }
+    .simulated-frame { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; background: radial-gradient(circle at 50% 35%, rgba(37, 99, 235, 0.22), rgba(4, 7, 17, 0.96) 72%); gap: 8px; }
 
-    .badge-chip {
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-size: 10px;
-      font-weight: 600;
-      background-color: var(--bg-surface-2);
-      color: #cbd5e1;
-      border: 1px solid var(--border-subtle);
-    }
+    .scrubber-bar { position: relative; height: 10px; background-color: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 9999px; cursor: pointer; display: flex; align-items: center; flex-shrink: 0; }
+    .scrubber-range { position: absolute; height: 100%; background-color: rgba(59, 130, 246, 0.25); border-top: 2px solid #60a5fa; border-bottom: 2px solid #f97316; pointer-events: none; }
+    .scrubber-fill { position: relative; height: 100%; background-color: var(--accent-blue); border-radius: 9999px; pointer-events: none; }
+    .scrubber-dot { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 12px; height: 12px; border-radius: 9999px; background-color: #ffffff; border: 2px solid var(--accent-blue); pointer-events: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
 
-    .badge-chip.ready {
-      color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.35);
-      background-color: rgba(16, 185, 129, 0.1);
-    }
+    .transport-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+    .transport-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
-    .badge-chip.running {
-      color: #93c5fd;
-      border-color: rgba(59, 130, 246, 0.4);
-      background-color: rgba(37, 99, 235, 0.14);
-    }
+    .timeline-card { height: 190px; flex-shrink: 0; background-color: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .timeline-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .timeline-tracks { flex: 1; background-color: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px; overflow-x: auto; display: flex; align-items: center; gap: 8px; position: relative; }
 
-    .remove-source-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      font-size: 11px;
-      padding: 2px 5px;
-      border-radius: 4px;
-    }
+    .clip-block { height: 58px; min-width: 130px; padding: 6px 10px; border-radius: 8px; background-color: rgba(37, 99, 235, 0.22); border: 1px solid rgba(96, 165, 250, 0.55); display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; flex-shrink: 0; }
+    .clip-block.selected { background-color: rgba(37, 99, 235, 0.38); border-color: #93c5fd; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35); }
 
-    .remove-source-btn:hover {
-      background-color: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-    }
-
-    .transcript-viewport {
-      flex: 1;
-      overflow-y: auto;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 8px;
-      position: relative;
-      min-height: 0;
-      user-select: text;
-    }
-
-    .virtual-spacer {
-      position: relative;
-      width: 100%;
-    }
-
-    .virtual-items {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-    }
-
-    .paragraph-card {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 8px;
-      margin-bottom: 8px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: background-color 0.12s ease, border-color 0.12s ease;
-    }
-
-    .paragraph-card:hover {
-      background-color: rgba(24, 36, 71, 0.55);
-    }
-
-    .paragraph-card.active-para {
-      background-color: rgba(37, 99, 235, 0.18);
-      border-color: rgba(59, 130, 246, 0.55);
-    }
-
-    .ts-chip {
-      background-color: var(--bg-surface);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-subtle);
-      border-radius: 5px;
-      padding: 2px 6px;
-      font-size: 10px;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .paragraph-card:hover .ts-chip {
-      color: #93c5fd;
-    }
-
-    .paragraph-body {
-      flex: 1;
-      font-size: 13.5px;
-      line-height: 1.75;
-      color: #e2e8f0;
-    }
-
-    .word-token {
-      display: inline-block;
-      margin-right: 4px;
-      padding: 0 3px;
-      border-radius: 4px;
-      cursor: pointer;
-      transition: background-color 0.1s ease, color 0.1s ease;
-    }
-
-    .word-token:hover {
-      color: #60a5fa;
-      background-color: rgba(37, 99, 235, 0.14);
-    }
-
-    .word-token.spoken {
-      background-color: #2563eb;
-      color: #ffffff;
-      font-weight: 700;
-    }
-
-    .word-token.hit {
-      background-color: #fbbf24;
-      color: #1e1b08;
-      font-weight: 700;
-    }
-
-    .word-token.current-hit {
-      outline: 2px solid #ffffff;
-      box-shadow: 0 0 0 2px #f59e0b;
-    }
-
-    .empty-state {
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      color: var(--text-muted);
-      gap: 6px;
-      user-select: none;
-    }
-
-    .left-footer {
-      flex-shrink: 0;
-      padding-top: 8px;
-      border-top: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .progress-box {
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .progress-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 600;
-      color: #e2e8f0;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 6px;
-      background-color: var(--bg-surface-2);
-      border-radius: 9999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #2563eb, #38bdf8);
-      transition: width 0.25s ease;
-    }
-
-    .right-column {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-      min-height: 0;
-    }
-
-    .previews-grid {
-      flex: 1;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      min-height: 0;
-    }
-
-    .preview-card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      min-height: 0;
-    }
-
-    .preview-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .preview-title {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .stage-box {
-      position: relative;
-      flex: 1;
-      min-height: 150px;
-      background-color: #040711;
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .stage-box video {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-
-    .simulated-frame {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      text-align: center;
-      background: radial-gradient(circle at 50% 35%, rgba(37, 99, 235, 0.22), rgba(4, 7, 17, 0.96) 72%);
-      gap: 8px;
-    }
-
-    .scrubber-bar {
-      position: relative;
-      height: 10px;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 9999px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      flex-shrink: 0;
-    }
-
-    .scrubber-range {
-      position: absolute;
-      height: 100%;
-      background-color: rgba(59, 130, 246, 0.25);
-      border-top: 2px solid #60a5fa;
-      border-bottom: 2px solid #f97316;
-      pointer-events: none;
-    }
-
-    .scrubber-fill {
-      position: relative;
-      height: 100%;
-      background-color: var(--accent-blue);
-      border-radius: 9999px;
-      pointer-events: none;
-    }
-
-    .scrubber-dot {
-      position: absolute;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      width: 12px;
-      height: 12px;
-      border-radius: 9999px;
-      background-color: #ffffff;
-      border: 2px solid var(--accent-blue);
-      pointer-events: none;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-    }
-
-    .transport-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .transport-group {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-
-    .timeline-card {
-      height: 190px;
-      flex-shrink: 0;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .timeline-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .timeline-tracks {
-      flex: 1;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 8px;
-      overflow-x: auto;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      position: relative;
-    }
-
-    .clip-block {
-      height: 58px;
-      min-width: 130px;
-      padding: 6px 10px;
-      border-radius: 8px;
-      background-color: rgba(37, 99, 235, 0.22);
-      border: 1px solid rgba(96, 165, 250, 0.55);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .clip-block.selected {
-      background-color: rgba(37, 99, 235, 0.38);
-      border-color: #93c5fd;
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(2, 6, 23, 0.72);
-      backdrop-filter: blur(3px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 540px;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 14px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: #cbd5e1;
-    }
-
-    .field-input, .field-select {
-      width: 100%;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 12px;
-      outline: none;
-    }
-
-    .field-input:focus, .field-select:focus {
-      border-color: var(--accent-blue-hover);
-    }
-
-    .field-hint {
-      font-size: 10.5px;
-      color: var(--text-secondary);
-      line-height: 1.45;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background-color: rgba(2, 6, 23, 0.72); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: 100%; max-width: 540px; background-color: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65); }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle); }
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-label { font-size: 11px; font-weight: 700; color: #cbd5e1; }
+    .field-input, .field-select { width: 100%; background-color: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-primary); border-radius: 8px; padding: 8px 10px; font-size: 12px; outline: none; }
+    .field-input:focus, .field-select:focus { border-color: var(--accent-blue-hover); }
+    .field-hint { font-size: 10.5px; color: var(--text-secondary); line-height: 1.45; }
 
     @media (max-width: 980px) {
-      html, body {
-        overflow: auto;
-      }
-      .app-shell {
-        height: auto;
-        min-height: 100vh;
-        overflow: visible;
-      }
-      .workspace {
-        flex-direction: column;
-        overflow: visible;
-      }
-      .left-panel {
-        width: 100%;
-        height: 460px;
-      }
-      .previews-grid {
-        grid-template-columns: 1fr;
-      }
+      html, body { overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; overflow: visible; }
+      .workspace { flex-direction: column; overflow: visible; }
+      .left-panel { width: 100%; height: 460px; }
+      .previews-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -910,28 +218,15 @@
           <span class="brand-badge">N</span>
           <span>NewsCut</span>
         </div>
-
         <div class="divider-v"></div>
-
-        <span id="poolCounterPill" class="pool-pill font-mono" title="Footage pool capacity: 1 to 10 videos (up to 24h each)">
-          Pool: 0 / 10 (Max 24h/video)
-        </span>
-
-        <span id="globalStatusPill" class="status-pill">
-          ● Idle
-        </span>
+        <span id="poolCounterPill" class="pool-pill font-mono">Pool: 0 / 10 (Max 24h/video)</span>
+        <span id="globalStatusPill" class="status-pill">● Idle</span>
       </div>
 
       <div class="header-right">
-        <button id="loadDemoPoolBtn" class="btn btn-secondary" title="Load sample 24-hour (86,400s) broadcast sources into the pool for testing">
-          + Sample 24h Pool
-        </button>
-        <button id="openSettingsBtn" class="btn btn-secondary" title="Configure n8n Webhook URL and Transcription settings">
-          ⚙ n8n Settings
-        </button>
-        <button id="exportSequenceBtn" class="btn btn-success" disabled title="Export sequence summary/JSON">
-          ↓ Export Sequence
-        </button>
+        <button id="loadDemoPoolBtn" class="btn btn-secondary">+ Sample 24h Pool</button>
+        <button id="openSettingsBtn" class="btn btn-secondary">⚙ n8n Settings</button>
+        <button id="exportSequenceBtn" class="btn btn-success" disabled>↓ Export Sequence</button>
       </div>
     </header>
 
@@ -944,25 +239,14 @@
       <section class="left-panel">
         <div class="top-controls-row">
           <div class="footage-select-wrap">
-            <select id="footageSelect" class="footage-select" title="Select active footage from pool (max 10)">
+            <select id="footageSelect" class="footage-select">
               <option value="">No footages (0/10)</option>
             </select>
           </div>
-
-          <button id="addFootageBtn" class="btn btn-secondary" style="padding: 6px 9px;" title="Add video URL to pool (Max 10 videos)">
-            +
-          </button>
-          
-
+          <button id="addFootageBtn" class="btn btn-secondary" style="padding: 6px 9px;" title="Add video URL to pool">+</button>
           <div class="search-box-wrap">
             <span class="search-icon">🔍</span>
-            <input
-              id="searchInput"
-              type="text"
-              class="search-input font-ethiopic"
-              placeholder="Search Amharic / EN..."
-              autocomplete="off"
-            />
+            <input id="searchInput" type="text" class="search-input font-ethiopic" placeholder="Search Amharic / EN..." autocomplete="off" />
             <div id="searchNav" class="search-nav font-mono" style="display: none;">
               <span id="searchCountBadge" class="search-count">0/0</span>
               <button id="prevMatchBtn" class="nav-arrow-btn" title="Previous match">▲</button>
@@ -977,7 +261,7 @@
               <span id="sourceColorDot" class="color-dot"></span>
               <span id="sourceNameLabel" class="source-name"></span>
             </div>
-            <button id="removeSourceBtn" class="remove-source-btn" title="Remove active footage from pool">Remove</button>
+            <button id="removeSourceBtn" class="remove-source-btn">Remove</button>
           </div>
           <div class="source-meta-sub font-mono">
             <span id="sourceDurLabel">Dur: 00:00:00</span>
@@ -989,14 +273,9 @@
         <div id="transcriptViewport" class="transcript-viewport" aria-label="Virtualized Transcript">
           <div id="transcriptEmptyState" class="empty-state">
             <div style="font-size: 24px; opacity: 0.5;">📄</div>
-            <div style="font-size: 12px; font-weight: 600; color: #94a3b8;">
-              Add a video (1–10 max, up to 24h) &amp; click Transcribe
-            </div>
-            <div class="field-hint">
-              Or click <strong>+ Sample 24h Pool</strong> in the header to test a full 86,400s (24h) broadcast timeline &amp; n8n webhook payload.
-            </div>
+            <div style="font-size: 12px; font-weight: 600; color: #94a3b8;">Add a video (1–10 max, up to 24h) &amp; click Transcribe</div>
+            <div class="field-hint">Or click <strong>+ Sample 24h Pool</strong> in the header to test a full 86,400s broadcast timeline.</div>
           </div>
-
           <div id="virtualSpacer" class="virtual-spacer" style="display: none;">
             <div id="virtualItems" class="virtual-items"></div>
           </div>
@@ -1012,7 +291,6 @@
               <div id="progressFill" class="progress-fill"></div>
             </div>
           </div>
-
           <button id="transcribeBtn" class="btn btn-primary" style="width: 100%; padding: 8px 12px;" disabled>
             <span>✦ Transcribe via n8n</span>
           </button>
@@ -1028,21 +306,16 @@
             </div>
 
             <div class="stage-box">
-              <video id="origVideoEl" playsinline controlslist="nodownload" style="display: none;"></video>
+              <video id="origVideoEl" playsinline preload="metadata" controlslist="nodownload" style="display: none;"></video>
+              <div id="origHud" class="stage-hud font-mono" style="display: none;"></div>
               <div id="origSimFrame" class="simulated-frame">
-                <div id="origSimSourceName" class="font-mono" style="font-size: 11px; color: #93c5fd; font-weight: 700;">
-                  NO FOOTAGE SELECTED
-                </div>
-                <div id="origSimTimecode" class="font-mono" style="font-size: 22px; font-weight: 800; color: #ffffff;">
-                  00:00:00.00
-                </div>
-                <div id="origSimCaption" class="font-ethiopic" style="font-size: 14px; color: #fde68a; max-width: 85%;">
-                  Select or add up to 10 videos (up to 24h each)
-                </div>
+                <div id="origSimSourceName" class="font-mono" style="font-size: 11px; color: #93c5fd; font-weight: 700;">NO FOOTAGE SELECTED</div>
+                <div id="origSimTimecode" class="font-mono" style="font-size: 22px; font-weight: 800; color: #ffffff;">00:00:00.00</div>
+                <div id="origSimCaption" class="font-ethiopic" style="font-size: 14px; color: #fde68a; max-width: 85%;">Select or add up to 10 videos (up to 24h each)</div>
               </div>
             </div>
 
-            <div id="origScrubber" class="scrubber-bar" title="Click or drag to scrub (0s to 86,400s)">
+            <div id="origScrubber" class="scrubber-bar" title="Click or drag to scrub">
               <div id="origScrubberRange" class="scrubber-range" style="left: 0%; width: 0%;"></div>
               <div id="origScrubberFill" class="scrubber-fill" style="width: 0%;"></div>
               <div id="origScrubberDot" class="scrubber-dot" style="left: 0%;"></div>
@@ -1055,9 +328,7 @@
                 <button id="markOutBtn" class="btn btn-secondary" style="padding: 5px 8px;" title="Set OUT point (O)">OUT</button>
                 <span id="inOutReadout" class="font-mono field-hint">IN: 00:00:00 • OUT: 00:00:10</span>
               </div>
-              <button id="addClipBtn" class="btn btn-primary" style="padding: 5px 10px;" disabled>
-                + Add to timeline
-              </button>
+              <button id="addClipBtn" class="btn btn-primary" style="padding: 5px 10px;" disabled>+ Add to timeline</button>
             </div>
           </section>
 
@@ -1068,16 +339,12 @@
             </div>
 
             <div class="stage-box">
-              <div class="simulated-frame">
-                <div id="editClipBadge" class="font-mono" style="font-size: 11px; color: #6ee7b7; font-weight: 700;">
-                  SEQUENCE IDLE
-                </div>
-                <div id="editSeqTimecode" class="font-mono" style="font-size: 22px; font-weight: 800; color: #ffffff;">
-                  00:00:00.00
-                </div>
-                <div id="editActiveClipLabel" style="font-size: 12px; color: #cbd5e1;">
-                  Add clips from Original Preview to assemble your cut
-                </div>
+              <video id="editVideoEl" playsinline preload="metadata" controlslist="nodownload" style="display: none;"></video>
+              <div id="editHud" class="stage-hud font-mono" style="display: none;"></div>
+              <div id="editSimFrame" class="simulated-frame">
+                <div id="editClipBadge" class="font-mono" style="font-size: 11px; color: #6ee7b7; font-weight: 700;">SEQUENCE IDLE</div>
+                <div id="editSeqTimecode" class="font-mono" style="font-size: 22px; font-weight: 800; color: #ffffff;">00:00:00.00</div>
+                <div id="editActiveClipLabel" style="font-size: 12px; color: #cbd5e1;">Add clips from Original Preview to assemble your cut</div>
               </div>
             </div>
 
@@ -1101,11 +368,8 @@
               <span class="preview-title">Timeline Sequence</span>
               <span id="timelineDurationChip" class="font-mono badge-chip">Total: 00:00:00</span>
             </div>
-            <button id="deleteSelectedClipBtn" class="btn btn-secondary" style="padding: 4px 9px; font-size: 11px;" disabled>
-              🗑 Remove Clip
-            </button>
+            <button id="deleteSelectedClipBtn" class="btn btn-secondary" style="padding: 4px 9px; font-size: 11px;" disabled>🗑 Remove Clip</button>
           </div>
-
           <div id="timelineTracks" class="timeline-tracks">
             <div id="timelineEmptyHint" class="field-hint" style="width: 100%; text-align: center;">
               No clips on timeline yet. Set IN / OUT on Original Preview and click <strong>+ Add to timeline</strong>.
@@ -1125,44 +389,20 @@
         </div>
         <button id="closeUrlModalBtn" class="btn btn-ghost">✕</button>
       </div>
-
       <div class="field-group">
         <label for="footageUrlInput" class="field-label">Video / Pixeldrain URL</label>
-        <input
-          id="footageUrlInput"
-          type="url"
-          class="field-input font-mono"
-          placeholder="https://pixeldrain.com/u/7CLFunPW or direct .mp4 URL"
-        />
-        <span class="field-hint">
-          Supports Pixeldrain links (like <code>https://pixeldrain.com/u/7CLFunPW</code>) and direct video URLs, sending <code>videoUrl</code> and <code>pixeldrainUrl</code> to n8n.
-        </span>
+        <input id="footageUrlInput" type="url" class="field-input font-mono" placeholder="https://pixeldrain.com/u/7CLFunPW or direct .mp4 URL" />
       </div>
-
       <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px;">
         <div class="field-group">
           <label for="footageNameInput" class="field-label">Label / File Name (Optional)</label>
-          <input
-            id="footageNameInput"
-            type="text"
-            class="field-input"
-            placeholder="Auto-detected from URL if blank"
-          />
+          <input id="footageNameInput" type="text" class="field-input" placeholder="Auto-detected from URL if blank" />
         </div>
-
         <div class="field-group">
           <label for="footageDurationSecInput" class="field-label">Duration (sec, max 86400)</label>
-          <input
-            id="footageDurationSecInput"
-            type="number"
-            min="1"
-            max="86400"
-            value="3600"
-            class="field-input font-mono"
-          />
+          <input id="footageDurationSecInput" type="number" min="1" max="86400" value="3600" class="field-input font-mono" />
         </div>
       </div>
-
       <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border-subtle);">
         <button id="cancelUrlModalBtn" class="btn btn-secondary">Cancel</button>
         <button id="confirmAddUrlBtn" class="btn btn-primary">Add URL to Pool</button>
@@ -1179,20 +419,10 @@
         </div>
         <button id="closeSettingsBtn" class="btn btn-ghost">✕</button>
       </div>
-
       <div class="field-group">
         <label for="n8nWebhookInput" class="field-label">n8n Transcription Webhook URL Override (Optional)</label>
-        <input
-          id="n8nWebhookInput"
-          type="url"
-          class="field-input font-mono"
-          placeholder="Uses N8N_database_WEBHOOK from ./config.js if left blank"
-        />
-        <span class="field-hint">
-          Defaults to <code>N8N_database_WEBHOOK</code> imported from <code>./config.js</code>, and sends <code>sourceId</code>, <code>fileName</code>, <code>durationSec</code> (up to <code>86400</code>), <code>language</code>, and <code>poolCount</code> with <code>ngrok-skip-browser-warning: true</code>.
-        </span>
+        <input id="n8nWebhookInput" type="url" class="field-input font-mono" placeholder="Uses N8N_database_WEBHOOK from ./config.js if left blank" />
       </div>
-
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
         <div class="field-group">
           <label for="langSelect" class="field-label">Transcription Language</label>
@@ -1203,32 +433,11 @@
             <option value="auto">Auto-Detect</option>
           </select>
         </div>
-
         <div class="field-group">
           <label for="maxVideosInput" class="field-label">Max Footage Pool (1–10)</label>
           <input id="maxVideosInput" type="number" min="1" max="10" value="10" class="field-input font-mono" />
         </div>
       </div>
-
-      <div class="field-group">
-        <label class="field-label">Expected n8n Response JSON Format</label>
-        <pre class="font-mono" style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px; font-size: 10.5px; color: #93c5fd; overflow-x: auto; line-height: 1.45;">{
-  "sourceId": "vid_24h_1",
-  "language": "am-ET",
-  "paragraphs": [
-    {
-      "id": "p_1",
-      "startTime": 12.5,
-      "endTime": 26.0,
-      "rawText": "የዛሬው ዋና ዋና ዜናዎች...",
-      "words": [
-        { "id": "w_1", "text": "የዛሬው", "start": 12.5, "end": 13.4 }
-      ]
-    }
-  ]
-}</pre>
-      </div>
-
       <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border-subtle);">
         <button id="cancelSettingsBtn" class="btn btn-secondary">Cancel</button>
         <button id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
@@ -1236,13 +445,9 @@
     </div>
   </div>
 
-   <script type="module">
+  <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-    import {
-      N8N_database_WEBHOOK,
-      SUPABASE_URL,
-      SUPABASE_ANON_KEY,
-    } from './config.js';
+    import { N8N_database_WEBHOOK, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
     const supabase =
       SUPABASE_URL && SUPABASE_ANON_KEY
@@ -1253,11 +458,31 @@
 
     async function clearRealtimeSubscription() {
       if (activeRealtimeChannel && supabase) {
-        try {
-          await supabase.removeChannel(activeRealtimeChannel);
-        } catch (_) {}
+        try { await supabase.removeChannel(activeRealtimeChannel); } catch (_) {}
       }
       activeRealtimeChannel = null;
+    }
+
+    function toStreamableVideoUrl(rawUrl) {
+      const trimmed = String(rawUrl || '').trim();
+      if (!trimmed) return '';
+      if (trimmed.startsWith('blob:') || trimmed.startsWith('data:')) return trimmed;
+      try {
+        const u = new URL(trimmed);
+        const pdMatch = u.pathname.match(/\/(?:u|d|api\/file)\/([A-Za-z0-9]+)/i);
+        if (u.hostname.includes('pixeldrain.com') && pdMatch) {
+          return `https://pixeldrain.com/api/file/${pdMatch[1]}`;
+        }
+        return u.toString();
+      } catch (_) {
+        return trimmed;
+      }
+    }
+
+    function getSourcePlaybackUrl(src) {
+      if (!src) return '';
+      if (src.objectUrl) return src.objectUrl;
+      return toStreamableVideoUrl(src.videoUrl || src.pixeldrainUrl || '');
     }
 
     function applyTranscriptToSource(src, rawPayload) {
@@ -1271,45 +496,69 @@
       return normalized;
     }
 
-async function findCachedTranscript(src) {
-  if (!supabase) return null;
+    function buildSourceUrlCandidates(src) {
+      const rawValues = [src?.videoUrl, src?.pixeldrainUrl]
+        .map((v) => String(v || '').trim())
+        .filter(Boolean);
 
-  const rawUrl = (src.videoUrl || src.pixeldrainUrl || '').trim();
-  const candidates = Array.from(
-    new Set(
-      [rawUrl, rawUrl.replace(/\/+$/, '')].filter(Boolean)
-    )
-  );
+      const candidates = new Set();
+      for (const raw of rawValues) {
+        candidates.add(raw);
+        candidates.add(raw.replace(/\/+$/, ''));
+        try {
+          const u = new URL(raw);
+          u.hash = '';
+          u.pathname = u.pathname.replace(/\/+$/, '');
+          candidates.add(u.toString());
 
-  // 1. Check by source_url first (matches your transcripts table)
-  for (const url of candidates) {
-    const { data: bySourceUrl, error: urlErr } = await supabase
-      .from('transcripts')
-      .select('source_id, source_url, file_name, language, paragraphs, status')
-      .eq('source_url', url)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+          const alt = new URL(u.toString());
+          alt.protocol = u.protocol === 'https:' ? 'http:' : 'https:';
+          candidates.add(alt.toString());
 
-    if (!urlErr && bySourceUrl && Array.isArray(bySourceUrl.paragraphs) && bySourceUrl.paragraphs.length > 0) {
-      return bySourceUrl;
+          const pdMatch = u.pathname.match(/\/(?:u|d|api\/file)\/([A-Za-z0-9]+)/i);
+          if (u.hostname.includes('pixeldrain.com') && pdMatch) {
+            const id = pdMatch[1];
+            candidates.add(`https://pixeldrain.com/u/${id}`);
+            candidates.add(`https://pixeldrain.com/api/file/${id}`);
+            candidates.add(`https://pixeldrain.com/api/file/${id}?download`);
+          }
+        } catch (_) {}
+      }
+      return Array.from(candidates);
     }
-  }
 
-  // 2. Fallback: exact source_id match
-  const { data: bySource, error: sourceErr } = await supabase
-    .from('transcripts')
-    .select('source_id, source_url, file_name, language, paragraphs, status')
-    .eq('source_id', src.id)
-    .maybeSingle();
+    async function findCachedTranscript(src) {
+      if (!supabase) return null;
 
-  if (!sourceErr && bySource && Array.isArray(bySource.paragraphs) && bySource.paragraphs.length > 0) {
-    return bySource;
-  }
+      const candidates = buildSourceUrlCandidates(src);
+      if (candidates.length > 0) {
+        const { data: rows, error: urlErr } = await supabase
+          .from('transcripts')
+          .select('source_id, source_url, file_name, language, paragraphs, status, created_at')
+          .in('source_url', candidates)
+          .order('created_at', { ascending: false })
+          .limit(1);
 
-  return null;
-}
+        if (!urlErr) {
+          const hit = rows?.[0];
+          if (hit && Array.isArray(hit.paragraphs) && hit.paragraphs.length > 0) {
+            return hit;
+          }
+        }
+      }
 
+      const { data: bySource, error: sourceErr } = await supabase
+        .from('transcripts')
+        .select('source_id, source_url, file_name, language, paragraphs, status, created_at')
+        .eq('source_id', src.id)
+        .maybeSingle();
+
+      if (!sourceErr && bySource && Array.isArray(bySource.paragraphs) && bySource.paragraphs.length > 0) {
+        return bySource;
+      }
+
+      return null;
+    }
 
     function subscribeToTranscriptInsert(src) {
       if (!supabase) return;
@@ -1319,12 +568,7 @@ async function findCachedTranscript(src) {
         .channel(`transcript-insert-${src.id}`)
         .on(
           'postgres_changes',
-          {
-            event: 'INSERT',
-            schema: 'public',
-            table: 'transcripts',
-            filter: `source_id=eq.${src.id}`,
-          },
+          { event: 'INSERT', schema: 'public', table: 'transcripts', filter: `source_id=eq.${src.id}` },
           (payload) => {
             const row = payload?.new;
             if (!row || row.source_id !== src.id) return;
@@ -1337,12 +581,10 @@ async function findCachedTranscript(src) {
     }
 
     const MAX_FOOTAGE_POOL = 10;
-    const MAX_VIDEO_DURATION_SEC = 86400; // 24 hours
+    const MAX_VIDEO_DURATION_SEC = 86400;
     const SOURCE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#06b6d4', '#f97316', '#84cc16', '#e11d48', '#14b8a6'];
     const STORAGE_KEY = 'newscut_n8n_prototype_v1';
-
-    const DEFAULT_WEBHOOK_URL =
-      typeof N8N_database_WEBHOOK === 'string' ? N8N_database_WEBHOOK.trim() : '';
+    const DEFAULT_WEBHOOK_URL = typeof N8N_database_WEBHOOK === 'string' ? N8N_database_WEBHOOK.trim() : '';
 
     const state = {
       webhookUrl: DEFAULT_WEBHOOK_URL,
@@ -1353,6 +595,7 @@ async function findCachedTranscript(src) {
       currentTime: 0,
       duration: 0,
       isPlaying: false,
+      origVideoAvailable: false,
       inPoint: 0,
       outPoint: 10,
       searchQuery: '',
@@ -1367,6 +610,7 @@ async function findCachedTranscript(src) {
       selectedClipId: null,
       sequenceTime: 0,
       isPlayingSequence: false,
+      editVideoAvailable: false,
     };
 
     const els = {
@@ -1381,7 +625,6 @@ async function findCachedTranscript(src) {
 
       footageSelect: document.getElementById('footageSelect'),
       addFootageBtn: document.getElementById('addFootageBtn'),
-      fileInput: document.getElementById('fileInput'),
       searchInput: document.getElementById('searchInput'),
       searchNav: document.getElementById('searchNav'),
       searchCountBadge: document.getElementById('searchCountBadge'),
@@ -1409,6 +652,7 @@ async function findCachedTranscript(src) {
 
       origTimeReadout: document.getElementById('origTimeReadout'),
       origVideoEl: document.getElementById('origVideoEl'),
+      origHud: document.getElementById('origHud'),
       origSimFrame: document.getElementById('origSimFrame'),
       origSimSourceName: document.getElementById('origSimSourceName'),
       origSimTimecode: document.getElementById('origSimTimecode'),
@@ -1424,6 +668,9 @@ async function findCachedTranscript(src) {
       addClipBtn: document.getElementById('addClipBtn'),
 
       editSeqReadout: document.getElementById('editSeqReadout'),
+      editVideoEl: document.getElementById('editVideoEl'),
+      editHud: document.getElementById('editHud'),
+      editSimFrame: document.getElementById('editSimFrame'),
       editClipBadge: document.getElementById('editClipBadge'),
       editSeqTimecode: document.getElementById('editSeqTimecode'),
       editActiveClipLabel: document.getElementById('editActiveClipLabel'),
@@ -1444,6 +691,7 @@ async function findCachedTranscript(src) {
       footageUrlInput: document.getElementById('footageUrlInput'),
       footageNameInput: document.getElementById('footageNameInput'),
       footageDurationSecInput: document.getElementById('footageDurationSecInput'),
+
       settingsModal: document.getElementById('settingsModal'),
       closeSettingsBtn: document.getElementById('closeSettingsBtn'),
       cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
@@ -1455,15 +703,9 @@ async function findCachedTranscript(src) {
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      if (typeof saved.webhookUrl === 'string' && saved.webhookUrl.trim()) {
-        state.webhookUrl = saved.webhookUrl.trim();
-      }
-      if (typeof saved.language === 'string') {
-        state.language = saved.language;
-      }
-      if (typeof saved.maxPool === 'number') {
-        state.maxPool = Math.max(1, Math.min(MAX_FOOTAGE_POOL, saved.maxPool));
-      }
+      if (typeof saved.webhookUrl === 'string' && saved.webhookUrl.trim()) state.webhookUrl = saved.webhookUrl.trim();
+      if (typeof saved.language === 'string') state.language = saved.language;
+      if (typeof saved.maxPool === 'number') state.maxPool = Math.max(1, Math.min(MAX_FOOTAGE_POOL, saved.maxPool));
     } catch (_) {}
 
     function getActiveWebhookUrl() {
@@ -1493,20 +735,14 @@ async function findCachedTranscript(src) {
     }
 
     const CLEAN_GEEZ_MAP = {
-      'ሐ': 'ሀ', 'ኀ': 'ሀ', 'ሑ': 'ሁ', 'ኁ': 'ሁ', 'ሒ': 'ሂ', 'ኂ': 'ሂ',
-      'ሓ': 'ሃ', 'ኃ': 'ሃ', 'ሔ': 'ሄ', 'ኄ': 'ሄ', 'ሕ': 'ህ', 'ኅ': 'ህ',
-      'ሖ': 'ሆ', 'ኆ': 'ሆ',
+      'ሐ': 'ሀ', 'ኀ': 'ሀ', 'ሑ': 'ሁ', 'ኁ': 'ሁ', 'ሒ': 'ሂ', 'ኂ': 'ሂ', 'ሓ': 'ሃ', 'ኃ': 'ሃ', 'ሔ': 'ሄ', 'ኄ': 'ሄ', 'ሕ': 'ህ', 'ኅ': 'ህ', 'ሖ': 'ሆ', 'ኆ': 'ሆ',
       'ሠ': 'ሰ', 'ሡ': 'ሱ', 'ሢ': 'ሲ', 'ሣ': 'ሳ', 'ሤ': 'ሴ', 'ሥ': 'ስ', 'ሦ': 'ሶ',
       'ዐ': 'አ', 'ዑ': 'ኡ', 'ዒ': 'ኢ', 'ዓ': 'አ', 'ኧ': 'አ', 'ዕ': 'እ', 'ዖ': 'ኦ',
       'ፀ': 'ጸ', 'ፁ': 'ጹ', 'ፂ': 'ጺ', 'ፃ': 'ጻ', 'ፄ': 'ጼ', 'ፅ': 'ጽ', 'ፆ': 'ጾ',
     };
 
     function normalizeSearchText(str) {
-      return String(str || '')
-        .split('')
-        .map((ch) => CLEAN_GEEZ_MAP[ch] || ch)
-        .join('')
-        .toLowerCase();
+      return String(str || '').split('').map((ch) => CLEAN_GEEZ_MAP[ch] || ch).join('').toLowerCase();
     }
 
     function getActiveSource() {
@@ -1516,6 +752,88 @@ async function findCachedTranscript(src) {
     function getSequenceDuration() {
       if (!state.clips.length) return 0;
       return state.clips.reduce((maxEnd, c) => Math.max(maxEnd, c.timelineStart + c.duration), 0);
+    }
+
+    function getClipAtSequenceTime(seqSec) {
+      for (const clip of state.clips) {
+        const start = clip.timelineStart;
+        const end = start + clip.duration;
+        if (seqSec >= start && seqSec <= end) {
+          return { clip, offset: Math.max(0, seqSec - start) };
+        }
+      }
+      const last = state.clips[state.clips.length - 1];
+      return last ? { clip: last, offset: last.duration } : null;
+    }
+
+    function bindSourceToOriginalVideo(src) {
+      const streamUrl = getSourcePlaybackUrl(src);
+      els.origVideoEl.pause();
+      state.origVideoAvailable = false;
+
+      if (!streamUrl) {
+        els.origVideoEl.removeAttribute('src');
+        els.origVideoEl.dataset.loadedUrl = '';
+        els.origVideoEl.style.display = 'none';
+        els.origSimFrame.style.display = 'flex';
+        return;
+      }
+
+      if (els.origVideoEl.dataset.loadedUrl !== streamUrl) {
+        els.origVideoEl.dataset.loadedUrl = streamUrl;
+        els.origVideoEl.src = streamUrl;
+        els.origVideoEl.load();
+      }
+      els.origVideoEl.style.display = 'block';
+      els.origSimFrame.style.display = 'none';
+    }
+
+    function syncEditVideoToSequenceTime(seqSec, autoPlay = false) {
+      const entry = getClipAtSequenceTime(seqSec);
+      if (!entry) {
+        els.editVideoEl.pause();
+        els.editVideoEl.removeAttribute('src');
+        els.editVideoEl.dataset.loadedUrl = '';
+        els.editVideoEl.style.display = 'none';
+        els.editSimFrame.style.display = 'flex';
+        els.editHud.style.display = 'none';
+        return;
+      }
+
+      const clipSrc = state.sources.find((s) => s.id === entry.clip.sourceId);
+      const streamUrl = clipSrc ? getSourcePlaybackUrl(clipSrc) : toStreamableVideoUrl(entry.clip.videoUrl || '');
+      const targetTime = entry.clip.srcIn + Math.min(entry.clip.duration, Math.max(0, entry.offset));
+
+      if (!streamUrl) {
+        els.editVideoEl.pause();
+        els.editVideoEl.style.display = 'none';
+        els.editSimFrame.style.display = 'flex';
+        els.editHud.style.display = 'none';
+        return;
+      }
+
+      if (els.editVideoEl.dataset.loadedUrl !== streamUrl) {
+        els.editVideoEl.dataset.loadedUrl = streamUrl;
+        els.editVideoEl.src = streamUrl;
+        els.editVideoEl.load();
+      }
+
+      const applySeekAndPlay = () => {
+        if (Math.abs((els.editVideoEl.currentTime || 0) - targetTime) > 0.25) {
+          try { els.editVideoEl.currentTime = targetTime; } catch (_) {}
+        }
+        if (autoPlay && els.editVideoEl.paused) {
+          els.editVideoEl.play().catch(() => {});
+        } else if (!autoPlay && !els.editVideoEl.paused) {
+          els.editVideoEl.pause();
+        }
+      };
+
+      if (els.editVideoEl.readyState >= 1) {
+        applySeekAndPlay();
+      } else {
+        els.editVideoEl.addEventListener('loadedmetadata', applySeekAndPlay, { once: true });
+      }
     }
 
     function addSourceToPool({ name, duration, videoUrl = null, pixeldrainUrl = null, objectUrl = null, sampleTranscript = null }) {
@@ -1559,17 +877,7 @@ async function findCachedTranscript(src) {
       state.activeSpokenWordId = null;
       state.activeParagraphId = null;
 
-      if (src && src.objectUrl) {
-        els.origVideoEl.src = src.objectUrl;
-        els.origVideoEl.style.display = 'block';
-        els.origSimFrame.style.display = 'none';
-      } else {
-        els.origVideoEl.pause();
-        els.origVideoEl.removeAttribute('src');
-        els.origVideoEl.style.display = 'none';
-        els.origSimFrame.style.display = 'flex';
-      }
-
+      bindSourceToOriginalVideo(src);
       recomputeSearch();
       renderAll();
     }
@@ -1592,41 +900,15 @@ async function findCachedTranscript(src) {
 
     function buildSample24HourTranscript(sourceId) {
       const templates = [
-        {
-          sec: 15,
-          am: 'እንደምን አደራችሁ ክቡራትና ክቡራን የ24 ሰዓት የዜና ሽፋናችን ተጀምሯል',
-          en: 'Good morning viewers our 24 hour broadcast news coverage has started',
-        },
-        {
-          sec: 1840,
-          am: 'የአዲስ አበባ የትራንስፖርት እና የኮሪደር ልማት ሪፖርት ከጠዋት ቆይታ',
-          en: 'Addis Ababa transport and corridor development report from morning segment',
-        },
-        {
-          sec: 14400,
-          am: 'የኢኮኖሚ እና የንግድ ገበያ ዝርዝር ዘገባ በአራተኛው ሰዓት ስርጭት',
-          en: 'Economic and trade market detailed report in fourth hour broadcast',
-        },
-        {
-          sec: 43200,
-          am: 'የእኩለ ቀን ዋና ዋና ዜናዎች እና የክልል መረጃዎች ጥንቅር',
-          en: 'Midday top news headlines and regional updates compilation',
-        },
-        {
-          sec: 64800,
-          am: 'የስፖርት እና የባህል መሰናዶ ከምሽት የቀጥታ ስርጭት',
-          en: 'Sports and culture segment from evening live broadcast',
-        },
-        {
-          sec: 85800,
-          am: 'የ24 ሰዓት የዜና ማጠቃለያ እና የነገ ፕሮግራም ቅድመ እይታ',
-          en: 'Twenty four hour news wrap up and tomorrow schedule preview',
-        },
+        { sec: 15, am: 'እንደምን አደራችሁ ክቡራትና ክቡራን የ24 ሰዓት የዜና ሽፋናችን ተጀምሯል', en: 'Good morning viewers our 24 hour broadcast news coverage has started' },
+        { sec: 1840, am: 'የአዲስ አበባ የትራንስፖርት እና የኮሪደር ልማት ሪፖርት ከጠዋት ቆይታ', en: 'Addis Ababa transport and corridor development report from morning segment' },
+        { sec: 14400, am: 'የኢኮኖሚ እና የንግድ ገበያ ዝርዝር ዘገባ በአራተኛው ሰዓት ስርጭት', en: 'Economic and trade market detailed report in fourth hour broadcast' },
+        { sec: 43200, am: 'የእኩለ ቀን ዋና ዋና ዜናዎች እና የክልል መረጃዎች ጥንቅር', en: 'Midday top news headlines and regional updates compilation' },
+        { sec: 64800, am: 'የስፖርት እና የባህል መሰናዶ ከምሽት የቀጥታ ስርጭት', en: 'Sports and culture segment from evening live broadcast' },
+        { sec: 85800, am: 'የ24 ሰዓት የዜና ማጠቃለያ እና የነገ ፕሮግራም ቅድመ እይታ', en: 'Twenty four hour news wrap up and tomorrow schedule preview' },
       ];
-
       const paragraphs = [];
       const allWords = [];
-
       templates.forEach((tpl, pIdx) => {
         const text = state.language === 'en-US' ? tpl.en : tpl.am;
         const tokens = text.split(/\s+/).filter(Boolean);
@@ -1634,70 +916,41 @@ async function findCachedTranscript(src) {
         const pStart = tpl.sec;
         const pWords = [];
         let cursor = pStart;
-
         tokens.forEach((tok, wIdx) => {
           const wId = `w_${sourceId}_${pIdx}_${wIdx}`;
           const dur = 0.55;
-          const wordObj = {
-            id: wId,
-            text: tok,
-            start: Number(cursor.toFixed(2)),
-            end: Number((cursor + dur).toFixed(2)),
-          };
+          const wordObj = { id: wId, text: tok, start: Number(cursor.toFixed(2)), end: Number((cursor + dur).toFixed(2)) };
           pWords.push(wordObj);
           allWords.push(wordObj);
           cursor += dur + 0.12;
         });
-
-        paragraphs.push({
-          id: pId,
-          startTime: pStart,
-          endTime: Number(cursor.toFixed(2)),
-          rawText: text,
-          words: pWords,
-        });
+        paragraphs.push({ id: pId, startTime: pStart, endTime: Number(cursor.toFixed(2)), rawText: text, words: pWords });
       });
-
       return { paragraphs, words: allWords };
     }
 
     function loadSample24HourPool() {
-      if (state.isTranscribing) {
-        showNotice('Wait for the current n8n transcription job to complete.', 'warn');
-        return;
-      }
-      state.sources.forEach((s) => {
-        if (s.objectUrl) {
-          try { URL.revokeObjectURL(s.objectUrl); } catch (_) {}
-        }
-      });
+      if (state.isTranscribing) return;
+      state.sources.forEach((s) => { if (s.objectUrl) try { URL.revokeObjectURL(s.objectUrl); } catch (_) {} });
       state.sources = [];
       state.clips = [];
       state.selectedClipId = null;
       state.sequenceTime = 0;
-
       const sampleCount = Math.min(3, state.maxPool);
       for (let i = 1; i <= sampleCount; i++) {
-        const srcId = `sample_24h_${i}`;
         addSourceToPool({
           name: `Broadcast_24H_Feed_0${i}.mp4`,
           duration: MAX_VIDEO_DURATION_SEC,
-          objectUrl: null,
-          sampleTranscript: buildSample24HourTranscript(srcId),
+          sampleTranscript: buildSample24HourTranscript(`sample_24h_${i}`),
         });
       }
       selectSource(state.sources[0].id);
-      showNotice(`Loaded ${sampleCount} sample 24-hour (86,400s) feeds into the pool (max ${state.maxPool}).`, 'info');
+      showNotice(`Loaded ${sampleCount} sample 24-hour (86,400s) feeds into the pool.`, 'info');
     }
 
     function normalizeN8nTranscript(payload, sourceId) {
       const data = Array.isArray(payload) ? payload[0] : payload;
-      const rawParagraphs = Array.isArray(data?.paragraphs)
-        ? data.paragraphs
-        : Array.isArray(data?.segments)
-        ? data.segments
-        : [];
-
+      const rawParagraphs = Array.isArray(data?.paragraphs) ? data.paragraphs : Array.isArray(data?.segments) ? data.segments : [];
       const paragraphs = [];
       const words = [];
 
@@ -1727,186 +980,16 @@ async function findCachedTranscript(src) {
           }));
         }
 
-        paragraphs.push({
-          id: pId,
-          startTime,
-          endTime,
-          rawText: rawText || segWords.map((w) => w.text).join(' '),
-          words: segWords,
-        });
+        paragraphs.push({ id: pId, startTime, endTime, rawText: rawText || segWords.map((w) => w.text).join(' '), words: segWords });
         words.push(...segWords);
       });
 
       return { paragraphs, words };
     }
 
-    // async function startTranscription() {
-    //   const src = getActiveSource();
-    //   if (!src || state.isTranscribing) return;
-
-    //   const targetWebhook = getActiveWebhookUrl();
-
-    //   state.isTranscribing = true;
-    //   state.progressPct = 10;
-    //   state.progressLabel = 'Checking Supabase transcript cache...';
-    //   src.status = 'transcribing';
-    //   renderAll();
-
-    //   try {
-    //     // 1. Cache-first check in Supabase
-    //     const cached = await findCachedTranscript(src);
-    //     if (cached) {
-    //       const normCached = applyTranscriptToSource(src, cached);
-    //       showNotice(
-    //         `Loaded cached transcript from Supabase for "${src.name}" (${normCached.paragraphs.length} segments).`,
-    //         'info'
-    //       );
-    //       return;
-    //     }
-
-    //     // 2. Cache miss: subscribe to Realtime for this source_id, then trigger n8n
-    //     subscribeToTranscriptInsert(src);
-
-    //     if (targetWebhook) {
-    //       state.progressPct = 45;
-    //       state.progressLabel = 'Cache miss — dispatching job to n8n webhook...';
-    //       renderAll();
-
-    //       const response = await fetch(targetWebhook, {
-    //         method: 'POST',
-    //         headers: {
-    //           'Content-Type': 'application/json',
-    //           'ngrok-skip-browser-warning': 'true',
-    //         },
-    //         body: JSON.stringify({
-    //           sourceId: src.id,
-    //           fileName: src.name,
-    //           videoUrl: src.videoUrl || src.pixeldrainUrl || 'https://pixeldrain.com/u/7CLFunPW',
-    //           pixeldrainUrl: src.pixeldrainUrl || src.videoUrl || 'https://pixeldrain.com/u/7CLFunPW',
-    //           durationSec: src.duration,
-    //           language: state.language,
-    //           poolCount: state.sources.length,
-    //           maxPool: state.maxPool,
-    //         }),
-    //       });
-
-    //       if (!response.ok) {
-    //         throw new Error(`n8n webhook returned HTTP ${response.status}`);
-    //       }
-
-    //       state.progressPct = 85;
-    //       state.progressLabel = 'Parsing transcript words & timestamps...';
-    //       renderAll();
-
-    //       const json = await response.json();
-    //       const normalized = applyTranscriptToSource(src, json);
-    //       clearRealtimeSubscription();
-    //       showNotice(
-    //         `Transcription saved & ready for "${src.name}" (${normalized.paragraphs.length} segments).`,
-    //         'info'
-    //       );
-    //     } else {
-    //       await new Promise((r) => setTimeout(r, 650));
-    //       state.progressPct = 80;
-    //       state.progressLabel = 'Building 24h transcript index...';
-    //       renderAll();
-    //       await new Promise((r) => setTimeout(r, 300));
-    //       const sample = buildSample24HourTranscript(src.id);
-    //       applyTranscriptToSource(src, sample);
-    //       clearRealtimeSubscription();
-    //       showNotice(`Transcription ready for "${src.name}" (${sample.paragraphs.length} segments).`, 'info');
-    //     }
-    //   } catch (err) {
-    //     clearRealtimeSubscription();
-    //     src.status = 'error';
-    //     state.progressPct = 0;
-    //     state.progressLabel = '';
-    //     showNotice(`Transcription failed: ${err && err.message ? err.message : 'Network or webhook error'}.`, 'error');
-    //   } finally {
-    //     state.isTranscribing = false;
-    //     renderAll();
-    //   }
-    // }
-    function buildSourceUrlCandidates(src) {
-      const rawValues = [src?.videoUrl, src?.pixeldrainUrl]
-        .map((v) => String(v || '').trim())
-        .filter(Boolean);
-
-      const candidates = new Set();
-
-      for (const raw of rawValues) {
-        candidates.add(raw);
-        candidates.add(raw.replace(/\/+$/, ''));
-
-        try {
-          const u = new URL(raw);
-          u.hash = '';
-          u.pathname = u.pathname.replace(/\/+$/, '');
-          candidates.add(u.toString());
-
-          const altProto = u.protocol === 'https:' ? 'http:' : 'https:';
-          const alt = new URL(u.toString());
-          alt.protocol = altProto;
-          candidates.add(alt.toString());
-
-          const pdMatch = u.pathname.match(/\/(?:u|d|api\/file)\/([A-Za-z0-9]+)/);
-          if (u.hostname.includes('pixeldrain.com') && pdMatch) {
-            const id = pdMatch[1];
-            candidates.add(`https://pixeldrain.com/u/${id}`);
-            candidates.add(`https://pixeldrain.com/api/file/${id}`);
-            candidates.add(`https://pixeldrain.com/api/file/${id}?download`);
-          }
-        } catch (_) {}
-      }
-
-      return Array.from(candidates);
-    }
-
-    // async function findCachedTranscript(src) {
-    //   if (!supabase) {
-    //     console.warn('[NewsCut] Supabase client is missing in config.js.');
-    //     return null;
-    //   }
-
-    //   const candidates = buildSourceUrlCandidates(src);
-
-    //   if (candidates.length > 0) {
-    //     const { data: rows, error: urlErr } = await supabase
-    //       .from('transcripts')
-    //       .select('source_id, source_url, file_name, language, paragraphs, status, created_at')
-    //       .in('source_url', candidates)
-    //       .order('created_at', { ascending: false })
-    //       .limit(1);
-
-    //     if (urlErr) {
-    //       console.error('[NewsCut] Supabase source_url lookup error:', urlErr);
-    //     } else {
-    //       const hit = rows?.[0];
-    //       if (hit && Array.isArray(hit.paragraphs) && hit.paragraphs.length > 0) {
-    //         return hit;
-    //       }
-    //     }
-    //   }
-
-    //   const { data: bySource, error: srcErr } = await supabase
-    //     .from('transcripts')
-    //     .select('source_id, source_url, file_name, language, paragraphs, status, created_at')
-    //     .eq('source_id', src.id)
-    //     .maybeSingle();
-
-    //   if (srcErr) {
-    //     console.error('[NewsCut] Supabase source_id lookup error:', srcErr);
-    //   } else if (bySource && Array.isArray(bySource.paragraphs) && bySource.paragraphs.length > 0) {
-    //     return bySource;
-    //   }
-
-    //   return null;
-    // }
-
     async function startTranscription() {
       const src = getActiveSource();
       if (!src || state.isTranscribing) return;
-
       const targetWebhook = getActiveWebhookUrl();
 
       state.isTranscribing = true;
@@ -1920,17 +1003,12 @@ async function findCachedTranscript(src) {
         if (cached) {
           await clearRealtimeSubscription();
           const normalized = applyTranscriptToSource(src, cached);
-          showNotice(
-            `Loaded cached transcript for "${src.name}" (${normalized.paragraphs.length} segments).`,
-            'info'
-          );
+          showNotice(`Loaded cached transcript for "${src.name}" (${normalized.paragraphs.length} segments).`, 'info');
           return;
         }
 
         subscribeToTranscriptInsert(src);
-
-        const resolvedUrl =
-          (src.videoUrl || src.pixeldrainUrl || 'https://pixeldrain.com/u/7CLFunPW').trim();
+        const resolvedUrl = (src.videoUrl || src.pixeldrainUrl || 'https://pixeldrain.com/u/7CLFunPW').trim();
 
         if (targetWebhook) {
           state.progressPct = 45;
@@ -1939,9 +1017,7 @@ async function findCachedTranscript(src) {
 
           const response = await fetch(targetWebhook, {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               sourceId: src.id,
               sourceUrl: resolvedUrl,
@@ -1955,10 +1031,7 @@ async function findCachedTranscript(src) {
             }),
           });
 
-          if (!response.ok) {
-            throw new Error(`n8n webhook returned HTTP ${response.status}`);
-          }
-
+          if (!response.ok) throw new Error(`n8n webhook returned HTTP ${response.status}`);
           state.progressPct = 85;
           state.progressLabel = 'Parsing transcript...';
           renderAll();
@@ -1966,10 +1039,7 @@ async function findCachedTranscript(src) {
           const json = await response.json();
           const normalized = applyTranscriptToSource(src, json);
           await clearRealtimeSubscription();
-          showNotice(
-            `Transcription ready for "${src.name}" (${normalized.paragraphs.length} segments).`,
-            'info'
-          );
+          showNotice(`Transcription ready for "${src.name}" (${normalized.paragraphs.length} segments).`, 'info');
         } else {
           await new Promise((r) => setTimeout(r, 500));
           const sample = buildSample24HourTranscript(src.id);
@@ -1982,10 +1052,7 @@ async function findCachedTranscript(src) {
         src.status = 'error';
         state.progressPct = 0;
         state.progressLabel = '';
-        showNotice(
-          `Transcription failed: ${err && err.message ? err.message : 'Network or webhook error'}.`,
-          'error'
-        );
+        showNotice(`Transcription failed: ${err && err.message ? err.message : 'Network or webhook error'}.`, 'error');
       } finally {
         state.isTranscribing = false;
         renderAll();
@@ -2001,10 +1068,7 @@ async function findCachedTranscript(src) {
         return;
       }
       const normQ = normalizeSearchText(q);
-      const matches = src.transcript.words
-        .filter((w) => normalizeSearchText(w.text).includes(normQ))
-        .map((w) => w.id);
-
+      const matches = src.transcript.words.filter((w) => normalizeSearchText(w.text).includes(normQ)).map((w) => w.id);
       state.searchMatches = matches;
       state.currentMatchIndex = matches.length > 0 ? 0 : -1;
     }
@@ -2024,6 +1088,7 @@ async function findCachedTranscript(src) {
           state.inPoint = Math.max(0, foundWord.start - 2);
           state.outPoint = Math.min(src.duration, foundWord.end + 8);
           scrollToParagraphIndex(pIdx);
+          showNotice(`Matched "${foundWord.text}" at ${formatHMS(foundWord.start, true)}`, 'info');
           break;
         }
       }
@@ -2047,20 +1112,26 @@ async function findCachedTranscript(src) {
       const maxDur = state.duration || MAX_VIDEO_DURATION_SEC;
       const clamped = Math.max(0, Math.min(maxDur, timeSec));
       state.currentTime = clamped;
-      if (els.origVideoEl.style.display !== 'none' && Number.isFinite(els.origVideoEl.duration) && els.origVideoEl.duration > 0) {
-        els.origVideoEl.currentTime = Math.min(clamped, els.origVideoEl.duration);
+
+      if (state.origVideoAvailable && Number.isFinite(els.origVideoEl.duration) && els.origVideoEl.duration > 0) {
+        try { els.origVideoEl.currentTime = Math.min(clamped, els.origVideoEl.duration); } catch (_) {}
       }
+
       syncSpokenHighlights(clamped);
       renderPreviewsAndTimeline();
       renderTranscriptViewport();
     }
 
     function toggleOriginalPlay() {
-      if (!getActiveSource()) return;
+      const src = getActiveSource();
+      if (!src) return;
+      state.isPlayingSequence = false;
+      els.editVideoEl.pause();
       state.isPlaying = !state.isPlaying;
-      if (els.origVideoEl.style.display !== 'none') {
+
+      if (state.origVideoAvailable) {
         if (state.isPlaying) {
-          els.origVideoEl.play().catch(() => { state.isPlaying = false; });
+          els.origVideoEl.play().catch(() => { state.isPlaying = false; renderPreviewsAndTimeline(); });
         } else {
           els.origVideoEl.pause();
         }
@@ -2075,10 +1146,12 @@ async function findCachedTranscript(src) {
       const end = Math.max(start + 1, Math.max(state.inPoint, state.outPoint));
       const dur = end - start;
       const timelineStart = getSequenceDuration();
+
       const clip = {
         id: `clip_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         sourceId: src.id,
         sourceName: src.name,
+        videoUrl: getSourcePlaybackUrl(src),
         label: `${src.name.replace(/\.[^/.]+$/, '').slice(0, 14)} [${formatHMS(start)}–${formatHMS(end)}]`,
         srcIn: start,
         srcOut: end,
@@ -2087,6 +1160,8 @@ async function findCachedTranscript(src) {
       };
       state.clips.push(clip);
       state.selectedClipId = clip.id;
+      state.sequenceTime = timelineStart;
+      syncEditVideoToSequenceTime(state.sequenceTime, false);
       renderPreviewsAndTimeline();
     }
 
@@ -2094,18 +1169,22 @@ async function findCachedTranscript(src) {
       if (!state.selectedClipId) return;
       state.clips = state.clips.filter((c) => c.id !== state.selectedClipId);
       let acc = 0;
-      state.clips.forEach((c) => {
-        c.timelineStart = acc;
-        acc += c.duration;
-      });
+      state.clips.forEach((c) => { c.timelineStart = acc; acc += c.duration; });
       state.selectedClipId = state.clips[0]?.id || null;
       state.sequenceTime = Math.min(state.sequenceTime, getSequenceDuration());
+      syncEditVideoToSequenceTime(state.sequenceTime, state.isPlayingSequence);
       renderPreviewsAndTimeline();
     }
 
     function toggleSequencePlay() {
       if (!state.clips.length) return;
+      state.isPlaying = false;
+      els.origVideoEl.pause();
       state.isPlayingSequence = !state.isPlayingSequence;
+      if (state.isPlayingSequence && state.sequenceTime >= getSequenceDuration()) {
+        state.sequenceTime = 0;
+      }
+      syncEditVideoToSequenceTime(state.sequenceTime, state.isPlayingSequence);
       renderPreviewsAndTimeline();
     }
 
@@ -2119,7 +1198,6 @@ async function findCachedTranscript(src) {
     function renderTranscriptViewport() {
       const src = getActiveSource();
       const paragraphs = src ? src.transcript.paragraphs : [];
-
       if (!paragraphs.length) {
         els.transcriptEmptyState.style.display = 'flex';
         els.virtualSpacer.style.display = 'none';
@@ -2128,19 +1206,12 @@ async function findCachedTranscript(src) {
 
       els.transcriptEmptyState.style.display = 'none';
       els.virtualSpacer.style.display = 'block';
-
-      const totalHeight = paragraphs.length * ESTIMATED_ROW_HEIGHT;
-      els.virtualSpacer.style.height = `${totalHeight}px`;
+      els.virtualSpacer.style.height = `${paragraphs.length * ESTIMATED_ROW_HEIGHT}px`;
 
       const scrollTop = els.transcriptViewport.scrollTop;
       const viewportHeight = els.transcriptViewport.clientHeight || 360;
-
       const startIdx = Math.max(0, Math.floor(scrollTop / ESTIMATED_ROW_HEIGHT) - OVERSCAN);
-      const endIdx = Math.min(
-        paragraphs.length - 1,
-        Math.ceil((scrollTop + viewportHeight) / ESTIMATED_ROW_HEIGHT) + OVERSCAN
-      );
-
+      const endIdx = Math.min(paragraphs.length - 1, Math.ceil((scrollTop + viewportHeight) / ESTIMATED_ROW_HEIGHT) + OVERSCAN);
       const activeHitWordId = state.currentMatchIndex >= 0 ? state.searchMatches[state.currentMatchIndex] : null;
       const frag = document.createDocumentFragment();
 
@@ -2152,7 +1223,6 @@ async function findCachedTranscript(src) {
         card.style.position = 'absolute';
         card.style.left = '0';
         card.style.right = '0';
-
         card.addEventListener('click', () => {
           seekOriginal(p.startTime);
           state.inPoint = p.startTime;
@@ -2172,11 +1242,9 @@ async function findCachedTranscript(src) {
           const isHit = state.searchMatches.includes(w.id);
           const isCurrentHit = w.id === activeHitWordId;
           const isSpoken = w.id === state.activeSpokenWordId;
-
           span.className = `word-token${isHit ? ' hit' : ''}${isCurrentHit ? ' current-hit' : ''}${isSpoken ? ' spoken' : ''}`;
           span.textContent = w.text;
           span.title = `${formatHMS(w.start, true)} → ${formatHMS(w.end, true)}`;
-
           span.addEventListener('click', (ev) => {
             ev.stopPropagation();
             seekOriginal(w.start);
@@ -2184,7 +1252,6 @@ async function findCachedTranscript(src) {
             state.outPoint = Math.min(src.duration, w.end + 6);
             renderPreviewsAndTimeline();
           });
-
           body.appendChild(span);
         });
 
@@ -2216,15 +1283,23 @@ async function findCachedTranscript(src) {
       els.addClipBtn.disabled = !src || state.isTranscribing;
       els.inOutReadout.textContent = `IN: ${formatHMS(state.inPoint)} • OUT: ${formatHMS(state.outPoint)}`;
 
+      const spokenWordObj = src?.transcript.words.find((w) => w.id === state.activeSpokenWordId);
+      const captionText = spokenWordObj
+        ? `Word "${spokenWordObj.text}" @ ${formatHMS(spokenWordObj.start, true)}`
+        : src
+        ? 'Scrub anywhere or click/search a transcript word'
+        : 'Select or add up to 10 videos (up to 24h each)';
+
       els.origSimSourceName.textContent = src ? src.name.toUpperCase() : 'NO FOOTAGE SELECTED';
       els.origSimTimecode.textContent = formatHMS(state.currentTime, true);
+      els.origSimCaption.textContent = captionText;
 
-      const spokenWordObj = src?.transcript.words.find((w) => w.id === state.activeSpokenWordId);
-      els.origSimCaption.textContent = spokenWordObj
-        ? `Active Word (${formatHMS(spokenWordObj.start, true)}): "${spokenWordObj.text}"`
-        : src
-        ? 'Scrub anywhere up to 24:00:00 or click a transcript word'
-        : 'Select or add up to 10 videos (up to 24h each)';
+      if (state.origVideoAvailable) {
+        els.origHud.style.display = 'block';
+        els.origHud.textContent = `${formatHMS(state.currentTime, true)} • ${captionText}`;
+      } else {
+        els.origHud.style.display = 'none';
+      }
 
       const totalSeqDur = getSequenceDuration();
       const seqPct = totalSeqDur > 0 ? Math.min(100, Math.max(0, (state.sequenceTime / totalSeqDur) * 100)) : 0;
@@ -2239,17 +1314,22 @@ async function findCachedTranscript(src) {
       els.exportSequenceBtn.disabled = state.clips.length === 0;
       els.deleteSelectedClipBtn.disabled = !state.selectedClipId;
 
-      const activeClip =
-        state.clips.find((c) => state.sequenceTime >= c.timelineStart && state.sequenceTime <= c.timelineStart + c.duration) ||
-        state.clips.find((c) => c.id === state.selectedClipId) ||
-        null;
+      const activeEntry = getClipAtSequenceTime(state.sequenceTime);
+      const activeClip = activeEntry?.clip || state.clips.find((c) => c.id === state.selectedClipId) || null;
 
       if (activeClip) {
         els.editClipBadge.textContent = state.isPlayingSequence ? 'PLAYING SEQUENCE' : 'SEQUENCE READY';
         els.editActiveClipLabel.textContent = activeClip.label;
+        if (state.editVideoAvailable) {
+          els.editHud.style.display = 'block';
+          els.editHud.textContent = `${formatHMS(state.sequenceTime, true)} • ${activeClip.label}`;
+        } else {
+          els.editHud.style.display = 'none';
+        }
       } else {
         els.editClipBadge.textContent = 'SEQUENCE IDLE';
         els.editActiveClipLabel.textContent = 'Add clips from Original Preview to assemble your cut';
+        els.editHud.style.display = 'none';
       }
 
       els.timelineTracks.innerHTML = '';
@@ -2268,6 +1348,7 @@ async function findCachedTranscript(src) {
           block.addEventListener('click', () => {
             state.selectedClipId = clip.id;
             state.sequenceTime = clip.timelineStart;
+            syncEditVideoToSequenceTime(state.sequenceTime, state.isPlayingSequence);
             renderPreviewsAndTimeline();
           });
           els.timelineTracks.appendChild(block);
@@ -2318,17 +1399,9 @@ async function findCachedTranscript(src) {
         els.sourceNameLabel.textContent = src.name;
         els.sourceDurLabel.textContent = `Dur: ${formatHMS(src.duration)}`;
         els.sourceWordsLabel.textContent = `${src.transcript.words.length} words`;
-        els.sourceStatusChip.className = `badge-chip ${
-          src.status === 'completed' ? 'ready' : src.status === 'transcribing' ? 'running' : ''
-        }`;
+        els.sourceStatusChip.className = `badge-chip ${src.status === 'completed' ? 'ready' : src.status === 'transcribing' ? 'running' : ''}`;
         els.sourceStatusChip.textContent =
-          src.status === 'completed'
-            ? 'Indexed'
-            : src.status === 'transcribing'
-            ? 'n8n Running'
-            : src.status === 'error'
-            ? 'Error'
-            : 'Untranscribed';
+          src.status === 'completed' ? 'Indexed' : src.status === 'transcribing' ? 'n8n Running' : src.status === 'error' ? 'Error' : 'Untranscribed';
       } else {
         els.sourceMetaCard.style.display = 'none';
       }
@@ -2350,9 +1423,7 @@ async function findCachedTranscript(src) {
       }
 
       els.transcribeBtn.disabled = !src || state.isTranscribing;
-      els.transcribeBtn.innerHTML = state.isTranscribing
-        ? '<span>⟳ Transcribing in n8n (Locked)...</span>'
-        : '<span>✦ Transcribe via n8n</span>';
+      els.transcribeBtn.innerHTML = state.isTranscribing ? '<span>⟳ Transcribing in n8n (Locked)...</span>' : '<span>✦ Transcribe via n8n</span>';
 
       renderTranscriptViewport();
       renderPreviewsAndTimeline();
@@ -2360,10 +1431,7 @@ async function findCachedTranscript(src) {
 
     els.dismissNoticeBtn.addEventListener('click', hideNotice);
     els.loadDemoPoolBtn.addEventListener('click', loadSample24HourPool);
-
-    els.footageSelect.addEventListener('change', (e) => {
-      if (e.target.value) selectSource(e.target.value);
-    });
+    els.footageSelect.addEventListener('change', (e) => { if (e.target.value) selectSource(e.target.value); });
 
     function inferNameFromUrl(rawUrl) {
       try {
@@ -2377,10 +1445,7 @@ async function findCachedTranscript(src) {
     }
 
     function openUrlModal() {
-      if (state.sources.length >= state.maxPool) {
-        showNotice(`Maximum ${state.maxPool} videos allowed in the footage pool.`, 'warn');
-        return;
-      }
+      if (state.sources.length >= state.maxPool) return;
       els.footageUrlInput.value = 'https://pixeldrain.com/u/7CLFunPW';
       els.footageNameInput.value = '';
       els.footageDurationSecInput.value = String(MAX_VIDEO_DURATION_SEC);
@@ -2388,25 +1453,13 @@ async function findCachedTranscript(src) {
       els.footageUrlInput.focus();
     }
 
-    function closeUrlModal() {
-      els.urlModal.classList.remove('open');
-    }
+    function closeUrlModal() { els.urlModal.classList.remove('open'); }
 
     function addSourceFromUrl() {
       const rawUrl = (els.footageUrlInput.value || '').trim();
-      if (!rawUrl) {
-        showNotice('Please enter a valid video or Pixeldrain URL.', 'warn');
-        return;
-      }
-      try {
-        new URL(rawUrl);
-      } catch (_) {
-        showNotice('Invalid URL format. Please include https://...', 'warn');
-        return;
-      }
-
-      const customName = (els.footageNameInput.value || '').trim();
-      const name = customName || inferNameFromUrl(rawUrl);
+      if (!rawUrl) return showNotice('Please enter a valid video or Pixeldrain URL.', 'warn');
+      try { new URL(rawUrl); } catch (_) { return showNotice('Invalid URL format.', 'warn'); }
+      const name = (els.footageNameInput.value || '').trim() || inferNameFromUrl(rawUrl);
       const rawDur = parseFloat(els.footageDurationSecInput.value);
       const duration = Number.isFinite(rawDur) && rawDur > 0 ? Math.min(MAX_VIDEO_DURATION_SEC, rawDur) : MAX_VIDEO_DURATION_SEC;
 
@@ -2416,40 +1469,32 @@ async function findCachedTranscript(src) {
         duration,
         videoUrl: rawUrl,
         pixeldrainUrl: rawUrl.includes('pixeldrain.com') ? rawUrl : null,
-        objectUrl: null,
       });
-      showNotice(`Added URL "${name}" to footage pool (${formatHMS(duration)}).`, 'info');
+      showNotice(`Added URL "${name}" to footage pool.`, 'info');
     }
 
     els.addFootageBtn.addEventListener('click', openUrlModal);
     els.closeUrlModalBtn.addEventListener('click', closeUrlModal);
     els.cancelUrlModalBtn.addEventListener('click', closeUrlModal);
     els.confirmAddUrlBtn.addEventListener('click', addSourceFromUrl);
-
     els.removeSourceBtn.addEventListener('click', removeActiveSource);
 
     els.searchInput.addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
       recomputeSearch();
-      if (state.searchMatches.length > 0) {
-        jumpToMatch(0);
-      } else {
-        renderAll();
-      }
+      if (state.searchMatches.length > 0) jumpToMatch(0);
+      else renderAll();
     });
 
     els.prevMatchBtn.addEventListener('click', () => jumpToMatch(state.currentMatchIndex - 1));
     els.nextMatchBtn.addEventListener('click', () => jumpToMatch(state.currentMatchIndex + 1));
-
     els.transcriptViewport.addEventListener('scroll', renderTranscriptViewport);
     els.transcribeBtn.addEventListener('click', startTranscription);
 
     els.origPlayBtn.addEventListener('click', toggleOriginalPlay);
     els.markInBtn.addEventListener('click', () => {
       state.inPoint = state.currentTime;
-      if (state.outPoint <= state.inPoint) {
-        state.outPoint = Math.min(state.duration || MAX_VIDEO_DURATION_SEC, state.inPoint + 10);
-      }
+      if (state.outPoint <= state.inPoint) state.outPoint = Math.min(state.duration || MAX_VIDEO_DURATION_SEC, state.inPoint + 10);
       renderPreviewsAndTimeline();
     });
     els.markOutBtn.addEventListener('click', () => {
@@ -2464,21 +1509,33 @@ async function findCachedTranscript(src) {
       seekOriginal(ratio * state.duration);
     });
 
-    els.origVideoEl.addEventListener('timeupdate', () => {
-      if (Number.isFinite(els.origVideoEl.currentTime)) {
-        state.currentTime = els.origVideoEl.currentTime;
-        syncSpokenHighlights(state.currentTime);
-        renderPreviewsAndTimeline();
-        renderTranscriptViewport();
-      }
-    });
-
     els.origVideoEl.addEventListener('loadedmetadata', () => {
       const src = getActiveSource();
+      state.origVideoAvailable = true;
+      els.origVideoEl.style.display = 'block';
+      els.origSimFrame.style.display = 'none';
       if (src && Number.isFinite(els.origVideoEl.duration) && els.origVideoEl.duration > 0) {
         src.duration = Math.min(MAX_VIDEO_DURATION_SEC, els.origVideoEl.duration);
         state.duration = src.duration;
         renderAll();
+      }
+    });
+
+    els.origVideoEl.addEventListener('error', () => {
+      state.origVideoAvailable = false;
+      state.isPlaying = false;
+      els.origVideoEl.style.display = 'none';
+      els.origHud.style.display = 'none';
+      els.origSimFrame.style.display = 'flex';
+      renderPreviewsAndTimeline();
+    });
+
+    els.origVideoEl.addEventListener('timeupdate', () => {
+      if (state.origVideoAvailable && Number.isFinite(els.origVideoEl.currentTime)) {
+        state.currentTime = els.origVideoEl.currentTime;
+        syncSpokenHighlights(state.currentTime);
+        renderPreviewsAndTimeline();
+        renderTranscriptViewport();
       }
     });
 
@@ -2492,6 +1549,22 @@ async function findCachedTranscript(src) {
       const rect = els.editScrubber.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       state.sequenceTime = ratio * total;
+      syncEditVideoToSequenceTime(state.sequenceTime, state.isPlayingSequence);
+      renderPreviewsAndTimeline();
+    });
+
+    els.editVideoEl.addEventListener('loadedmetadata', () => {
+      state.editVideoAvailable = true;
+      els.editVideoEl.style.display = 'block';
+      els.editSimFrame.style.display = 'none';
+      renderPreviewsAndTimeline();
+    });
+
+    els.editVideoEl.addEventListener('error', () => {
+      state.editVideoAvailable = false;
+      els.editVideoEl.style.display = 'none';
+      els.editHud.style.display = 'none';
+      els.editSimFrame.style.display = 'flex';
       renderPreviewsAndTimeline();
     });
 
@@ -2512,46 +1585,23 @@ async function findCachedTranscript(src) {
       a.download = 'newscut-sequence-edl.json';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showNotice(`Exported sequence EDL (${state.clips.length} clips, ${formatHMS(total, true)}) as JSON.`, 'info');
     });
 
-    function openSettings() {
+    els.openSettingsBtn.addEventListener('click', () => {
       els.n8nWebhookInput.value = state.webhookUrl;
       els.langSelect.value = state.language;
       els.maxVideosInput.value = String(state.maxPool);
       els.settingsModal.classList.add('open');
-    }
-
-    function closeSettings() {
-      els.settingsModal.classList.remove('open');
-    }
-
-    els.openSettingsBtn.addEventListener('click', openSettings);
-    els.closeSettingsBtn.addEventListener('click', closeSettings);
-    els.cancelSettingsBtn.addEventListener('click', closeSettings);
+    });
+    els.closeSettingsBtn.addEventListener('click', () => els.settingsModal.classList.remove('open'));
+    els.cancelSettingsBtn.addEventListener('click', () => els.settingsModal.classList.remove('open'));
     els.saveSettingsBtn.addEventListener('click', () => {
-      const entered = els.n8nWebhookInput.value.trim();
-      state.webhookUrl = entered || DEFAULT_WEBHOOK_URL;
+      state.webhookUrl = els.n8nWebhookInput.value.trim() || DEFAULT_WEBHOOK_URL;
       state.language = els.langSelect.value;
       const parsedMax = parseInt(els.maxVideosInput.value, 10);
       state.maxPool = Number.isFinite(parsedMax) ? Math.max(1, Math.min(MAX_FOOTAGE_POOL, parsedMax)) : MAX_FOOTAGE_POOL;
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({
-            webhookUrl: state.webhookUrl,
-            language: state.language,
-            maxPool: state.maxPool,
-          })
-        );
-      } catch (_) {}
-      closeSettings();
-      showNotice(
-        getActiveWebhookUrl()
-          ? `Saved settings. Active n8n webhook: ${getActiveWebhookUrl()}`
-          : 'Saved settings (no n8n webhook URL set — local 24h sample mode active).',
-        'info'
-      );
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ webhookUrl: state.webhookUrl, language: state.language, maxPool: state.maxPool })); } catch (_) {}
+      els.settingsModal.classList.remove('open');
       renderAll();
     });
 
@@ -2560,25 +1610,36 @@ async function findCachedTranscript(src) {
       const dt = Math.min(0.25, (now - lastFrame) / 1000);
       lastFrame = now;
 
-      if (state.isPlaying && getActiveSource()) {
-        if (els.origVideoEl.style.display === 'none') {
-          state.currentTime += dt;
-          if (state.currentTime >= state.duration) {
-            state.currentTime = state.duration;
-            state.isPlaying = false;
-          }
-          syncSpokenHighlights(state.currentTime);
-          renderPreviewsAndTimeline();
-          renderTranscriptViewport();
+      if (state.isPlaying && getActiveSource() && !state.origVideoAvailable) {
+        state.currentTime += dt;
+        if (state.currentTime >= state.duration) {
+          state.currentTime = state.duration;
+          state.isPlaying = false;
         }
+        syncSpokenHighlights(state.currentTime);
+        renderPreviewsAndTimeline();
+        renderTranscriptViewport();
       }
 
       if (state.isPlayingSequence && state.clips.length > 0) {
         const total = getSequenceDuration();
+        const prevEntry = getClipAtSequenceTime(state.sequenceTime);
         state.sequenceTime += dt;
         if (state.sequenceTime >= total) {
           state.sequenceTime = total;
           state.isPlayingSequence = false;
+          els.editVideoEl.pause();
+        } else {
+          const nextEntry = getClipAtSequenceTime(state.sequenceTime);
+          if (state.editVideoAvailable && nextEntry) {
+            const clipSrc = state.sources.find((s) => s.id === nextEntry.clip.sourceId);
+            const streamUrl = clipSrc ? getSourcePlaybackUrl(clipSrc) : toStreamableVideoUrl(nextEntry.clip.videoUrl || '');
+            if (els.editVideoEl.dataset.loadedUrl !== streamUrl || prevEntry?.clip?.id !== nextEntry.clip.id) {
+              syncEditVideoToSequenceTime(state.sequenceTime, true);
+            } else if (els.editVideoEl.paused) {
+              els.editVideoEl.play().catch(() => {});
+            }
+          }
         }
         renderPreviewsAndTimeline();
       }
@@ -2590,24 +1651,14 @@ async function findCachedTranscript(src) {
     window.addEventListener('keydown', (e) => {
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-
       if (e.code === 'Space') {
         e.preventDefault();
-        if (state.clips.length > 0 && state.isPlayingSequence) {
-          toggleSequencePlay();
-        } else {
-          toggleOriginalPlay();
-        }
+        if (state.clips.length > 0 && state.isPlayingSequence) toggleSequencePlay();
+        else toggleOriginalPlay();
       } else if (e.key === 'i' || e.key === 'I') {
-        if (getActiveSource()) {
-          state.inPoint = state.currentTime;
-          renderPreviewsAndTimeline();
-        }
+        if (getActiveSource()) { state.inPoint = state.currentTime; renderPreviewsAndTimeline(); }
       } else if (e.key === 'o' || e.key === 'O') {
-        if (getActiveSource()) {
-          state.outPoint = Math.max(state.inPoint + 1, state.currentTime);
-          renderPreviewsAndTimeline();
-        }
+        if (getActiveSource()) { state.outPoint = Math.max(state.inPoint + 1, state.currentTime); renderPreviewsAndTimeline(); }
       } else if (e.code === 'ArrowLeft') {
         e.preventDefault();
         seekOriginal(state.currentTime - (e.shiftKey ? 10 : 2));
@@ -2615,7 +1666,7 @@ async function findCachedTranscript(src) {
         e.preventDefault();
         seekOriginal(state.currentTime + (e.shiftKey ? 10 : 2));
       } else if (e.key === 'Escape') {
-        closeSettings();
+        els.settingsModal.classList.remove('open');
         closeUrlModal();
       }
     });
