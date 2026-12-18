@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -453,7 +453,7 @@
       <div class="modal-header">
         <div>
           <h2 id="confirmModalTitle" style="font-size: 15px; font-weight: 800; color: #fff;">Allow Upload &amp; Transcription</h2>
-          <p class="field-hint">Confirming uploads this file to Pixeldrain, checks Supabase cache, and triggers n8n if needed.</p>
+          <p class="field-hint">Confirming sends this file to your n8n intake webhook to push to Pixeldrain. Transcribe unlocks after upload.</p>
         </div>
         <button id="closeConfirmModalBtn" class="btn btn-ghost">✕</button>
       </div>
@@ -462,6 +462,7 @@
         <div><strong>Type:</strong> <span id="confirmFileType">—</span></div>
         <div><strong>Size:</strong> <span id="confirmFileSize">—</span></div>
         <div><strong>Language:</strong> <span id="confirmLangLabel">—</span></div>
+        <div><strong>Webhook:</strong> <span id="confirmUploadWebhookLabel">—</span></div>
       </div>
       <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border-subtle);">
         <button id="cancelConfirmBtn" class="btn btn-secondary">Keep Local Only</button>
@@ -508,7 +509,7 @@
 
   <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-    import { N8N_database_WEBHOOK, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+    import { N8N_database_WEBHOOK, N8N_UPLOAD_WEBHOOK, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
     const supabase = SUPABASE_URL && SUPABASE_ANON_KEY ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
     let activeRealtimeChannel = null;
@@ -526,6 +527,7 @@
     const SOURCE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#06b6d4', '#f97316', '#84cc16', '#e11d48', '#14b8a6'];
     const STORAGE_KEY = 'newscut_n8n_prototype_v1';
     const DEFAULT_WEBHOOK_URL = typeof N8N_database_WEBHOOK === 'string' ? N8N_database_WEBHOOK.trim() : '';
+    const DEFAULT_UPLOAD_WEBHOOK_URL = typeof N8N_UPLOAD_WEBHOOK === 'string' ? N8N_UPLOAD_WEBHOOK.trim() : '';
 
     const state = {
       webhookUrl: DEFAULT_WEBHOOK_URL,
@@ -641,6 +643,7 @@
       confirmFileType: document.getElementById('confirmFileType'),
       confirmFileSize: document.getElementById('confirmFileSize'),
       confirmLangLabel: document.getElementById('confirmLangLabel'),
+      confirmUploadWebhookLabel: document.getElementById('confirmUploadWebhookLabel'),
 
       settingsModal: document.getElementById('settingsModal'),
       closeSettingsBtn: document.getElementById('closeSettingsBtn'),
@@ -659,6 +662,7 @@
     } catch (_) {}
 
     function getActiveWebhookUrl() { return (state.webhookUrl && state.webhookUrl.trim()) || DEFAULT_WEBHOOK_URL; }
+    function getUploadWebhookUrl() { return DEFAULT_UPLOAD_WEBHOOK_URL; }
     function showNotice(msg, type = 'info') { els.noticeBanner.className = `notice-banner ${type}`; els.noticeText.textContent = msg; els.noticeBanner.style.display = 'flex'; }
     function hideNotice() { els.noticeBanner.style.display = 'none'; }
 
@@ -840,11 +844,13 @@
 
     function openConfirmModal(src) {
       if (!src) return;
+      const webhookUrl = getUploadWebhookUrl();
       state.pendingConfirmSourceId = src.id;
       els.confirmFileName.textContent = src.name;
       els.confirmFileType.textContent = src.file?.type || (src.isAudio ? 'audio/*' : 'video/*');
       els.confirmFileSize.textContent = formatBytes(src.file?.size || 0);
       els.confirmLangLabel.textContent = state.language;
+      els.confirmUploadWebhookLabel.textContent = webhookUrl || 'MISSING (set N8N_UPLOAD_WEBHOOK in config.js)';
       els.confirmUploadModal.classList.add('open');
     }
 
@@ -853,10 +859,17 @@
       state.pendingConfirmSourceId = null;
     }
 
-    function uploadFileToPixeldrain(file, onProgress) {
+    function uploadFileViaN8nWebhook(file, src, onProgress) {
+      const webhookUrl = getUploadWebhookUrl();
+      if (!webhookUrl) {
+        return Promise.reject(new Error('N8N_UPLOAD_WEBHOOK is not configured in config.js'));
+      }
       return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
-        xhr.open('PUT', `https://pixeldrain.com/api/file/${encodeURIComponent(file.name)}`, true);
+        xhr.open('POST', webhookUrl, true);
+        if (webhookUrl.includes('ngrok')) {
+          xhr.setRequestHeader('ngrok-skip-browser-warning', 'true');
+        }
 
         if (xhr.upload && typeof onProgress === 'function') {
           xhr.upload.onprogress = (e) => {
@@ -866,27 +879,32 @@
 
         xhr.onload = () => {
           if (xhr.status < 200 || xhr.status >= 300) {
-            reject(new Error(`Pixeldrain upload failed (HTTP ${xhr.status})`));
+            reject(new Error(`n8n upload webhook failed (HTTP ${xhr.status})`));
             return;
           }
           try {
             const data = JSON.parse(xhr.responseText);
-            if (!data?.id) {
-              reject(new Error('Pixeldrain response missing file id'));
+            const id = data?.id || data?.file_id || '';
+            const pageUrl = data?.pageUrl || data?.pixeldrainUrl || (id ? `https://pixeldrain.com/u/${id}` : '');
+            const streamUrl = data?.streamUrl || (id ? `https://pixeldrain.com/api/file/${id}` : '');
+            if (!pageUrl) {
+              reject(new Error('n8n upload webhook response missing file id/pageUrl'));
               return;
             }
-            resolve({
-              id: data.id,
-              pageUrl: `https://pixeldrain.com/u/${data.id}`,
-              streamUrl: `https://pixeldrain.com/api/file/${data.id}`,
-            });
+            resolve({ id, pageUrl, streamUrl });
           } catch (err) {
             reject(err);
           }
         };
 
-        xhr.onerror = () => reject(new Error('Network/CORS error uploading to Pixeldrain'));
-        xhr.send(file);
+        xhr.onerror = () => reject(new Error('Network/CORS error reaching n8n upload webhook'));
+
+        const formData = new FormData();
+        formData.append('file', file, file.name);
+        formData.append('fileName', file.name);
+        formData.append('sourceId', src.id);
+        formData.append('language', state.language);
+        xhr.send(formData);
       });
     }
 
@@ -1006,16 +1024,16 @@
       state.isTranscribing = true;
       src.status = 'transcribing';
       state.progressPct = 5;
-      state.progressLabel = 'Pushing file to Pixeldrain...';
+      state.progressLabel = 'Sending file to n8n webhook to push to Pixeldrain...';
       renderAll();
 
       try {
         if (!src.pixeldrainUrl) {
           src.uploadStatus = 'uploading';
-          const uploaded = await uploadFileToPixeldrain(src.file, (pct) => {
+          const uploaded = await uploadFileViaN8nWebhook(src.file, src, (pct) => {
             src.uploadProgress = pct;
             state.progressPct = Math.max(5, Math.min(60, Math.round(pct * 0.6)));
-            state.progressLabel = `Uploading to Pixeldrain (${pct}%)...`;
+            state.progressLabel = `Uploading via n8n to Pixeldrain (${pct}%)...`;
             renderAll();
           });
           src.pixeldrainUrl = uploaded.pageUrl;
