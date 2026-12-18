@@ -1005,88 +1005,126 @@ async function uploadFileToPixeldrain(file, onProgress) {
     }
 
     async function pushToPixeldrainAndTranscribe(src) {
-      if (!src || state.isTranscribing) return;
-      if (!src.file) return showNotice('No local file attached to this item.', 'warn');
+  if (!src || state.isTranscribing) return;
 
-      const targetWebhook = getActiveWebhookUrl();
-      state.isTranscribing = true;
-      src.status = 'transcribing';
-      state.progressPct = 5;
-      state.progressLabel = 'Pushing file to Pixeldrain...';
-      renderAll();
+  const targetWebhook = getActiveWebhookUrl();
+  if (!targetWebhook) {
+    showNotice('No n8n webhook URL set. Open ⚙ n8n Settings and paste your webhook URL.', 'error');
+    return;
+  }
 
-      try {
-        if (!src.pixeldrainUrl) {
-          src.uploadStatus = 'uploading';
-          const uploaded = await uploadFileToPixeldrain(src.file, (pct) => {
-            src.uploadProgress = pct;
-            state.progressPct = Math.max(5, Math.min(60, Math.round(pct * 0.6)));
-            state.progressLabel = `Uploading to Pixeldrain (${pct}%)...`;
-            renderAll();
-          });
-          src.pixeldrainUrl = uploaded.pageUrl;
-          src.streamUrl = uploaded.streamUrl;
-          src.uploadStatus = 'uploaded';
-          src.uploadProgress = 100;
-        }
+  state.isTranscribing = true;
+  src.status = 'transcribing';
+  state.progressPct = 10;
+  state.progressLabel = 'Preparing upload...';
+  renderAll();
 
-        state.progressPct = 68;
-        state.progressLabel = 'Checking Supabase transcripts cache...';
-        renderAll();
+  let mediaUrl = src.pixeldrainUrl || src.streamUrl || null;
 
-        const cached = await findCachedTranscript(src);
-        if (cached) {
-          await clearRealtimeSubscription();
-          const normalized = applyTranscriptToSource(src, cached);
-          showNotice(`Loaded cached transcript for "${src.name}" (${normalized.paragraphs.length} segments).`, 'info');
-          return;
-        }
-
-        subscribeToTranscriptInsert(src);
-        if (!targetWebhook) throw new Error('No n8n webhook URL configured.');
-
-        state.progressPct = 80;
-        state.progressLabel = 'Cache miss — firing n8n webhook...';
-        renderAll();
-
-        const response = await fetch(targetWebhook, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            sourceId: src.id,
-            sourceUrl: src.pixeldrainUrl,
-            fileName: src.name,
-            videoUrl: src.pixeldrainUrl,
-            pixeldrainUrl: src.pixeldrainUrl,
-            streamUrl: src.streamUrl,
-            durationSec: src.duration,
-            language: state.language,
-            poolCount: state.sources.length,
-            maxPool: state.maxPool,
-          }),
-        });
-
-        if (!response.ok) throw new Error(`n8n webhook returned HTTP ${response.status}`);
-        state.progressPct = 92;
-        state.progressLabel = 'Rendering transcript...';
-        renderAll();
-
-        const json = await response.json();
-        const normalized = applyTranscriptToSource(src, json);
-        await clearRealtimeSubscription();
-        showNotice(`Transcription ready for "${src.name}" (${normalized.paragraphs.length} segments).`, 'info');
-      } catch (err) {
-        await clearRealtimeSubscription();
-        src.status = 'error';
-        src.uploadStatus = src.pixeldrainUrl ? 'uploaded' : 'failed';
-        state.progressPct = 0;
-        state.progressLabel = '';
-        showNotice(`Failed: ${err?.message || 'Upload or webhook error'}.`, 'error');
-      } finally {
-        state.isTranscribing = false;
-        renderAll();
-      }
+  // 1) Try storage upload with a hard timeout so it never locks the UI forever
+  if (!mediaUrl && src.file) {
+    try {
+      const uploaded = await Promise.race([
+        uploadFileToPixeldrain(src.file, (pct) => {
+          src.uploadProgress = pct;
+          state.progressPct = Math.max(10, Math.min(55, Math.round(pct * 0.55)));
+          state.progressLabel = `Uploading media (${pct}%)...`;
+          renderAll();
+        }),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Upload timed out after 25s')), 25000)
+        ),
+      ]);
+      mediaUrl = uploaded.streamUrl || uploaded.pageUrl;
+      src.pixeldrainUrl = uploaded.pageUrl;
+      src.streamUrl = uploaded.streamUrl;
+      src.uploadStatus = 'uploaded';
+    } catch (uploadErr) {
+      console.warn('[NewsCut] Storage upload skipped/failed, firing n8n anyway:', uploadErr);
+      src.uploadStatus = 'failed';
+      showNotice(`Upload skipped (${uploadErr.message}). Firing n8n webhook directly...`, 'warn');
     }
+  }
+
+  // 2) Optional cache check (non-blocking)
+  try {
+    state.progressPct = 65;
+    state.progressLabel = 'Checking Supabase cache...';
+    renderAll();
+    const cached = await findCachedTranscript(src);
+    if (cached) {
+      await clearRealtimeSubscription();
+      applyTranscriptToSource(src, cached);
+      showNotice(`Loaded cached transcript for "${src.name}".`, 'info');
+      state.isTranscribing = false;
+      renderAll();
+      return;
+    }
+  } catch (cacheErr) {
+    console.warn('[NewsCut] Cache check failed, continuing to n8n:', cacheErr);
+  }
+
+  // 3) Fire n8n webhook (with ngrok interstitial bypass header)
+  try {
+    subscribeToTranscriptInsert(src);
+    state.progressPct = 82;
+    state.progressLabel = 'Firing n8n webhook...';
+    renderAll();
+
+    const response = await fetch(targetWebhook, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'ngrok-skip-browser-warning': 'true',
+      },
+      body: JSON.stringify({
+        sourceId: src.id,
+        fileName: src.name,
+        fileSize: src.file?.size || 0,
+        mimeType: src.file?.type || '',
+        sourceUrl: mediaUrl,
+        videoUrl: mediaUrl,
+        pixeldrainUrl: src.pixeldrainUrl,
+        streamUrl: src.streamUrl,
+        durationSec: src.duration,
+        language: state.language,
+        poolCount: state.sources.length,
+        maxPool: state.maxPool,
+      }),
+    });
+
+    if (!response.ok) {
+      const errText = await response.text().catch(() => '');
+      throw new Error(`HTTP ${response.status} ${errText.slice(0, 120)}`);
+    }
+
+    const rawText = await response.text();
+    let payload = {};
+    try { payload = rawText ? JSON.parse(rawText) : {}; } catch (_) { payload = {}; }
+
+    if (payload?.paragraphs?.length || payload?.segments?.length || (Array.isArray(payload) && payload[0]?.paragraphs?.length)) {
+      await clearRealtimeSubscription();
+      applyTranscriptToSource(src, payload);
+      showNotice(`n8n fired and returned transcript for "${src.name}".`, 'info');
+    } else {
+      state.progressPct = 100;
+      state.progressLabel = 'n8n triggered (waiting for async/Supabase result)';
+      src.status = 'completed';
+      showNotice('n8n webhook fired (200 OK). Check n8n Executions tab.', 'info');
+    }
+  } catch (err) {
+    await clearRealtimeSubscription();
+    src.status = 'error';
+    state.progressPct = 0;
+    state.progressLabel = '';
+    console.error('[NewsCut] Webhook error:', err);
+    showNotice(`n8n webhook failed: ${err.message}`, 'error');
+  } finally {
+    state.isTranscribing = false;
+    renderAll();
+  }
+}
+
 
     function recomputeSearch() {
       const src = getActiveSource();
