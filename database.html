@@ -1740,6 +1740,169 @@ async function findCachedTranscript(src) {
       return { paragraphs, words };
     }
 
+    // async function startTranscription() {
+    //   const src = getActiveSource();
+    //   if (!src || state.isTranscribing) return;
+
+    //   const targetWebhook = getActiveWebhookUrl();
+
+    //   state.isTranscribing = true;
+    //   state.progressPct = 10;
+    //   state.progressLabel = 'Checking Supabase transcript cache...';
+    //   src.status = 'transcribing';
+    //   renderAll();
+
+    //   try {
+    //     // 1. Cache-first check in Supabase
+    //     const cached = await findCachedTranscript(src);
+    //     if (cached) {
+    //       const normCached = applyTranscriptToSource(src, cached);
+    //       showNotice(
+    //         `Loaded cached transcript from Supabase for "${src.name}" (${normCached.paragraphs.length} segments).`,
+    //         'info'
+    //       );
+    //       return;
+    //     }
+
+    //     // 2. Cache miss: subscribe to Realtime for this source_id, then trigger n8n
+    //     subscribeToTranscriptInsert(src);
+
+    //     if (targetWebhook) {
+    //       state.progressPct = 45;
+    //       state.progressLabel = 'Cache miss — dispatching job to n8n webhook...';
+    //       renderAll();
+
+    //       const response = await fetch(targetWebhook, {
+    //         method: 'POST',
+    //         headers: {
+    //           'Content-Type': 'application/json',
+    //           'ngrok-skip-browser-warning': 'true',
+    //         },
+    //         body: JSON.stringify({
+    //           sourceId: src.id,
+    //           fileName: src.name,
+    //           videoUrl: src.videoUrl || src.pixeldrainUrl || 'https://pixeldrain.com/u/7CLFunPW',
+    //           pixeldrainUrl: src.pixeldrainUrl || src.videoUrl || 'https://pixeldrain.com/u/7CLFunPW',
+    //           durationSec: src.duration,
+    //           language: state.language,
+    //           poolCount: state.sources.length,
+    //           maxPool: state.maxPool,
+    //         }),
+    //       });
+
+    //       if (!response.ok) {
+    //         throw new Error(`n8n webhook returned HTTP ${response.status}`);
+    //       }
+
+    //       state.progressPct = 85;
+    //       state.progressLabel = 'Parsing transcript words & timestamps...';
+    //       renderAll();
+
+    //       const json = await response.json();
+    //       const normalized = applyTranscriptToSource(src, json);
+    //       clearRealtimeSubscription();
+    //       showNotice(
+    //         `Transcription saved & ready for "${src.name}" (${normalized.paragraphs.length} segments).`,
+    //         'info'
+    //       );
+    //     } else {
+    //       await new Promise((r) => setTimeout(r, 650));
+    //       state.progressPct = 80;
+    //       state.progressLabel = 'Building 24h transcript index...';
+    //       renderAll();
+    //       await new Promise((r) => setTimeout(r, 300));
+    //       const sample = buildSample24HourTranscript(src.id);
+    //       applyTranscriptToSource(src, sample);
+    //       clearRealtimeSubscription();
+    //       showNotice(`Transcription ready for "${src.name}" (${sample.paragraphs.length} segments).`, 'info');
+    //     }
+    //   } catch (err) {
+    //     clearRealtimeSubscription();
+    //     src.status = 'error';
+    //     state.progressPct = 0;
+    //     state.progressLabel = '';
+    //     showNotice(`Transcription failed: ${err && err.message ? err.message : 'Network or webhook error'}.`, 'error');
+    //   } finally {
+    //     state.isTranscribing = false;
+    //     renderAll();
+    //   }
+    // }
+    function buildSourceUrlCandidates(src) {
+      const rawValues = [src?.videoUrl, src?.pixeldrainUrl]
+        .map((v) => String(v || '').trim())
+        .filter(Boolean);
+
+      const candidates = new Set();
+
+      for (const raw of rawValues) {
+        candidates.add(raw);
+        candidates.add(raw.replace(/\/+$/, ''));
+
+        try {
+          const u = new URL(raw);
+          u.hash = '';
+          u.pathname = u.pathname.replace(/\/+$/, '');
+          candidates.add(u.toString());
+
+          const altProto = u.protocol === 'https:' ? 'http:' : 'https:';
+          const alt = new URL(u.toString());
+          alt.protocol = altProto;
+          candidates.add(alt.toString());
+
+          const pdMatch = u.pathname.match(/\/(?:u|d|api\/file)\/([A-Za-z0-9]+)/);
+          if (u.hostname.includes('pixeldrain.com') && pdMatch) {
+            const id = pdMatch[1];
+            candidates.add(`https://pixeldrain.com/u/${id}`);
+            candidates.add(`https://pixeldrain.com/api/file/${id}`);
+            candidates.add(`https://pixeldrain.com/api/file/${id}?download`);
+          }
+        } catch (_) {}
+      }
+
+      return Array.from(candidates);
+    }
+
+    async function findCachedTranscript(src) {
+      if (!supabase) {
+        console.warn('[NewsCut] Supabase client is missing in config.js.');
+        return null;
+      }
+
+      const candidates = buildSourceUrlCandidates(src);
+
+      if (candidates.length > 0) {
+        const { data: rows, error: urlErr } = await supabase
+          .from('transcripts')
+          .select('source_id, source_url, file_name, language, paragraphs, status, created_at')
+          .in('source_url', candidates)
+          .order('created_at', { ascending: false })
+          .limit(1);
+
+        if (urlErr) {
+          console.error('[NewsCut] Supabase source_url lookup error:', urlErr);
+        } else {
+          const hit = rows?.[0];
+          if (hit && Array.isArray(hit.paragraphs) && hit.paragraphs.length > 0) {
+            return hit;
+          }
+        }
+      }
+
+      const { data: bySource, error: srcErr } = await supabase
+        .from('transcripts')
+        .select('source_id, source_url, file_name, language, paragraphs, status, created_at')
+        .eq('source_id', src.id)
+        .maybeSingle();
+
+      if (srcErr) {
+        console.error('[NewsCut] Supabase source_id lookup error:', srcErr);
+      } else if (bySource && Array.isArray(bySource.paragraphs) && bySource.paragraphs.length > 0) {
+        return bySource;
+      }
+
+      return null;
+    }
+
     async function startTranscription() {
       const src = getActiveSource();
       if (!src || state.isTranscribing) return;
@@ -1748,41 +1911,43 @@ async function findCachedTranscript(src) {
 
       state.isTranscribing = true;
       state.progressPct = 10;
-      state.progressLabel = 'Checking Supabase transcript cache...';
+      state.progressLabel = 'Checking Supabase cache by source_url...';
       src.status = 'transcribing';
       renderAll();
 
       try {
-        // 1. Cache-first check in Supabase
         const cached = await findCachedTranscript(src);
         if (cached) {
-          const normCached = applyTranscriptToSource(src, cached);
+          await clearRealtimeSubscription();
+          const normalized = applyTranscriptToSource(src, cached);
           showNotice(
-            `Loaded cached transcript from Supabase for "${src.name}" (${normCached.paragraphs.length} segments).`,
+            `Loaded cached transcript for "${src.name}" (${normalized.paragraphs.length} segments).`,
             'info'
           );
           return;
         }
 
-        // 2. Cache miss: subscribe to Realtime for this source_id, then trigger n8n
         subscribeToTranscriptInsert(src);
+
+        const resolvedUrl =
+          (src.videoUrl || src.pixeldrainUrl || 'https://pixeldrain.com/u/7CLFunPW').trim();
 
         if (targetWebhook) {
           state.progressPct = 45;
-          state.progressLabel = 'Cache miss — dispatching job to n8n webhook...';
+          state.progressLabel = 'Cache miss — sending job to n8n...';
           renderAll();
 
           const response = await fetch(targetWebhook, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'ngrok-skip-browser-warning': 'true',
             },
             body: JSON.stringify({
               sourceId: src.id,
+              sourceUrl: resolvedUrl,
               fileName: src.name,
-              videoUrl: src.videoUrl || src.pixeldrainUrl || 'https://pixeldrain.com/u/7CLFunPW',
-              pixeldrainUrl: src.pixeldrainUrl || src.videoUrl || 'https://pixeldrain.com/u/7CLFunPW',
+              videoUrl: resolvedUrl,
+              pixeldrainUrl: resolvedUrl.includes('pixeldrain.com') ? resolvedUrl : null,
               durationSec: src.duration,
               language: state.language,
               poolCount: state.sources.length,
@@ -1795,33 +1960,32 @@ async function findCachedTranscript(src) {
           }
 
           state.progressPct = 85;
-          state.progressLabel = 'Parsing transcript words & timestamps...';
+          state.progressLabel = 'Parsing transcript...';
           renderAll();
 
           const json = await response.json();
           const normalized = applyTranscriptToSource(src, json);
-          clearRealtimeSubscription();
+          await clearRealtimeSubscription();
           showNotice(
-            `Transcription saved & ready for "${src.name}" (${normalized.paragraphs.length} segments).`,
+            `Transcription ready for "${src.name}" (${normalized.paragraphs.length} segments).`,
             'info'
           );
         } else {
-          await new Promise((r) => setTimeout(r, 650));
-          state.progressPct = 80;
-          state.progressLabel = 'Building 24h transcript index...';
-          renderAll();
-          await new Promise((r) => setTimeout(r, 300));
+          await new Promise((r) => setTimeout(r, 500));
           const sample = buildSample24HourTranscript(src.id);
           applyTranscriptToSource(src, sample);
-          clearRealtimeSubscription();
-          showNotice(`Transcription ready for "${src.name}" (${sample.paragraphs.length} segments).`, 'info');
+          await clearRealtimeSubscription();
+          showNotice(`Sample transcript ready for "${src.name}".`, 'info');
         }
       } catch (err) {
-        clearRealtimeSubscription();
+        await clearRealtimeSubscription();
         src.status = 'error';
         state.progressPct = 0;
         state.progressLabel = '';
-        showNotice(`Transcription failed: ${err && err.message ? err.message : 'Network or webhook error'}.`, 'error');
+        showNotice(
+          `Transcription failed: ${err && err.message ? err.message : 'Network or webhook error'}.`,
+          'error'
+        );
       } finally {
         state.isTranscribing = false;
         renderAll();
