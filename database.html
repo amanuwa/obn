@@ -678,7 +678,13 @@ function getActiveTranscribeWebhookUrl() {
       if (typeof saved.maxPool === 'number') state.maxPool = Math.max(1, Math.min(MAX_FOOTAGE_POOL, saved.maxPool));
     } catch (_) {}
 
-    function getActiveWebhookUrl() { return (state.webhookUrl && state.webhookUrl.trim()) || DEFAULT_WEBHOOK_URL; }
+    function getActiveTranscribeWebhookUrl() {
+      return (state.webhookUrl && state.webhookUrl.trim()) || DEFAULT_TRANSCRIBE_WEBHOOK_URL;
+    }
+
+    function getSourcePublicUrl(src) {
+      return String(src?.publicUrl || src?.streamUrl || src?.pixeldrainUrl || '').trim();
+    }
     function showNotice(msg, type = 'info') { els.noticeBanner.className = `notice-banner ${type}`; els.noticeText.textContent = msg; els.noticeBanner.style.display = 'flex'; }
     function hideNotice() { els.noticeBanner.style.display = 'none'; }
 
