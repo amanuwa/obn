@@ -1114,27 +1114,30 @@ function getActiveTranscribeWebhookUrl() {
 
     async function pushToPixeldrainAndTranscribe(src) {
       if (!src || state.isTranscribing) {
-        console.warn('[NewsCut] Aborted pushToPixeldrainAndTranscribe:', { hasSrc: Boolean(src), isTranscribing: state.isTranscribing });
+        console.warn('[NewsCut] Aborted pushToPixeldrainAndTranscribe:', {
+          hasSrc: Boolean(src),
+          isTranscribing: state.isTranscribing,
+        });
         return;
       }
 
-      const targetWebhook = getActiveWebhookUrl();
-      console.log('[NewsCut] Active webhook resolved:', {
+      const targetWebhook = getActiveUploadWebhookUrl();
+      console.log('[NewsCut] Active upload webhook resolved:', {
         targetWebhook,
-        fromState: state.webhookUrl,
-        fromConfigDefault: DEFAULT_WEBHOOK_URL,
+        fromState: state.uploadWebhookUrl,
+        fromConfigDefault: DEFAULT_UPLOAD_WEBHOOK_URL,
       });
 
       if (!targetWebhook) {
-        console.error('[NewsCut] Missing webhook URL in both state and config.js');
-        showNotice('No n8n webhook URL set. Open ⚙ n8n Settings and paste your webhook URL.', 'error');
+        console.error('[NewsCut] Missing upload webhook URL in both state and config.js');
+        showNotice('No n8n upload webhook URL set. Check N8N_UPLOAD_WEBHOOK in config.js.', 'error');
         return;
       }
 
       state.isTranscribing = true;
       src.status = 'transcribing';
       state.progressPct = 50;
-      state.progressLabel = 'Firing n8n webhook...';
+      state.progressLabel = 'Firing n8n upload webhook...';
       renderAll();
 
       try {
@@ -1174,6 +1177,7 @@ function getActiveTranscribeWebhookUrl() {
         renderAll();
       }
     }
+
 
 
 
