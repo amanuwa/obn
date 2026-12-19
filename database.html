@@ -508,7 +508,7 @@
 
   <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-    import { N8N_database_WEBHOOK, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+    import { N8N_database_WEBHOOK, SUPABASE_URL, SUPABASE_ANON_KEY ,N8N_UPLOAD_WEBHOOK} from './config.js';
 
     const supabase = SUPABASE_URL && SUPABASE_ANON_KEY ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
     const SUPABASE_MEDIA_BUCKET = 'broadcast-media';
@@ -526,10 +526,12 @@
     const PIXELS_PER_SEC = 18;
     const SOURCE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#06b6d4', '#f97316', '#84cc16', '#e11d48', '#14b8a6'];
     const STORAGE_KEY = 'newscut_n8n_prototype_v1';
-    const DEFAULT_WEBHOOK_URL = typeof N8N_database_WEBHOOK === 'string' ? N8N_database_WEBHOOK.trim() : '';
+   const DEFAULT_UPLOAD_WEBHOOK_URL = typeof N8N_UPLOAD_WEBHOOK === 'string' ? N8N_UPLOAD_WEBHOOK.trim() : '';
+  const DEFAULT_TRANSCRIBE_WEBHOOK_URL = typeof N8N_database_WEBHOOK === 'string' ? N8N_database_WEBHOOK.trim() : '';
 
     const state = {
-      webhookUrl: DEFAULT_WEBHOOK_URL,
+      uploadWebhookUrl: DEFAULT_UPLOAD_WEBHOOK_URL,
+  webhookUrl: DEFAULT_TRANSCRIBE_WEBHOOK_URL,
       language: 'am-ET',
       maxPool: MAX_FOOTAGE_POOL,
       sources: [],
@@ -556,7 +558,13 @@
       isPlayingSequence: false,
       editVideoAvailable: false,
     };
+function getActiveUploadWebhookUrl() {
+  return (state.uploadWebhookUrl && state.uploadWebhookUrl.trim()) || DEFAULT_UPLOAD_WEBHOOK_URL;
+}
 
+function getActiveTranscribeWebhookUrl() {
+  return (state.webhookUrl && state.webhookUrl.trim()) || DEFAULT_TRANSCRIBE_WEBHOOK_URL;
+}
     const els = {
       poolCounterPill: document.getElementById('poolCounterPill'),
       globalStatusPill: document.getElementById('globalStatusPill'),
