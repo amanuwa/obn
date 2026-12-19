@@ -1017,11 +1017,108 @@
         }
       });
     }
+    function fireN8nWebhookViaForm(targetWebhook, payload) {
+      const diagId = `n8n_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const startedAt = performance.now();
+
+      console.group(`[NewsCut][${diagId}] Firing n8n webhook via form`);
+      console.log('Target URL:', targetWebhook);
+      console.log('Origin:', window.location.origin);
+      console.log('Payload summary:', {
+        sourceId: payload?.sourceId,
+        fileName: payload?.fileName,
+        language: payload?.language,
+        hasSourceUrl: Boolean(payload?.sourceUrl),
+      });
+
+      return new Promise((resolve, reject) => {
+        let settled = false;
+        let cleanupTimer = null;
+        let timeoutTimer = null;
+
+        const finish = (outcome, details = {}) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeoutTimer);
+          const elapsedMs = Math.round(performance.now() - startedAt);
+          console.log(`[NewsCut][${diagId}] Outcome: ${outcome} (${elapsedMs}ms)`, details);
+          console.groupEnd();
+
+          cleanupTimer = setTimeout(() => {
+            try { form.remove(); } catch (_) {}
+            try { iframe.remove(); } catch (_) {}
+          }, 1500);
+
+          resolve({ fired: true, outcome, elapsedMs, ...details });
+        };
+
+        let iframe;
+        let form;
+
+        try {
+          const frameName = `n8n_frame_${Date.now()}`;
+          iframe = document.createElement('iframe');
+          iframe.name = frameName;
+          iframe.style.display = 'none';
+
+          form = document.createElement('form');
+          form.method = 'POST';
+          form.action = targetWebhook;
+          form.target = frameName;
+          form.enctype = 'application/x-www-form-urlencoded';
+          form.style.display = 'none';
+
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = 'payload';
+          input.value = JSON.stringify(payload);
+          form.appendChild(input);
+
+          iframe.addEventListener('load', () => {
+            let iframeHref = '(cross-origin / unreadable)';
+            try { iframeHref = iframe.contentWindow?.location?.href || iframeHref; } catch (_) {}
+            finish('iframe_load', { iframeHref });
+          }, { once: true });
+
+          iframe.addEventListener('error', (ev) => {
+            console.error(`[NewsCut][${diagId}] iframe error event`, ev);
+          }, { once: true });
+
+          document.body.appendChild(iframe);
+          document.body.appendChild(form);
+
+          console.log(`[NewsCut][${diagId}] Submitting form to ${frameName}...`);
+          form.submit();
+
+          timeoutTimer = setTimeout(() => {
+            console.warn(`[NewsCut][${diagId}] No iframe load within 4000ms (may still be in-flight, blocked, or 404/ngrok-interrupted)`);
+            finish('timeout_4000ms', { timeout: true });
+          }, 4000);
+        } catch (err) {
+          clearTimeout(timeoutTimer);
+          clearTimeout(cleanupTimer);
+          console.error(`[NewsCut][${diagId}] Synchronous submit failure:`, err);
+          console.groupEnd();
+          reject(err);
+        }
+      });
+    }
 
     async function pushToPixeldrainAndTranscribe(src) {
-      if (!src || state.isTranscribing) return;
+      if (!src || state.isTranscribing) {
+        console.warn('[NewsCut] Aborted pushToPixeldrainAndTranscribe:', { hasSrc: Boolean(src), isTranscribing: state.isTranscribing });
+        return;
+      }
+
       const targetWebhook = getActiveWebhookUrl();
+      console.log('[NewsCut] Active webhook resolved:', {
+        targetWebhook,
+        fromState: state.webhookUrl,
+        fromConfigDefault: DEFAULT_WEBHOOK_URL,
+      });
+
       if (!targetWebhook) {
+        console.error('[NewsCut] Missing webhook URL in both state and config.js');
         showNotice('No n8n webhook URL set. Open ⚙ n8n Settings and paste your webhook URL.', 'error');
         return;
       }
@@ -1035,7 +1132,7 @@
       try {
         subscribeToTranscriptInsert(src);
 
-        await fireN8nWebhookViaForm(targetWebhook, {
+        const payload = {
           sourceId: src.id,
           fileName: src.name,
           fileSize: src.file?.size || 0,
@@ -1048,13 +1145,17 @@
           language: state.language,
           poolCount: state.sources.length,
           maxPool: state.maxPool,
-        });
+        };
+
+        const result = await fireN8nWebhookViaForm(targetWebhook, payload);
+        console.log('[NewsCut] fireN8nWebhookViaForm returned:', result);
 
         state.progressPct = 100;
-        state.progressLabel = 'n8n webhook fired (check n8n Executions / Supabase)';
+        state.progressLabel = `n8n webhook fired (${result.outcome}) — verify in n8n`;
         src.status = 'completed';
-        showNotice('Fired n8n webhook. Check n8n Executions.', 'info');
+        showNotice(`Fired n8n webhook (${result.outcome}). Check n8n Executions.`, 'info');
       } catch (err) {
+        console.error('[NewsCut] pushToPixeldrainAndTranscribe failed:', err);
         await clearRealtimeSubscription();
         src.status = 'error';
         state.progressPct = 0;
@@ -1065,6 +1166,7 @@
         renderAll();
       }
     }
+
 
 
     function recomputeSearch() {
