@@ -568,9 +568,7 @@ function getActiveUploadWebhookUrl() {
   return (state.uploadWebhookUrl && state.uploadWebhookUrl.trim()) || DEFAULT_UPLOAD_WEBHOOK_URL;
 }
 
-function getActiveTranscribeWebhookUrl() {
-  return (state.webhookUrl && state.webhookUrl.trim()) || DEFAULT_TRANSCRIBE_WEBHOOK_URL;
-}
+
     const els = {
       poolCounterPill: document.getElementById('poolCounterPill'),
       globalStatusPill: document.getElementById('globalStatusPill'),
