@@ -323,7 +323,7 @@
           <div id="transcriptEmptyState" class="empty-state">
             <div style="font-size: 24px; opacity: 0.5;">📄</div>
             <div style="font-size: 12px; font-weight: 600; color: #94a3b8;">Click 📁 Choose File to preview &amp; confirm transcription</div>
-            <div class="field-hint">After confirmation, the file uploads to Pixeldrain, checks Supabase cache, or runs n8n.</div>
+            <div class="field-hint">After confirmation, the file uploads to Supabase Storage, checks cache, or fires n8n.</div>
           </div>
           <div id="virtualSpacer" class="virtual-spacer" style="display: none;">
             <div id="virtualItems" class="virtual-items"></div>
@@ -453,7 +453,7 @@
       <div class="modal-header">
         <div>
           <h2 id="confirmModalTitle" style="font-size: 15px; font-weight: 800; color: #fff;">Allow Upload &amp; Transcription</h2>
-          <p class="field-hint">Confirming uploads this file to Pixeldrain, checks Supabase cache, and triggers n8n if needed.</p>
+          <p class="field-hint">Confirming uploads this file to Supabase Storage, checks cache, and triggers n8n if needed.</p>
         </div>
         <button id="closeConfirmModalBtn" class="btn btn-ghost">✕</button>
       </div>
@@ -511,6 +511,7 @@
     import { N8N_database_WEBHOOK, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
     const supabase = SUPABASE_URL && SUPABASE_ANON_KEY ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    const SUPABASE_MEDIA_BUCKET = 'broadcast-media';
     let activeRealtimeChannel = null;
 
     async function clearRealtimeSubscription() {
@@ -853,48 +854,27 @@
       state.pendingConfirmSourceId = null;
     }
 
-const SUPABASE_MEDIA_BUCKET = 'broadcast-media'; // create this as a Public bucket in Supabase Storage
+    async function uploadMediaToSupabase(file, onProgress) {
+      if (!supabase) throw new Error('Supabase client is not initialized in config.js');
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const storagePath = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safeName}`;
+      if (typeof onProgress === 'function') onProgress(15);
 
-async function uploadFileToPixeldrain(file, onProgress) {
-  if (!supabase) {
-    throw new Error('Supabase client is not initialized in config.js');
-  }
+      const { data, error } = await supabase.storage
+        .from(SUPABASE_MEDIA_BUCKET)
+        .upload(storagePath, file, {
+          cacheControl: '3600',
+          upsert: false,
+          contentType: file.type || 'application/octet-stream',
+        });
 
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-  const storagePath = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safeName}`;
+      if (error) throw new Error(`Supabase Storage upload failed: ${error.message}`);
+      if (typeof onProgress === 'function') onProgress(100);
 
-  if (typeof onProgress === 'function') onProgress(15);
-
-  const { data, error } = await supabase.storage
-    .from(SUPABASE_MEDIA_BUCKET)
-    .upload(storagePath, file, {
-      cacheControl: '3600',
-      upsert: false,
-      contentType: file.type || 'application/octet-stream',
-    });
-
-  if (error) {
-    throw new Error(`Supabase Storage upload failed: ${error.message}`);
-  }
-
-  if (typeof onProgress === 'function') onProgress(100);
-
-  const { data: pub } = supabase.storage
-    .from(SUPABASE_MEDIA_BUCKET)
-    .getPublicUrl(data.path);
-
-  const publicUrl = pub?.publicUrl;
-  if (!publicUrl) {
-    throw new Error('Could not resolve Supabase public URL');
-  }
-
-  return {
-    id: data.path,
-    pageUrl: publicUrl,
-    streamUrl: publicUrl,
-  };
-}
-
+      const { data: pub } = supabase.storage.from(SUPABASE_MEDIA_BUCKET).getPublicUrl(data.path);
+      if (!pub?.publicUrl) throw new Error('Could not resolve Supabase public URL');
+      return { id: data.path, pageUrl: pub.publicUrl, streamUrl: pub.publicUrl };
+    }
 
     function normalizeN8nTranscript(payload, sourceId) {
       const data = Array.isArray(payload) ? payload[0] : payload;
@@ -951,19 +931,6 @@ async function uploadFileToPixeldrain(file, onProgress) {
       for (const raw of rawValues) {
         candidates.add(raw);
         candidates.add(raw.replace(/\/+$/, ''));
-        try {
-          const u = new URL(raw);
-          u.hash = '';
-          u.pathname = u.pathname.replace(/\/+$/, '');
-          candidates.add(u.toString());
-          const pdMatch = u.pathname.match(/\/(?:u|d|api\/file)\/([A-Za-z0-9]+)/i);
-          if (u.hostname.includes('pixeldrain.com') && pdMatch) {
-            const id = pdMatch[1];
-            candidates.add(`https://pixeldrain.com/u/${id}`);
-            candidates.add(`https://pixeldrain.com/api/file/${id}`);
-            candidates.add(`https://pixeldrain.com/api/file/${id}?download`);
-          }
-        } catch (_) {}
       }
       return Array.from(candidates);
     }
@@ -1004,127 +971,144 @@ async function uploadFileToPixeldrain(file, onProgress) {
         .subscribe();
     }
 
+    function fireN8nWebhookViaForm(targetWebhook, payload) {
+      return new Promise((resolve, reject) => {
+        try {
+          const frameName = `n8n_frame_${Date.now()}`;
+          const iframe = document.createElement('iframe');
+          iframe.name = frameName;
+          iframe.style.display = 'none';
+
+          const form = document.createElement('form');
+          form.method = 'POST';
+          form.action = targetWebhook;
+          form.target = frameName;
+          form.enctype = 'application/x-www-form-urlencoded';
+          form.style.display = 'none';
+
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = 'payload';
+          input.value = JSON.stringify(payload);
+          form.appendChild(input);
+
+          const cleanup = () => {
+            setTimeout(() => {
+              form.remove();
+              iframe.remove();
+            }, 1500);
+          };
+
+          iframe.addEventListener('load', () => {
+            cleanup();
+            resolve({ fired: true });
+          }, { once: true });
+
+          document.body.appendChild(iframe);
+          document.body.appendChild(form);
+          form.submit();
+
+          setTimeout(() => {
+            cleanup();
+            resolve({ fired: true, timeout: true });
+          }, 4000);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
     async function pushToPixeldrainAndTranscribe(src) {
-  if (!src || state.isTranscribing) return;
+      if (!src || state.isTranscribing) return;
+      const targetWebhook = getActiveWebhookUrl();
+      if (!targetWebhook) {
+        showNotice('No n8n webhook URL set. Open ⚙ n8n Settings and paste your webhook URL.', 'error');
+        return;
+      }
 
-  const targetWebhook = getActiveWebhookUrl();
-  if (!targetWebhook) {
-    showNotice('No n8n webhook URL set. Open ⚙ n8n Settings and paste your webhook URL.', 'error');
-    return;
-  }
-
-  state.isTranscribing = true;
-  src.status = 'transcribing';
-  state.progressPct = 10;
-  state.progressLabel = 'Preparing upload...';
-  renderAll();
-
-  let mediaUrl = src.pixeldrainUrl || src.streamUrl || null;
-
-  // 1) Try storage upload with a hard timeout so it never locks the UI forever
-  if (!mediaUrl && src.file) {
-    try {
-      const uploaded = await Promise.race([
-        uploadFileToPixeldrain(src.file, (pct) => {
-          src.uploadProgress = pct;
-          state.progressPct = Math.max(10, Math.min(55, Math.round(pct * 0.55)));
-          state.progressLabel = `Uploading media (${pct}%)...`;
-          renderAll();
-        }),
-        new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Upload timed out after 25s')), 25000)
-        ),
-      ]);
-      mediaUrl = uploaded.streamUrl || uploaded.pageUrl;
-      src.pixeldrainUrl = uploaded.pageUrl;
-      src.streamUrl = uploaded.streamUrl;
-      src.uploadStatus = 'uploaded';
-    } catch (uploadErr) {
-      console.warn('[NewsCut] Storage upload skipped/failed, firing n8n anyway:', uploadErr);
-      src.uploadStatus = 'failed';
-      showNotice(`Upload skipped (${uploadErr.message}). Firing n8n webhook directly...`, 'warn');
-    }
-  }
-
-  // 2) Optional cache check (non-blocking)
-  try {
-    state.progressPct = 65;
-    state.progressLabel = 'Checking Supabase cache...';
-    renderAll();
-    const cached = await findCachedTranscript(src);
-    if (cached) {
-      await clearRealtimeSubscription();
-      applyTranscriptToSource(src, cached);
-      showNotice(`Loaded cached transcript for "${src.name}".`, 'info');
-      state.isTranscribing = false;
+      state.isTranscribing = true;
+      src.status = 'transcribing';
+      state.progressPct = 10;
+      state.progressLabel = 'Uploading media...';
       renderAll();
-      return;
+
+      let mediaUrl = src.pixeldrainUrl || src.streamUrl || null;
+
+      if (!mediaUrl && src.file) {
+        try {
+          const uploaded = await Promise.race([
+            uploadMediaToSupabase(src.file, (pct) => {
+              src.uploadProgress = pct;
+              state.progressPct = Math.max(10, Math.min(55, Math.round(pct * 0.55)));
+              state.progressLabel = `Uploading media (${pct}%)...`;
+              renderAll();
+            }),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Upload timed out after 25s')), 25000)),
+          ]);
+          mediaUrl = uploaded.streamUrl || uploaded.pageUrl;
+          src.pixeldrainUrl = uploaded.pageUrl;
+          src.streamUrl = uploaded.streamUrl;
+          src.uploadStatus = 'uploaded';
+        } catch (uploadErr) {
+          console.warn('[NewsCut] Storage upload skipped/failed, firing n8n anyway:', uploadErr);
+          src.uploadStatus = 'failed';
+          showNotice(`Upload skipped (${uploadErr.message}). Firing n8n webhook...`, 'warn');
+        }
+      }
+
+      try {
+        state.progressPct = 65;
+        state.progressLabel = 'Checking Supabase cache...';
+        renderAll();
+        const cached = await findCachedTranscript(src);
+        if (cached) {
+          await clearRealtimeSubscription();
+          applyTranscriptToSource(src, cached);
+          showNotice(`Loaded cached transcript for "${src.name}".`, 'info');
+          state.isTranscribing = false;
+          renderAll();
+          return;
+        }
+      } catch (cacheErr) {
+        console.warn('[NewsCut] Cache check failed, continuing to n8n:', cacheErr);
+      }
+
+      try {
+        subscribeToTranscriptInsert(src);
+        state.progressPct = 85;
+        state.progressLabel = 'Firing n8n webhook...';
+        renderAll();
+
+        await fireN8nWebhookViaForm(targetWebhook, {
+          sourceId: src.id,
+          fileName: src.name,
+          fileSize: src.file?.size || 0,
+          mimeType: src.file?.type || '',
+          sourceUrl: mediaUrl,
+          videoUrl: mediaUrl,
+          pixeldrainUrl: src.pixeldrainUrl,
+          streamUrl: src.streamUrl,
+          durationSec: src.duration,
+          language: state.language,
+          poolCount: state.sources.length,
+          maxPool: state.maxPool,
+        });
+
+        state.progressPct = 100;
+        state.progressLabel = 'n8n webhook fired (check n8n Executions / Supabase)';
+        src.status = 'completed';
+        showNotice('Fired n8n webhook. Check n8n Executions.', 'info');
+      } catch (err) {
+        await clearRealtimeSubscription();
+        src.status = 'error';
+        state.progressPct = 0;
+        state.progressLabel = '';
+        showNotice(`n8n webhook failed: ${err.message}`, 'error');
+      } finally {
+        state.isTranscribing = false;
+        renderAll();
+      }
     }
-  } catch (cacheErr) {
-    console.warn('[NewsCut] Cache check failed, continuing to n8n:', cacheErr);
-  }
-
-  // 3) Fire n8n webhook (with ngrok interstitial bypass header)
-  try {
-    subscribeToTranscriptInsert(src);
-    state.progressPct = 82;
-    state.progressLabel = 'Firing n8n webhook...';
-    renderAll();
-
-    const response = await fetch(targetWebhook, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'ngrok-skip-browser-warning': 'true',
-      },
-      body: JSON.stringify({
-        sourceId: src.id,
-        fileName: src.name,
-        fileSize: src.file?.size || 0,
-        mimeType: src.file?.type || '',
-        sourceUrl: mediaUrl,
-        videoUrl: mediaUrl,
-        pixeldrainUrl: src.pixeldrainUrl,
-        streamUrl: src.streamUrl,
-        durationSec: src.duration,
-        language: state.language,
-        poolCount: state.sources.length,
-        maxPool: state.maxPool,
-      }),
-    });
-
-    if (!response.ok) {
-      const errText = await response.text().catch(() => '');
-      throw new Error(`HTTP ${response.status} ${errText.slice(0, 120)}`);
-    }
-
-    const rawText = await response.text();
-    let payload = {};
-    try { payload = rawText ? JSON.parse(rawText) : {}; } catch (_) { payload = {}; }
-
-    if (payload?.paragraphs?.length || payload?.segments?.length || (Array.isArray(payload) && payload[0]?.paragraphs?.length)) {
-      await clearRealtimeSubscription();
-      applyTranscriptToSource(src, payload);
-      showNotice(`n8n fired and returned transcript for "${src.name}".`, 'info');
-    } else {
-      state.progressPct = 100;
-      state.progressLabel = 'n8n triggered (waiting for async/Supabase result)';
-      src.status = 'completed';
-      showNotice('n8n webhook fired (200 OK). Check n8n Executions tab.', 'info');
-    }
-  } catch (err) {
-    await clearRealtimeSubscription();
-    src.status = 'error';
-    state.progressPct = 0;
-    state.progressLabel = '';
-    console.error('[NewsCut] Webhook error:', err);
-    showNotice(`n8n webhook failed: ${err.message}`, 'error');
-  } finally {
-    state.isTranscribing = false;
-    renderAll();
-  }
-}
-
 
     function recomputeSearch() {
       const src = getActiveSource();
@@ -1405,7 +1389,7 @@ async function uploadFileToPixeldrain(file, onProgress) {
         ? `"${displayWord.text}" @ ${formatHMS(displayWord.start, true)}`
         : src
         ? src.isAudio
-          ? `Audio loaded • ${src.pixeldrainUrl ? 'Uploaded to Pixeldrain' : 'Awaiting confirmation'}`
+          ? `Audio loaded • ${src.pixeldrainUrl ? 'Uploaded' : 'Awaiting confirmation'}`
           : 'Type a word to locate its timestamp & set IN/OUT'
         : 'Pick a video or audio file from your PC';
 
@@ -1501,7 +1485,7 @@ async function uploadFileToPixeldrain(file, onProgress) {
         els.sourceStatusChip.textContent =
           src.status === 'completed' ? 'Indexed' :
           src.status === 'transcribing' ? 'Uploading/n8n' :
-          src.pixeldrainUrl ? 'On Pixeldrain' : 'Local Preview';
+          src.pixeldrainUrl ? 'Uploaded' : 'Local Preview';
       } else {
         els.sourceMetaCard.style.display = 'none';
       }
@@ -1546,7 +1530,7 @@ async function uploadFileToPixeldrain(file, onProgress) {
       if (!file) return;
       const src = addLocalSource(file);
       if (src) {
-        showNotice(`Previewing "${file.name}" locally. Confirm to push to Pixeldrain & transcribe.`, 'info');
+        showNotice(`Previewing "${file.name}" locally. Confirm to upload & transcribe.`, 'info');
         openConfirmModal(src);
       }
       e.target.value = '';
