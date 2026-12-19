@@ -318,6 +318,10 @@
             <span id="sourceStatusChip" class="badge-chip">Local Only</span>
           </div>
         </div>
+        <div id="publicUrlRow" class="field-group" style="display: none; flex-shrink: 0;">
+          <label for="publicMediaUrlInput" class="field-label">Public Media URL (for n8n transcription)</label>
+          <input id="publicMediaUrlInput" type="url" class="field-input font-mono" placeholder="https://.../video.mp4" />
+        </div>
 
         <div id="transcriptViewport" class="transcript-viewport" aria-label="Virtualized Transcript">
           <div id="transcriptEmptyState" class="empty-state">
@@ -526,8 +530,10 @@
     const PIXELS_PER_SEC = 18;
     const SOURCE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#06b6d4', '#f97316', '#84cc16', '#e11d48', '#14b8a6'];
     const STORAGE_KEY = 'newscut_n8n_prototype_v1';
-   const DEFAULT_UPLOAD_WEBHOOK_URL = typeof N8N_UPLOAD_WEBHOOK === 'string' ? N8N_UPLOAD_WEBHOOK.trim() : '';
-  const DEFAULT_TRANSCRIBE_WEBHOOK_URL = typeof N8N_database_WEBHOOK === 'string' ? N8N_database_WEBHOOK.trim() : '';
+    const DEFAULT_TRANSCRIBE_WEBHOOK_URL =
+      typeof N8N_database_WEBHOOK === 'string' ? N8N_database_WEBHOOK.trim() : '';
+    const DEFAULT_WEBHOOK_URL = DEFAULT_TRANSCRIBE_WEBHOOK_URL;
+
 
     const state = {
       uploadWebhookUrl: DEFAULT_UPLOAD_WEBHOOK_URL,
