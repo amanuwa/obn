@@ -966,102 +966,59 @@
         .subscribe();
     }
 
-    function fireN8nWebhookViaForm(targetWebhook, payload) {
-      const diagId = `n8n_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-      const startedAt = performance.now();
+       function buildTranscribePayload(src, publicUrl) {
+      return {
+        sourceId: src.id,
+        fileName: src.name,
+        fileSize: src.file?.size || 0,
+        mimeType: src.file?.type || (src.isAudio ? 'audio/mpeg' : 'video/mp4'),
+        publicUrl,
+        sourceUrl: publicUrl,
+        videoUrl: publicUrl,
+        streamUrl: publicUrl,
+        durationSec: src.duration || 0,
+        language: state.language,
+        poolCount: state.sources.length,
+        maxPool: state.maxPool,
+      };
+    }
 
-      console.group(`[NewsCut][${diagId}] Firing n8n webhook via form`);
-      console.log('Target URL:', targetWebhook);
-      console.log('Origin:', window.location.origin);
-      console.log('Payload summary:', {
-        sourceId: payload?.sourceId,
-        fileName: payload?.fileName,
-        language: payload?.language,
-        hasSourceUrl: Boolean(payload?.sourceUrl),
+    async function sendTranscriptionWebhook(targetWebhook, payload) {
+      const res = await fetch(targetWebhook, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'ngrok-skip-browser-warning': 'true',
+        },
+        body: JSON.stringify(payload),
       });
 
-      return new Promise((resolve, reject) => {
-        let settled = false;
-        let cleanupTimer = null;
-        let timeoutTimer = null;
+      const rawText = await res.text().catch(() => '');
+      let data = null;
+      try { data = rawText ? JSON.parse(rawText) : null; } catch (_) {}
 
-        const finish = (outcome, details = {}) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timeoutTimer);
-          const elapsedMs = Math.round(performance.now() - startedAt);
-          console.log(`[NewsCut][${diagId}] Outcome: ${outcome} (${elapsedMs}ms)`, details);
-          console.groupEnd();
+      if (!res.ok) {
+        throw new Error(`n8n returned HTTP ${res.status}${rawText ? `: ${rawText.slice(0, 180)}` : ''}`);
+      }
 
-          cleanupTimer = setTimeout(() => {
-            try { form.remove(); } catch (_) {}
-            try { iframe.remove(); } catch (_) {}
-          }, 1500);
-
-          resolve({ fired: true, outcome, elapsedMs, ...details });
-        };
-
-        let iframe;
-        let form;
-
-        try {
-          const frameName = `n8n_frame_${Date.now()}`;
-          iframe = document.createElement('iframe');
-          iframe.name = frameName;
-          iframe.style.display = 'none';
-
-          form = document.createElement('form');
-          form.method = 'POST';
-          form.action = targetWebhook;
-          form.target = frameName;
-          form.enctype = 'application/x-www-form-urlencoded';
-          form.style.display = 'none';
-
-          const input = document.createElement('input');
-          input.type = 'hidden';
-          input.name = 'payload';
-          input.value = JSON.stringify(payload);
-          form.appendChild(input);
-
-          iframe.addEventListener('load', () => {
-            let iframeHref = '(cross-origin / unreadable)';
-            try { iframeHref = iframe.contentWindow?.location?.href || iframeHref; } catch (_) {}
-            finish('iframe_load', { iframeHref });
-          }, { once: true });
-
-          iframe.addEventListener('error', (ev) => {
-            console.error(`[NewsCut][${diagId}] iframe error event`, ev);
-          }, { once: true });
-
-          document.body.appendChild(iframe);
-          document.body.appendChild(form);
-
-          console.log(`[NewsCut][${diagId}] Submitting form to ${frameName}...`);
-          form.submit();
-
-          timeoutTimer = setTimeout(() => {
-            console.warn(`[NewsCut][${diagId}] No iframe load within 4000ms (may still be in-flight, blocked, or 404/ngrok-interrupted)`);
-            finish('timeout_4000ms', { timeout: true });
-          }, 4000);
-        } catch (err) {
-          clearTimeout(timeoutTimer);
-          clearTimeout(cleanupTimer);
-          console.error(`[NewsCut][${diagId}] Synchronous submit failure:`, err);
-          console.groupEnd();
-          reject(err);
-        }
-      });
+      return { ok: true, status: res.status, data, rawText };
     }
 
     async function transcribeSourceViaN8n(src) {
       if (!src || state.isTranscribing) return;
 
-      const publicUrl = getSourcePublicUrl(src);
+      const typedUrl = (els.publicMediaUrlInput?.value || '').trim();
+      const publicUrl = typedUrl || getSourcePublicUrl(src);
+
       if (!publicUrl) {
         showNotice('Paste a public video/audio URL first so n8n can transcribe it.', 'warn');
         els.publicMediaUrlInput?.focus();
         return;
       }
+
+      src.publicUrl = publicUrl;
+      src.streamUrl = publicUrl;
+      src.pixeldrainUrl = publicUrl;
 
       const targetWebhook = getActiveTranscribeWebhookUrl();
       if (!targetWebhook) {
@@ -1071,7 +1028,7 @@
 
       state.isTranscribing = true;
       src.status = 'transcribing';
-      state.progressPct = 40;
+      state.progressPct = 35;
       state.progressLabel = 'Checking Supabase cache...';
       renderAll();
 
@@ -1082,6 +1039,7 @@
           pixeldrainUrl: publicUrl,
           streamUrl: publicUrl,
         });
+
         if (cached) {
           await clearRealtimeSubscription();
           applyTranscriptToSource(src, cached);
@@ -1090,40 +1048,41 @@
         }
 
         subscribeToTranscriptInsert(src);
-        state.progressPct = 80;
-        state.progressLabel = 'Firing n8n transcription webhook...';
+        state.progressPct = 75;
+        state.progressLabel = 'Sending JSON payload to n8n...';
         renderAll();
 
-        const result = await fireN8nWebhookViaForm(targetWebhook, {
-          sourceId: src.id,
-          fileName: src.name,
-          fileSize: src.file?.size || 0,
-          mimeType: src.file?.type || '',
-          sourceUrl: publicUrl,
-          videoUrl: publicUrl,
-          streamUrl: publicUrl,
-          durationSec: src.duration,
-          language: state.language,
-          poolCount: state.sources.length,
-          maxPool: state.maxPool,
-        });
+        const payload = buildTranscribePayload(src, publicUrl);
+        const result = await sendTranscriptionWebhook(targetWebhook, payload);
 
-        console.log('[NewsCut] Transcription webhook fired:', result);
+        if (
+          result?.data &&
+          (Array.isArray(result.data?.paragraphs) ||
+            Array.isArray(result.data?.segments) ||
+            Array.isArray(result.data))
+        ) {
+          await clearRealtimeSubscription();
+          applyTranscriptToSource(src, result.data);
+          showNotice(`Transcript received from n8n for "${src.name}".`, 'info');
+          return;
+        }
+
         state.progressPct = 100;
-        state.progressLabel = 'Transcription webhook fired (waiting for Supabase / n8n)';
+        state.progressLabel = `Sent to n8n (HTTP ${result.status}) — waiting for Supabase`;
         src.status = 'completed';
-        showNotice('Transcription webhook fired. Check n8n Executions.', 'info');
+        showNotice(`n8n triggered successfully (HTTP ${result.status}).`, 'info');
       } catch (err) {
         await clearRealtimeSubscription();
         src.status = 'error';
         state.progressPct = 0;
         state.progressLabel = '';
-        showNotice(`Transcription failed: ${err.message}`, 'error');
+        showNotice(`n8n request failed: ${err.message}`, 'error');
       } finally {
         state.isTranscribing = false;
         renderAll();
       }
     }
+
 
     function recomputeSearch() {
       const src = getActiveSource();
