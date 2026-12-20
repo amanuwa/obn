@@ -1128,71 +1128,77 @@ function getActiveUploadWebhookUrl() {
       });
     }
 
-    async function pushToPixeldrainAndTranscribe(src) {
-      if (!src || state.isTranscribing) {
-        console.warn('[NewsCut] Aborted pushToPixeldrainAndTranscribe:', {
-          hasSrc: Boolean(src),
-          isTranscribing: state.isTranscribing,
-        });
+       async function transcribeSourceViaN8n(src) {
+      if (!src || state.isTranscribing) return;
+
+      const publicUrl = getSourcePublicUrl(src);
+      if (!publicUrl) {
+        showNotice('Paste a public video/audio URL first so n8n can transcribe it.', 'warn');
+        els.publicMediaUrlInput?.focus();
         return;
       }
 
-      const targetWebhook = getActiveUploadWebhookUrl();
-      console.log('[NewsCut] Active upload webhook resolved:', {
-        targetWebhook,
-        fromState: state.uploadWebhookUrl,
-        fromConfigDefault: DEFAULT_UPLOAD_WEBHOOK_URL,
-      });
-
+      const targetWebhook = getActiveTranscribeWebhookUrl();
       if (!targetWebhook) {
-        console.error('[NewsCut] Missing upload webhook URL in both state and config.js');
-        showNotice('No n8n upload webhook URL set. Check N8N_UPLOAD_WEBHOOK in config.js.', 'error');
+        showNotice('No transcription webhook URL set (N8N_database_WEBHOOK).', 'error');
         return;
       }
 
       state.isTranscribing = true;
       src.status = 'transcribing';
-      state.progressPct = 50;
-      state.progressLabel = 'Firing n8n upload webhook...';
+      state.progressPct = 40;
+      state.progressLabel = 'Checking Supabase cache...';
       renderAll();
 
       try {
-        subscribeToTranscriptInsert(src);
+        const cached = await findCachedTranscript({
+          ...src,
+          pixeldrainUrl: publicUrl,
+          streamUrl: publicUrl,
+        });
+        if (cached) {
+          await clearRealtimeSubscription();
+          applyTranscriptToSource(src, cached);
+          showNotice(`Loaded cached transcript for "${src.name}".`, 'info');
+          return;
+        }
 
-        const payload = {
+        subscribeToTranscriptInsert(src);
+        state.progressPct = 80;
+        state.progressLabel = 'Firing n8n transcription webhook...';
+        renderAll();
+
+        const result = await fireN8nWebhookViaForm(targetWebhook, {
           sourceId: src.id,
           fileName: src.name,
           fileSize: src.file?.size || 0,
           mimeType: src.file?.type || '',
-          sourceUrl: src.pixeldrainUrl || src.streamUrl || null,
-          videoUrl: src.pixeldrainUrl || src.streamUrl || null,
-          pixeldrainUrl: src.pixeldrainUrl || null,
-          streamUrl: src.streamUrl || null,
+          sourceUrl: publicUrl,
+          videoUrl: publicUrl,
+          streamUrl: publicUrl,
           durationSec: src.duration,
           language: state.language,
           poolCount: state.sources.length,
           maxPool: state.maxPool,
-        };
+        });
 
-        const result = await fireN8nWebhookViaForm(targetWebhook, payload);
-        console.log('[NewsCut] fireN8nWebhookViaForm returned:', result);
-
+        console.log('[NewsCut] Transcription webhook fired:', result);
         state.progressPct = 100;
-        state.progressLabel = `n8n webhook fired (${result.outcome}) — verify in n8n`;
+        state.progressLabel = 'Transcription webhook fired (waiting for Supabase / n8n)';
         src.status = 'completed';
-        showNotice(`Fired n8n webhook (${result.outcome}). Check n8n Executions.`, 'info');
+        showNotice('Transcription webhook fired. Check n8n Executions.', 'info');
       } catch (err) {
-        console.error('[NewsCut] pushToPixeldrainAndTranscribe failed:', err);
         await clearRealtimeSubscription();
         src.status = 'error';
         state.progressPct = 0;
         state.progressLabel = '';
-        showNotice(`n8n webhook failed: ${err.message}`, 'error');
+        showNotice(`Transcription failed: ${err.message}`, 'error');
       } finally {
         state.isTranscribing = false;
         renderAll();
       }
     }
+
 
 
 
