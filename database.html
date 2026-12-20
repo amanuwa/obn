@@ -812,22 +812,24 @@ function getActiveUploadWebhookUrl() {
       const color = SOURCE_COLORS[state.sources.length % SOURCE_COLORS.length];
       const objectUrl = URL.createObjectURL(file);
       const isAudio = Boolean(file.type && file.type.startsWith('audio/'));
-      const source = {
-        id,
-        name: file.name,
-        file,
-        isAudio,
-        duration: MAX_VIDEO_DURATION_SEC,
-        color,
-        objectUrl,
-        pixeldrainUrl: null,
-        streamUrl: null,
-        uploadStatus: 'pending_confirmation',
-        uploadProgress: 0,
-        uploadError: null,
-        status: 'idle',
-        transcript: { paragraphs: [], words: [] },
-      };
+     const source = {
+  id,
+  name: file.name,
+  file,
+  isAudio,
+  duration: MAX_VIDEO_DURATION_SEC,
+  color,
+  objectUrl,
+  publicUrl: null,
+  pixeldrainUrl: null,
+  streamUrl: null,
+  uploadStatus: 'local_only',
+  uploadProgress: 0,
+  uploadError: null,
+  status: 'idle',
+  transcript: { paragraphs: [], words: [] },
+};
+
       state.sources.push(source);
       selectSource(id);
       return source;
