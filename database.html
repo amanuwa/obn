@@ -318,6 +318,7 @@
             <span id="sourceStatusChip" class="badge-chip">Local Only</span>
           </div>
         </div>
+
         <div id="publicUrlRow" class="field-group" style="display: none; flex-shrink: 0;">
           <label for="publicMediaUrlInput" class="field-label">Public Media URL (for n8n transcription)</label>
           <input id="publicMediaUrlInput" type="url" class="field-input font-mono" placeholder="https://.../video.mp4" />
@@ -326,8 +327,8 @@
         <div id="transcriptViewport" class="transcript-viewport" aria-label="Virtualized Transcript">
           <div id="transcriptEmptyState" class="empty-state">
             <div style="font-size: 24px; opacity: 0.5;">📄</div>
-            <div style="font-size: 12px; font-weight: 600; color: #94a3b8;">Click 📁 Choose File to preview &amp; confirm transcription</div>
-            <div class="field-hint">After confirmation, the file uploads to Supabase Storage, checks cache, or fires n8n.</div>
+            <div style="font-size: 12px; font-weight: 600; color: #94a3b8;">Click 📁 Choose File to preview locally, then paste a public URL</div>
+            <div class="field-hint">Local media plays in Original Video Preview; n8n transcribes from the public URL via N8N_database_WEBHOOK.</div>
           </div>
           <div id="virtualSpacer" class="virtual-spacer" style="display: none;">
             <div id="virtualItems" class="virtual-items"></div>
@@ -345,7 +346,7 @@
             </div>
           </div>
           <button id="transcribeBtn" class="btn btn-primary" style="width: 100%; padding: 8px 12px;" disabled>
-            <span>✦ Confirm &amp; Transcribe via n8n</span>
+            <span>Add Public URL to Transcribe</span>
           </button>
         </div>
       </section>
@@ -456,8 +457,8 @@
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h2 id="confirmModalTitle" style="font-size: 15px; font-weight: 800; color: #fff;">Allow Upload &amp; Transcription</h2>
-          <p class="field-hint">Confirming uploads this file to Supabase Storage, checks cache, and triggers n8n if needed.</p>
+          <h2 id="confirmModalTitle" style="font-size: 15px; font-weight: 800; color: #fff;">Confirm Public URL &amp; Transcription</h2>
+          <p class="field-hint">Local preview is ready. Provide or confirm the public media URL so n8n can transcribe it.</p>
         </div>
         <button id="closeConfirmModalBtn" class="btn btn-ghost">✕</button>
       </div>
@@ -469,7 +470,7 @@
       </div>
       <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border-subtle);">
         <button id="cancelConfirmBtn" class="btn btn-secondary">Keep Local Only</button>
-        <button id="allowUploadTranscribeBtn" class="btn btn-primary">✓ Allow &amp; Push to Pixeldrain</button>
+        <button id="allowUploadTranscribeBtn" class="btn btn-primary">✓ Transcribe via n8n</button>
       </div>
     </div>
   </div>
@@ -512,10 +513,9 @@
 
   <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { N8N_database_WEBHOOK, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+    import { N8N_database_WEBHOOK, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
     const supabase = SUPABASE_URL && SUPABASE_ANON_KEY ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-    const SUPABASE_MEDIA_BUCKET = 'broadcast-media';
     let activeRealtimeChannel = null;
 
     async function clearRealtimeSubscription() {
@@ -534,10 +534,9 @@ import { N8N_database_WEBHOOK, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.
       typeof N8N_database_WEBHOOK === 'string' ? N8N_database_WEBHOOK.trim() : '';
     const DEFAULT_WEBHOOK_URL = DEFAULT_TRANSCRIBE_WEBHOOK_URL;
 
-
     const state = {
-     webhookUrl: DEFAULT_TRANSCRIBE_WEBHOOK_URL,
-  language: 'am-ET',
+      webhookUrl: DEFAULT_TRANSCRIBE_WEBHOOK_URL,
+      language: 'am-ET',
       maxPool: MAX_FOOTAGE_POOL,
       sources: [],
       activeSourceId: null,
@@ -563,10 +562,6 @@ import { N8N_database_WEBHOOK, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.
       isPlayingSequence: false,
       editVideoAvailable: false,
     };
-function getActiveUploadWebhookUrl() {
-  return (state.uploadWebhookUrl && state.uploadWebhookUrl.trim()) || DEFAULT_UPLOAD_WEBHOOK_URL;
-}
-
 
     const els = {
       poolCounterPill: document.getElementById('poolCounterPill'),
@@ -593,12 +588,9 @@ function getActiveUploadWebhookUrl() {
       removeSourceBtn: document.getElementById('removeSourceBtn'),
       sourceDurLabel: document.getElementById('sourceDurLabel'),
       sourceWordsLabel: document.getElementById('sourceWordsLabel'),
-            sourceStatusChip: document.getElementById('sourceStatusChip'),
+      sourceStatusChip: document.getElementById('sourceStatusChip'),
       publicUrlRow: document.getElementById('publicUrlRow'),
       publicMediaUrlInput: document.getElementById('publicMediaUrlInput'),
-  
-
-
 
       transcriptViewport: document.getElementById('transcriptViewport'),
       transcriptEmptyState: document.getElementById('transcriptEmptyState'),
@@ -682,6 +674,7 @@ function getActiveUploadWebhookUrl() {
     function getSourcePublicUrl(src) {
       return String(src?.publicUrl || src?.streamUrl || src?.pixeldrainUrl || '').trim();
     }
+
     function showNotice(msg, type = 'info') { els.noticeBanner.className = `notice-banner ${type}`; els.noticeText.textContent = msg; els.noticeBanner.style.display = 'flex'; }
     function hideNotice() { els.noticeBanner.style.display = 'none'; }
 
@@ -812,23 +805,23 @@ function getActiveUploadWebhookUrl() {
       const color = SOURCE_COLORS[state.sources.length % SOURCE_COLORS.length];
       const objectUrl = URL.createObjectURL(file);
       const isAudio = Boolean(file.type && file.type.startsWith('audio/'));
-     const source = {
-  id,
-  name: file.name,
-  file,
-  isAudio,
-  duration: MAX_VIDEO_DURATION_SEC,
-  color,
-  objectUrl,
-  publicUrl: null,
-  pixeldrainUrl: null,
-  streamUrl: null,
-  uploadStatus: 'local_only',
-  uploadProgress: 0,
-  uploadError: null,
-  status: 'idle',
-  transcript: { paragraphs: [], words: [] },
-};
+      const source = {
+        id,
+        name: file.name,
+        file,
+        isAudio,
+        duration: MAX_VIDEO_DURATION_SEC,
+        color,
+        objectUrl,
+        publicUrl: null,
+        pixeldrainUrl: null,
+        streamUrl: null,
+        uploadStatus: 'local_only',
+        uploadProgress: 0,
+        uploadError: null,
+        status: 'idle',
+        transcript: { paragraphs: [], words: [] },
+      };
 
       state.sources.push(source);
       selectSource(id);
@@ -876,28 +869,6 @@ function getActiveUploadWebhookUrl() {
     function closeConfirmModal() {
       els.confirmUploadModal.classList.remove('open');
       state.pendingConfirmSourceId = null;
-    }
-
-    async function uploadMediaToSupabase(file, onProgress) {
-      if (!supabase) throw new Error('Supabase client is not initialized in config.js');
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const storagePath = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safeName}`;
-      if (typeof onProgress === 'function') onProgress(15);
-
-      const { data, error } = await supabase.storage
-        .from(SUPABASE_MEDIA_BUCKET)
-        .upload(storagePath, file, {
-          cacheControl: '3600',
-          upsert: false,
-          contentType: file.type || 'application/octet-stream',
-        });
-
-      if (error) throw new Error(`Supabase Storage upload failed: ${error.message}`);
-      if (typeof onProgress === 'function') onProgress(100);
-
-      const { data: pub } = supabase.storage.from(SUPABASE_MEDIA_BUCKET).getPublicUrl(data.path);
-      if (!pub?.publicUrl) throw new Error('Could not resolve Supabase public URL');
-      return { id: data.path, pageUrl: pub.publicUrl, streamUrl: pub.publicUrl };
     }
 
     function normalizeN8nTranscript(payload, sourceId) {
@@ -950,7 +921,7 @@ function getActiveUploadWebhookUrl() {
     }
 
     function buildSourceUrlCandidates(src) {
-      const rawValues = [src?.pixeldrainUrl, src?.streamUrl].map((v) => String(v || '').trim()).filter(Boolean);
+      const rawValues = [getSourcePublicUrl(src)].map((v) => String(v || '').trim()).filter(Boolean);
       const candidates = new Set();
       for (const raw of rawValues) {
         candidates.add(raw);
@@ -995,52 +966,6 @@ function getActiveUploadWebhookUrl() {
         .subscribe();
     }
 
-    // function fireN8nWebhookViaForm(targetWebhook, payload) {
-    //   return new Promise((resolve, reject) => {
-    //     try {
-    //       const frameName = `n8n_frame_${Date.now()}`;
-    //       const iframe = document.createElement('iframe');
-    //       iframe.name = frameName;
-    //       iframe.style.display = 'none';
-
-    //       const form = document.createElement('form');
-    //       form.method = 'POST';
-    //       form.action = targetWebhook;
-    //       form.target = frameName;
-    //       form.enctype = 'application/x-www-form-urlencoded';
-    //       form.style.display = 'none';
-
-    //       const input = document.createElement('input');
-    //       input.type = 'hidden';
-    //       input.name = 'payload';
-    //       input.value = JSON.stringify(payload);
-    //       form.appendChild(input);
-
-    //       const cleanup = () => {
-    //         setTimeout(() => {
-    //           form.remove();
-    //           iframe.remove();
-    //         }, 1500);
-    //       };
-
-    //       iframe.addEventListener('load', () => {
-    //         cleanup();
-    //         resolve({ fired: true });
-    //       }, { once: true });
-
-    //       document.body.appendChild(iframe);
-    //       document.body.appendChild(form);
-    //       form.submit();
-
-    //       setTimeout(() => {
-    //         cleanup();
-    //         resolve({ fired: true, timeout: true });
-    //       }, 4000);
-    //     } catch (err) {
-    //       reject(err);
-    //     }
-    //   });
-    // }
     function fireN8nWebhookViaForm(targetWebhook, payload) {
       const diagId = `n8n_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
       const startedAt = performance.now();
@@ -1128,7 +1053,7 @@ function getActiveUploadWebhookUrl() {
       });
     }
 
-       async function transcribeSourceViaN8n(src) {
+    async function transcribeSourceViaN8n(src) {
       if (!src || state.isTranscribing) return;
 
       const publicUrl = getSourcePublicUrl(src);
@@ -1153,6 +1078,7 @@ function getActiveUploadWebhookUrl() {
       try {
         const cached = await findCachedTranscript({
           ...src,
+          publicUrl,
           pixeldrainUrl: publicUrl,
           streamUrl: publicUrl,
         });
@@ -1198,10 +1124,6 @@ function getActiveUploadWebhookUrl() {
         renderAll();
       }
     }
-
-
-
-
 
     function recomputeSearch() {
       const src = getActiveSource();
@@ -1456,6 +1378,7 @@ function getActiveUploadWebhookUrl() {
 
     function renderPreviewsAndTimeline() {
       const src = getActiveSource();
+      const publicUrl = getSourcePublicUrl(src);
       const dur = state.duration || 0;
       const pct = dur > 0 ? Math.min(100, Math.max(0, (state.currentTime / dur) * 100)) : 0;
       const inPct = dur > 0 ? Math.min(100, Math.max(0, (state.inPoint / dur) * 100)) : 0;
@@ -1482,7 +1405,7 @@ function getActiveUploadWebhookUrl() {
         ? `"${displayWord.text}" @ ${formatHMS(displayWord.start, true)}`
         : src
         ? src.isAudio
-          ? `Audio loaded • ${src.pixeldrainUrl ? 'Uploaded' : 'Awaiting confirmation'}`
+          ? `Audio loaded • ${publicUrl ? 'Public URL ready' : 'Add public URL'}`
           : 'Type a word to locate its timestamp & set IN/OUT'
         : 'Pick a video or audio file from your PC';
 
@@ -1533,13 +1456,14 @@ function getActiveUploadWebhookUrl() {
 
     function renderAll() {
       const src = getActiveSource();
+      const publicUrl = getSourcePublicUrl(src);
       const atMax = state.sources.length >= state.maxPool;
       els.poolCounterPill.textContent = `Pool: ${state.sources.length} / ${state.maxPool} (Max 24h/media)`;
       els.poolCounterPill.className = `pool-pill font-mono${atMax ? ' at-max' : ''}`;
 
       if (state.isTranscribing) {
         els.globalStatusPill.className = 'status-pill busy';
-        els.globalStatusPill.textContent = '⟳ Uploading / n8n...';
+        els.globalStatusPill.textContent = '⟳ Transcribing via n8n...';
       } else if (src?.status === 'error') {
         els.globalStatusPill.className = 'status-pill error';
         els.globalStatusPill.textContent = '✕ Error';
@@ -1577,10 +1501,17 @@ function getActiveUploadWebhookUrl() {
         els.sourceStatusChip.className = `badge-chip ${src.status === 'completed' ? 'ready' : src.status === 'transcribing' ? 'running' : ''}`;
         els.sourceStatusChip.textContent =
           src.status === 'completed' ? 'Indexed' :
-          src.status === 'transcribing' ? 'Uploading/n8n' :
-          src.pixeldrainUrl ? 'Uploaded' : 'Local Preview';
+          src.status === 'transcribing' ? 'Transcribing' :
+          publicUrl ? 'URL Ready' : 'Local Preview';
+
+        els.publicUrlRow.style.display = 'flex';
+        if (document.activeElement !== els.publicMediaUrlInput) {
+          els.publicMediaUrlInput.value = publicUrl;
+        }
       } else {
         els.sourceMetaCard.style.display = 'none';
+        els.publicUrlRow.style.display = 'none';
+        els.publicMediaUrlInput.value = '';
       }
 
       if (state.searchMatches.length > 0) {
@@ -1599,12 +1530,12 @@ function getActiveUploadWebhookUrl() {
         els.progressBox.style.display = 'none';
       }
 
-      els.transcribeBtn.disabled = !src || state.isTranscribing;
+      els.transcribeBtn.disabled = !src || !publicUrl || state.isTranscribing;
       els.transcribeBtn.innerHTML = state.isTranscribing
-        ? '<span>⟳ Working (Locked)...</span>'
-        : src?.pixeldrainUrl
+        ? '<span>⟳ Transcribing...</span>'
+        : publicUrl
         ? '<span>✦ Transcribe via n8n</span>'
-        : '<span>✦ Confirm &amp; Push to Pixeldrain</span>';
+        : '<span>Add Public URL to Transcribe</span>';
 
       renderTranscriptViewport();
       renderPreviewsAndTimeline();
@@ -1612,6 +1543,16 @@ function getActiveUploadWebhookUrl() {
 
     els.dismissNoticeBtn.addEventListener('click', hideNotice);
     els.footageSelect.addEventListener('change', (e) => { if (e.target.value) selectSource(e.target.value); });
+
+    els.publicMediaUrlInput.addEventListener('input', (e) => {
+      const src = getActiveSource();
+      if (!src) return;
+      const trimmed = e.target.value.trim();
+      src.publicUrl = trimmed;
+      src.streamUrl = trimmed || null;
+      src.pixeldrainUrl = trimmed || null;
+      renderAll();
+    });
 
     els.pickLocalFileBtn.addEventListener('click', () => {
       if (state.isTranscribing) return;
@@ -1623,8 +1564,8 @@ function getActiveUploadWebhookUrl() {
       if (!file) return;
       const src = addLocalSource(file);
       if (src) {
-        showNotice(`Previewing "${file.name}" locally. Confirm to upload & transcribe.`, 'info');
-        openConfirmModal(src);
+        showNotice(`Previewing "${file.name}" locally. Paste its public URL, then click Transcribe via n8n.`, 'info');
+        els.publicMediaUrlInput.focus();
       }
       e.target.value = '';
     });
@@ -1632,20 +1573,19 @@ function getActiveUploadWebhookUrl() {
     els.closeConfirmModalBtn.addEventListener('click', closeConfirmModal);
     els.cancelConfirmBtn.addEventListener('click', () => {
       closeConfirmModal();
-      showNotice('Kept local preview only. Click the Transcribe button whenever you want to upload & transcribe.', 'info');
+      showNotice('Kept local preview only. Paste a public URL and click Transcribe via n8n whenever ready.', 'info');
     });
     els.allowUploadTranscribeBtn.addEventListener('click', async () => {
       const targetId = state.pendingConfirmSourceId || state.activeSourceId;
       closeConfirmModal();
       const src = state.sources.find((s) => s.id === targetId);
-      if (src) await pushToPixeldrainAndTranscribe(src);
+      if (src) await transcribeSourceViaN8n(src);
     });
 
-    els.transcribeBtn.addEventListener('click', () => {
+    els.transcribeBtn.addEventListener('click', async () => {
       const src = getActiveSource();
       if (!src || state.isTranscribing) return;
-      if (src.pixeldrainUrl) pushToPixeldrainAndTranscribe(src);
-      else openConfirmModal(src);
+      await transcribeSourceViaN8n(src);
     });
 
     els.removeSourceBtn.addEventListener('click', removeActiveSource);
@@ -1789,6 +1729,7 @@ function getActiveUploadWebhookUrl() {
         duration: 3600,
         color: SOURCE_COLORS[state.sources.length % SOURCE_COLORS.length],
         objectUrl: null,
+        publicUrl: null,
         pixeldrainUrl: null,
         streamUrl: null,
         uploadStatus: 'demo',
